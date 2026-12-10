@@ -9,6 +9,7 @@ using Petble.Interaction;
 namespace Petble.Activities
 {
     // Presentation only: awards are committed once by ProgressionModel, never by a token arrival.
+    // Trilha 2 keeps its achievement effect scoped to this existing HUD view.
     public sealed class RestInterfaceView : MonoBehaviour
     {
         [SerializeField] private Canvas canvas;
@@ -22,6 +23,7 @@ namespace Petble.Activities
         [SerializeField] private RectTransform badge,cursor,cursorHalo,zzz;
         [SerializeField] private Image barFill,cursorProgress;
         [SerializeField] private Trilha2AchievementAnimation achievementAnimation;
+        [SerializeField] private Color completedBarColor=new Color(.58f,.80f,.65f,1);
         [SerializeField] private TMP_Text counter,level;
         [SerializeField] private TMP_Text[] sleepLetters;
         [SerializeField,Min(.2f)] private float sleepEmissionInterval=.65f;
@@ -53,6 +55,9 @@ namespace Petble.Activities
         private int arrived,displayed;
         private bool animating,paused;
         private bool achievementTriggered;
+        private Color initialBarColor;
+        private Sprite initialBarSprite;
+        private bool hasInitialBarColor;
         private PetHud hud;
         private Action<PetNeedType> requestFromMenu;
         internal Canvas ActivityCanvas => canvas;
