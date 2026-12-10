@@ -21,6 +21,7 @@ namespace Petble.Activities
         [SerializeField] private InteractionEventLog eventLog;
         [SerializeField] private RectTransform badge,cursor,cursorHalo,zzz;
         [SerializeField] private Image barFill,cursorProgress;
+        [SerializeField] private Trilha2AchievementAnimation achievementAnimation;
         [SerializeField] private TMP_Text counter,level;
         [SerializeField] private TMP_Text[] sleepLetters;
         [SerializeField,Min(.2f)] private float sleepEmissionInterval=.65f;
@@ -51,6 +52,7 @@ namespace Petble.Activities
         private float clock,pulse,fill,visualTime;
         private int arrived,displayed;
         private bool animating,paused;
+        private bool achievementTriggered;
         private PetHud hud;
         private Action<PetNeedType> requestFromMenu;
         internal Canvas ActivityCanvas => canvas;
@@ -96,7 +98,10 @@ namespace Petble.Activities
         {
             hud?.RefreshBadges(progression?.Model);
             queue.Clear();animating=false;displayed=progression!=null&&progression.Model!=null?progression.Model.Total:0;fill=Mathf.Clamp01((float)displayed/ProgressionController.Goal);ArrivedTokens=0;
+            achievementTriggered=false;
             if(tokenImages!=null)foreach(var item in tokenImages)if(item!=null)item.enabled=false;
+            if(barFill!=null&&!hasInitialBarColor){initialBarColor=barFill.color;initialBarSprite=barFill.sprite;hasInitialBarColor=true;}
+            achievementAnimation?.ResetToBase(initialBarSprite,initialBarColor);
             RefreshCounter();
         }
         private void OnAward(RewardGrant value)
@@ -106,7 +111,20 @@ namespace Petble.Activities
         }
         private void RefreshCounter()
         {
-            if(counter!=null)counter.text=displayed+"/"+ProgressionController.Goal;
+            bool goalReached=displayed>=ProgressionController.Goal;
+            if(counter!=null){counter.text=displayed+"/"+ProgressionController.Goal;counter.enabled=!goalReached;}
+            if(barFill!=null&&goalReached)
+            {
+                fill=barFill.fillAmount=1f;
+                barFill.color=new Color(.58f,.80f,.65f,1f);
+                if(achievementAnimation==null)
+                    achievementAnimation=barFill.GetComponent<Trilha2AchievementAnimation>() ?? barFill.gameObject.AddComponent<Trilha2AchievementAnimation>();
+                if(!achievementTriggered)
+                {
+                    achievementTriggered=true;
+                    achievementAnimation.PlayOnce(barFill.sprite,barFill.color);
+                }
+            }
             if(level!=null)level.text=(progression!=null&&progression.Model!=null&&displayed>=progression.Model.Total?progression.Model.Level:0).ToString();
         }
         private Vector2 Local(Vector2 screen)

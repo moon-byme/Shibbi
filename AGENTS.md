@@ -1,5 +1,15 @@
 # AGENTS.md — Pediatric BCI Interface / Petble
 
+## Escopo separado da residência IF — Trilha 2
+
+Esta branch (`release/trilha-2`) é um projeto acadêmico independente da residência do IF, solicitado pelo professor Samuel. Ela reutiliza partes do Petble/Shibbi para reduzir esforço de implementação, mas não precisa preservar todas as decisões de game design, restrições clínicas ou requisitos do artigo.
+
+- `main` permanece exclusivamente destinada ao projeto original relacionado ao artigo.
+- Alterações específicas da residência devem permanecer em `release/trilha-2` e não devem ser integradas à `main`.
+- Documentação, arte autoral, protótipos e critérios de avaliação desta residência devem ser identificados como Trilha 2.
+- Antes de reutilizar ou alterar funcionalidades, confirmar se o requisito pertence ao artigo ou à residência; em caso de conflito, manter o escopo separado.
+- Esta branch pode aproveitar código, cenas e assets existentes, mas qualquer comportamento novo para a avaliação da residência deve ser documentado aqui e não tratado como requisito validado do artigo.
+
 ## Research purpose
 Research title: **Interface Cérebro-Máquina para Neuro-Habilitação de Membros Superiores em Crianças com Paralisia Cerebral**.
 
