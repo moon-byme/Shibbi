@@ -12,6 +12,8 @@ O arquivo autoral fornecido para a avaliação é `progression-achievement.png`,
 
 Os frames são usados no próprio `Image` da barra existente. A animação é acionada uma única vez quando o valor visual chega a 25 pontos; o contador é ocultado, a barra permanece cheia e verde, e pontos adicionais não reiniciam a sequência. O `AnimationClip` é criado em `Assets/Resources/Trilha2/ProgressionAchievement.anim` pelo construtor de assets da Trilha 2.
 
+Nesta versão da residência, somente as três atividades já implementadas (`rest`, `affection` e `give-paw`) participam da progressão. Cada primeira conclusão concede 6 patinhas e cada repetição concede 2. A meta permanece em 25 pontos; o nível exige as três atividades e pelo menos 25 pontos.
+
 O efeito mantém a barra no mesmo RectTransform e aplica uma contração breve e uma iluminação branca temporária no próprio elemento. Não há uma segunda barra nem elementos externos adicionados à interface.
 
 ## Evidência e limitações

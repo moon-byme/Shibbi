@@ -17,14 +17,14 @@ MonoBehaviour:
     mandatory: 1
     implemented: 1
   - id: play
-    mandatory: 1
+    mandatory: 0
     implemented: 0
   - id: affection
     mandatory: 1
-    implemented: 0
+    implemented: 1
   - id: give-paw
     mandatory: 1
     implemented: 1
   - id: music
-    mandatory: 1
+    mandatory: 0
     implemented: 0
