@@ -67,6 +67,7 @@ namespace Petble.Activities
         private Action<PetNeedType> requestFromMenu;
         internal Canvas ActivityCanvas => canvas;
         internal Camera ActivityCamera => worldCamera;
+        internal Transform ActivityHead => head;
         internal Sprite ActivityHalo => cursorHalo != null ? cursorHalo.GetComponent<Image>()?.sprite : null;
         internal Sprite AffectionPictogram { get; private set; }
         internal GivePawActivity GivePaw { get; set; }

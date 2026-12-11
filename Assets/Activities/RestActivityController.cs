@@ -21,6 +21,7 @@ namespace Petble.Activities
         [SerializeField] private bool technicalKeyboardControls=true;
         private RestActivityState beforePause;
         private GivePawActivity givePaw;
+        private AffectionInteractionTarget affectionTarget;
         private float remaining,settled,cooldown;
         private int cooldownStartedFrame;
         private string cooldownActivity,cooldownAttempt;
@@ -46,6 +47,8 @@ namespace Petble.Activities
             needs.ClearNeed(true);target.SetVisible(false);remaining=requestDelay;State=RestActivityState.Preparing;
             givePaw=gameObject.AddComponent<GivePawActivity>();
             givePaw.Configure(this,needs,selector,target,pose,progression,view,eventLog);
+            affectionTarget=gameObject.AddComponent<AffectionInteractionTarget>();
+            affectionTarget.Configure(view.ActivityCanvas,view.ActivityCamera,view.ActivityHead,view.ActivityHalo);
             view.ConfigureHud(needs,RequestFromMenu);
         }
         private void OnDisable()
@@ -53,6 +56,7 @@ namespace Petble.Activities
             if(selector!=null){selector.StopSelection("disabled");selector.Entered-=OnEnter;selector.Exited-=OnExit;selector.Selected-=OnSelected;}
             if(needs!=null){needs.SetPaused(false);needs.ClearNeed(true);}
             if(target!=null)target.SetVisible(false);
+            affectionTarget?.SetVisible(false);
             if(pose!=null){pose.SetPaused(false);pose.WakeForFutureActivity();}
             if(view!=null){view.SetPaused(false);view.StopSleepSignals();}
         }
@@ -177,7 +181,7 @@ namespace Petble.Activities
             if((givePaw!=null&&givePaw.IsActive)||(!fromMenu&&cooldown>0)||
                 (State!=RestActivityState.Preparing&&State!=RestActivityState.Cancelled&&State!=RestActivityState.Awake)||
                 !pose.Ready||!pose.IsIdle||!selector.HasConfiguration||!(fromMenu?needs.TryRequestSilent(PetNeedType.Affection,view.AffectionPictogram):needs.TryRequest(PetNeedType.Affection,view.AffectionPictogram)))return false;
-            AttemptId=Guid.NewGuid().ToString("N");completed=false;silentRequest=fromMenu;target.SetVisible(true);State=RestActivityState.AwaitingAffection;Log("affection_request_presented");
+            AttemptId=Guid.NewGuid().ToString("N");completed=false;silentRequest=fromMenu;target.SetVisible(false);affectionTarget?.SetVisible(true);selector.SetTarget(affectionTarget);State=RestActivityState.AwaitingAffection;Log("affection_request_presented");
             if(fromMenu)selector.BeginSelection();
             return true;
         }
@@ -188,7 +192,7 @@ namespace Petble.Activities
         {
             if(State==RestActivityState.AwaitingAffection)
             {
-                Log("affection_selected",seconds);needs.ClearNeed();target.SetVisible(false);completed=true;
+                Log("affection_selected",seconds);needs.ClearNeed();affectionTarget?.SetVisible(false);selector.SetTarget(target);completed=true;
                 if(progression.Complete("affection",AttemptId)){view.PlayActivitySuccess();Log("activity_completed");Log("reward_granted",0,"recreational");}
                 State=RestActivityState.Awake;return;
             }
@@ -212,7 +216,7 @@ namespace Petble.Activities
         {
             if(State==RestActivityState.Unavailable)return;
             if(State==RestActivityState.Paused)Resume();
-            selector.StopSelection("cancelled");needs.ClearNeed();target.SetVisible(false);view.StopSleepSignals();Log("cancelled");
+            selector.StopSelection("cancelled");needs.ClearNeed();target.SetVisible(false);affectionTarget?.SetVisible(false);selector.SetTarget(target);view.StopSleepSignals();Log("cancelled");
             bool waitingForRestExit=State==RestActivityState.Resting||State==RestActivityState.NaturalWaking||State==RestActivityState.Waking;
             pose.WakeForFutureActivity();
             if(pose.IsIdle)
@@ -225,7 +229,7 @@ namespace Petble.Activities
         private void EndSession()
         {
             if(sessionEnded)return;
-            sessionEnded=true;selector.StopSelection("session_ended");needs.ClearNeed(true);target.SetVisible(false);view.StopSleepSignals();view.ShowSessionEnded();State=RestActivityState.Cancelled;Log("session_ended");
+            sessionEnded=true;selector.StopSelection("session_ended");needs.ClearNeed(true);target.SetVisible(false);affectionTarget?.SetVisible(false);selector.SetTarget(target);view.StopSleepSignals();view.ShowSessionEnded();State=RestActivityState.Cancelled;Log("session_ended");
         }
         // Future schedulers must wait for IsIdle; no body trigger is queued.
         public void WakeForFutureActivity()=>Cancel();
