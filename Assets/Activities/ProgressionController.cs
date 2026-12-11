@@ -34,7 +34,7 @@ namespace Petble.Activities
             if(string.IsNullOrWhiteSpace(receipt)||string.IsNullOrWhiteSpace(activity)||
                 !definitions.TryGetValue(activity,out var definition)||!definition.implemented||receipts.Contains(receipt))return false;
             receipts.Add(receipt);
-            int amount=completed.Add(activity)?5:1;Total+=amount;
+            int amount=completed.Add(activity)?6:1;Total+=amount;
             var required=definitions.Values.Where(d=>d.mandatory&&d.implemented).ToArray();
             if(Total>=ProgressionController.Goal&&required.Length>0&&required.All(d=>completed.Contains(d.id)))Level=1;
             grant=new RewardGrant(receipt,activity,amount,Total,Level);return true;
@@ -44,7 +44,7 @@ namespace Petble.Activities
     public sealed class ProgressionController : MonoBehaviour
     {
         [SerializeField] private ActivityCatalog catalog;
-        public const int Goal=25;
+        public const int Goal=20;
         public const string AccessoryId="level1-accessory";
         public ProgressionModel Model {get;private set;}
         public event Action<RewardGrant> Awarded;

@@ -15,9 +15,9 @@ Este documento adapta o protótipo da branch `release/trilha-2` aos requisitos d
 
 Shibbi é um pequeno jogo de interação acessível. O jogador escolhe uma atividade permanecendo sobre um dos três ícones: Descanso, Carinho ou Dar patinha. Cada atividade apresenta um pedido visual e um alvo amplo; permanecer sobre o alvo conclui a ação e envia patinhas para a barra de progresso.
 
-Objetivo: concluir as três atividades obrigatórias e acumular pelo menos 25 patinhas.
+Objetivo: concluir as três atividades obrigatórias e acumular pelo menos 20 patinhas.
 
-Condição de vitória: as três atividades foram concluídas pelo menos uma vez e o saldo chegou a 25 ou mais. A barra fica cheia, a animação autoral de conquista toca uma vez e o HUD mostra o desbloqueio do nível 1.
+Condição de vitória: as três atividades foram concluídas pelo menos uma vez e o saldo chegou a 20 ou mais. A barra fica cheia, a animação autoral de conquista toca uma vez e o HUD mostra o desbloqueio do nível 1.
 
 Condição de encerramento: o operador pode encerrar a sessão com `Esc` quando o jogo está aguardando uma atividade. O encerramento é voluntário, não remove patinhas e não é apresentado como punição.
 
@@ -36,7 +36,7 @@ O clique permanece disponível para testes do operador, mas não é necessário 
 
 ### Programação e mecânicas
 
-O fluxo usa uma infraestrutura comum de entrada, permanência, cancelamento, estado de atividade, HUD e progressão. Carinho, Dar patinha e Descanso estão catalogadas como atividades implementadas. A primeira conclusão dá 5 patinhas; repetições dão 1, sem duplicação por recibo.
+O fluxo usa uma infraestrutura comum de entrada, permanência, cancelamento, estado de atividade, HUD e progressão. Carinho, Dar patinha e Descanso estão catalogadas como atividades implementadas. A primeira conclusão dá 6 patinhas; repetições dão 1, sem duplicação por recibo.
 
 ### Design de nível
 
@@ -60,4 +60,4 @@ Entregar um build Windows compactado ou um link de build jogável, junto com est
 
 ## Evidências e limites
 
-A cena e o código ficam na branch `release/trilha-2`. A validação em Play Mode deve ser repetida antes da entrega para registrar: seleção das três atividades, primeira conclusão, repetição, transição para 25, pontos adicionais, reinício da sessão, pausa/cancelamento e encerramento. Este protótipo não é uma terapia validada nem um dispositivo médico.
+A cena e o código ficam na branch `release/trilha-2`. A validação em Play Mode deve ser repetida antes da entrega para registrar: seleção das três atividades, primeira conclusão, repetição, transição para 20, pontos adicionais, reinício da sessão, pausa/cancelamento e encerramento. Este protótipo não é uma terapia validada nem um dispositivo médico.

@@ -51,11 +51,11 @@ O primeiro nível desta branch deve conter três atividades obrigatórias: dar p
 
 ### Motivation and progression — MVP
 
-- Primeira conclusão de cada uma das três atividades: +5 patinhas; cada repetição concluída da mesma atividade: +1 patinha. Com três atividades, repetições podem ser necessárias para alcançar a meta de 25.
-- Ao alcançar pelo menos 25 patinhas e concluir as três atividades obrigatórias ao menos uma vez, desbloquear um acessório de Shibi e o nível 1. Repetições isoladas não liberam o nível. Desbloqueio único e registro por atividade; definir aparência do acessório e persistência entre sessões em etapa própria. Não cobrar por necessidades básicas.
-- Ao atingir 25 patinhas, a barra fica totalmente preenchida em verde suave e o contador numérico deixa de ser exibido. Patinhas adicionais continuam sendo creditadas internamente e animadas até o indicador; a barra não excede 100%. A meta visual de pontos concluída não equivale à conclusão do nível: manter nível 0 e exclamações das atividades pendentes até que as três obrigatórias sejam concluídas. Não limitar o saldo interno a 25 nem suprimir recompensas válidas.
+- Primeira conclusão de cada uma das três atividades: +6 patinhas; cada repetição concluída da mesma atividade: +1 patinha. Com três atividades, a meta de 20 é alcançada após as primeiras conclusões e pode ser completada com repetições conforme a ordem das ações.
+- Ao alcançar pelo menos 20 patinhas e concluir as três atividades obrigatórias ao menos uma vez, desbloquear um acessório de Shibi e o nível 1. Repetições isoladas não liberam o nível. Desbloqueio único e registro por atividade; definir aparência do acessório e persistência entre sessões em etapa própria. Não cobrar por necessidades básicas.
+- Ao atingir 20 patinhas, a barra fica totalmente preenchida em verde suave e o contador numérico deixa de ser exibido. Patinhas adicionais continuam sendo creditadas internamente e animadas até o indicador; a barra não excede 100%. A meta visual de pontos concluída não equivale à conclusão do nível: manter nível 0 e exclamações das atividades pendentes até que as três obrigatórias sejam concluídas. Não limitar o saldo interno a 20 nem suprimir recompensas válidas.
 - Separar pontos recreativos de métricas científicas. Não deduzir pontos, impor competição, usar penalidades de velocidade ou pressão. Valorizar tentativas com feedback amigável, sem alterar a regra de pontuação definida.
-- Prevenir duplicação por callbacks, permanência contínua, pausa/resume e eventos repetidos. Uma confirmação válida por tentativa; testar primeira conclusão, repetição e limiar 25.
+- Prevenir duplicação por callbacks, permanência contínua, pausa/resume e eventos repetidos. Uma confirmação válida por tentativa; testar primeira conclusão, repetição e limiar 20.
 
 ### Ordem de implementação recomendada
 
@@ -110,7 +110,7 @@ Research prototype only; no validated therapy or medical device claims. Obtain e
 1. Base Unity, Animator, balões, entrada comum, Descanso e Dar patinha já desenvolvidos; verificar integração e regressões.
 2. Consolidar o HUD final, clique nos ícones, confirmação por permanência de 4 s no alvo, halo de Dar patinha e exceção manual ao intervalo automático.
 3. Consolidar Carinho com a mesma infraestrutura até completar as três atividades; Bola e Música permanecem fora do escopo desta branch.
-4. Atualizar progressão para +5/+1, meta de 25, desbloqueio condicionado a todas as obrigatórias, e validar eventos e recompensas sem duplicação.
+4. Atualizar progressão para +6/+1, meta de 20, desbloqueio condicionado a todas as obrigatórias, e validar eventos e recompensas sem duplicação.
 5. Implementar configurações motoras, educativas e comunicativas independentes e assistência por regras com supervisão.
 6. Integrar Python via contrato local versionado; validar coordenadas, lateralidade, validade, latência, desconexão e equivalência da entrada.
 7. Consolidar telemetria, testes e análise de sessão; revisar protocolos de pesquisa, segurança e privacidade.
@@ -133,7 +133,7 @@ Critérios mínimos de aceitação do primeiro incremento: alvo acessível, prog
 - Solicitação por ícone inicia convite e halo, não concede recompensa. Diferenciar origem automática e iniciativa da criança nos registros. Apenas uma atividade em execução por vez.
 - Descanso: preservar tapete, RestSide, entrada suavizada, mandíbula relaxada, oito Z, despertar natural e retorno a Idle.
 - Dar patinha: preservar pictograma original de cumprimento e mão humana contextual. A usuária observa implosão no jogo local; confirmar versão publicada. Manter contração suave, perceptível, sem desaparecer nem piscar. Aproximar o halo da pata dianteira (baixar a posição atual); alinhar efeito e alvo acessível, sem reduzir a área real durante a contração. Validar enquadramento, contato e alcance em Play Mode.
-- Progressão: +5 na primeira conclusão e +1 em repetição, recibo único; três atividades obrigatórias e saldo mínimo 25 liberam o nível 1. Mostrar cinco patinhas na primeira conclusão e uma na repetição, preservando estilo, distribuição e trajetória até o indicador.
+- Progressão: +6 na primeira conclusão e +1 em repetição, recibo único; três atividades obrigatórias e saldo mínimo 20 liberam o nível 1. Mostrar seis patinhas na primeira conclusão e uma na repetição, preservando estilo, distribuição e trajetória até o indicador.
 - Recompensa pode ocorrer durante a atividade no momento visual adequado; activity_ended é separado e inicia o intervalo automático somente ao retornar a Idle estável. Solicitações pela criança podem ocorrer durante esse intervalo se o cachorro estiver disponível.
 - Não confundir requisito vigente com implementação atual. Consultar [escopo e critérios de aceitação](Docs/Scope.md); documentos de implementação e relatórios históricos registram versões anteriores.
 - Não alterar cenário, câmera, modelos ou animações aprovadas sem autorização. Commit e PR para revisão; não realizar merge automático.

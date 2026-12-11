@@ -36,10 +36,10 @@ O halo de Dar patinha deve ficar mais próximo da pata (mais baixo em relação 
 
 ## Progressão e ciclo de vida
 
-- Primeira conclusão de cada atividade: +5 patinhas. Repetição: +1 patinha. Cinco primeiras conclusões = 25 patinhas, sem repetição obrigatória.
-- Nível 1 requer as três atividades obrigatórias (`rest`, `affection` e `give-paw`) concluídas ao menos uma vez e saldo mínimo de 25. Repetições não substituem uma atividade obrigatória. Desbloqueio único do acessório; aparência/persistência ainda a definir.
-- Ao atingir 25 patinhas, a barra fica totalmente preenchida em verde suave e o contador numérico deixa de ser exibido. Patinhas adicionais continuam sendo creditadas internamente e animadas até o indicador; a barra não excede 100%. A meta visual de pontos concluída não equivale à conclusão do nível: manter nível 0 e exclamações das atividades pendentes até que as três obrigatórias sejam concluídas. Não limitar o saldo interno a 25 nem suprimir recompensas válidas.
-- Mostrar cinco patinhas na primeira conclusão e uma nas repetições, mantendo a animação e a distribuição próximas ao Shibi e a trajetória até o indicador.
+- Primeira conclusão de cada atividade: +6 patinhas. Repetição: +1 patinha. A meta da residência é de 20 patinhas.
+- Nível 1 requer as três atividades obrigatórias (`rest`, `affection` e `give-paw`) concluídas ao menos uma vez e saldo mínimo de 20. Repetições não substituem uma atividade obrigatória. Desbloqueio único do acessório; aparência/persistência ainda a definir.
+- Ao atingir 20 patinhas, a barra fica totalmente preenchida em verde suave e o contador numérico deixa de ser exibido. Patinhas adicionais continuam sendo creditadas internamente e animadas até o indicador; a barra não excede 100%. A meta visual de pontos concluída não equivale à conclusão do nível: manter nível 0 e exclamações das atividades pendentes até que as três obrigatórias sejam concluídas. Não limitar o saldo interno a 20 nem suprimir recompensas válidas.
+- Mostrar seis patinhas na primeira conclusão e uma nas repetições, mantendo a animação e a distribuição próximas ao Shibi e a trajetória até o indicador.
 - Uma tentativa tem recibo único. Sem crédito por abrir convite, desistir antes do sucesso ou receber callbacks duplicados.
 - Separar sucesso/recompensa (activity_completed, reward_granted) de encerramento efetivo (activity_ended). Descanso pode recompensar quando Shibi se acomoda, Dar patinha quando alcança Hold. O momento deve ser visualmente adequado a cada atividade. Nunca usar o crédito como gatilho do intervalo; aguardar o Idle estável.
 - Sem penalidades, perda de pontos ou pressão. Pontuação recreativa não é medida clínica.
@@ -48,7 +48,7 @@ O halo de Dar patinha deve ficar mais próximo da pata (mais baixo em relação 
 
 1. Solicitar pelo ícone mantendo cursor 2,5 s sem botão; sair antes cancela. Confirmação no halo usa 4 s independentemente do tempo do ícone. Validar perda de entrada, pausa e rearme.
 2. Validar seleção manual durante os 7 s em Idle e impossibilidade de interromper sono, levantamento ou cumprimento em andamento. Medir intervalo automático desde activity_ended.
-3. As primeiras conclusões concedem 5 cada e as repetições 1; cancelar sem sucesso não pontua; não duplicar recibos. Conferir os ícones visuais de recompensa. Testar também 25 ou mais pontos com atividade obrigatória pendente: barra verde cheia sem contador, nível 0, saldo interno crescente e animações preservadas; concluir a última obrigatória deve liberar o nível uma única vez.
+3. As primeiras conclusões concedem 6 cada e as repetições 1; cancelar sem sucesso não pontua; não duplicar recibos. Conferir os ícones visuais de recompensa. Testar também 20 ou mais pontos com atividade obrigatória pendente: barra verde cheia sem contador, nível 0, saldo interno crescente e animações preservadas; concluir a última obrigatória deve liberar o nível uma única vez.
 4. Conferir halo mais baixo e mão contextual em Play Mode, sem alterar o rig, cenário ou animações aprovadas.
 5. Testar regressão do descanso, cumprimento, HUD e bola quando reintegrada; validar foco do cursor, resoluções e logs. Não declarar teste executado sem evidência.
 
