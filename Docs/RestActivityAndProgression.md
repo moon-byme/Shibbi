@@ -45,7 +45,7 @@ O halo utiliza somente uma nova superfície transparente e material próprio; n�
 
 - Primeira conclusão de cada atividade implementada: 4 patinhas. Repetição: 1.
 - Cada conclusão possui um recibo único. Uma chegada visual à barra nunca concede saldo novamente.
-- Nível 1 exige pelo menos 25 patinhas e exatamente cinco atividades obrigatórias implementadas e concluídas ao menos uma vez.
+- Nesta branch, nível 1 exige pelo menos 25 patinhas e as três atividades obrigatórias (`rest`, `affection` e `give-paw`) concluídas ao menos uma vez.
 - O catálogo do MVP contém rest, play, affection, give-paw e music. Apenas rest está habilitada nesta etapa. A lista é configurável antes da implementação das demais atividades.
 - Repetir descanso não libera o nível, mesmo ultrapassando 25 patinhas.
 - AccessoryUnlocked prepara o identificador level1-accessory, emitido somente na passagem para nível 1. Nenhum acessório é equipado ou liberado antecipadamente.

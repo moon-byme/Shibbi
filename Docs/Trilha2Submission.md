@@ -13,11 +13,11 @@ Este documento adapta o protótipo da branch `release/trilha-2` aos requisitos d
 
 ## Resumo do jogo
 
-Shibbi é um pequeno jogo de interação acessível. O jogador escolhe uma atividade permanecendo sobre um dos cinco ícones: Descanso, Bola, Carinho, Dar patinha ou Música. Cada atividade apresenta um pedido visual e um alvo amplo; permanecer sobre o alvo conclui a ação e envia patinhas para a barra de progresso.
+Shibbi é um pequeno jogo de interação acessível. O jogador escolhe uma atividade permanecendo sobre um dos três ícones: Descanso, Carinho ou Dar patinha. Cada atividade apresenta um pedido visual e um alvo amplo; permanecer sobre o alvo conclui a ação e envia patinhas para a barra de progresso.
 
-Objetivo: concluir as cinco atividades obrigatórias e acumular pelo menos 25 patinhas.
+Objetivo: concluir as três atividades obrigatórias e acumular pelo menos 25 patinhas.
 
-Condição de vitória: as cinco atividades foram concluídas pelo menos uma vez e o saldo chegou a 25 ou mais. A barra fica cheia, a animação autoral de conquista toca uma vez e o HUD mostra o desbloqueio do nível 1.
+Condição de vitória: as três atividades foram concluídas pelo menos uma vez e o saldo chegou a 25 ou mais. A barra fica cheia, a animação autoral de conquista toca uma vez e o HUD mostra o desbloqueio do nível 1.
 
 Condição de encerramento: o operador pode encerrar a sessão com `Esc` quando o jogo está aguardando uma atividade. O encerramento é voluntário, não remove patinhas e não é apresentado como punição.
 
@@ -36,7 +36,7 @@ O clique permanece disponível para testes do operador, mas não é necessário 
 
 ### Programação e mecânicas
 
-O fluxo usa uma infraestrutura comum de entrada, permanência, cancelamento, estado de atividade, HUD e progressão. Bola, Carinho, Dar patinha, Descanso e Música estão catalogadas como atividades implementadas. A primeira conclusão dá 5 patinhas; repetições dão 1, sem duplicação por recibo.
+O fluxo usa uma infraestrutura comum de entrada, permanência, cancelamento, estado de atividade, HUD e progressão. Carinho, Dar patinha e Descanso estão catalogadas como atividades implementadas. A primeira conclusão dá 5 patinhas; repetições dão 1, sem duplicação por recibo.
 
 ### Design de nível
 
@@ -48,7 +48,7 @@ O personagem, cenário e pictogramas existentes formam a identidade visual base.
 
 ### Áudio
 
-As conclusões, recompensas e vitória possuem feedback sonoro procedural curto. Música também produz feedback sonoro suave na seleção do alvo, sem exigir ritmo e sem depender de arquivos externos ainda não disponíveis.
+As conclusões, recompensas e vitória possuem feedback sonoro procedural curto.
 
 ### Processo e trabalho em equipe
 
@@ -60,4 +60,4 @@ Entregar um build Windows compactado ou um link de build jogável, junto com est
 
 ## Evidências e limites
 
-A cena e o código ficam na branch `release/trilha-2`. A validação em Play Mode deve ser repetida antes da entrega para registrar: seleção das cinco atividades, primeira conclusão, repetição, transição para 25, pontos adicionais, reinício da sessão, pausa/cancelamento e encerramento. Este protótipo não é uma terapia validada nem um dispositivo médico.
+A cena e o código ficam na branch `release/trilha-2`. A validação em Play Mode deve ser repetida antes da entrega para registrar: seleção das três atividades, primeira conclusão, repetição, transição para 25, pontos adicionais, reinício da sessão, pausa/cancelamento e encerramento. Este protótipo não é uma terapia validada nem um dispositivo médico.

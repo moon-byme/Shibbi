@@ -9,14 +9,14 @@ Este documento complementa [AGENTS.md](../AGENTS.md) e prevalece sobre decisões
 | Descanso | Solicitação pictográfica com Z; permanência no halo do tapete; deitar, oito sinais Z, despertar natural e retorno a Idle. Preservar animação e expressão aprovadas. |
 | Dar patinha | Pictograma do Shibi oferecendo a pata a uma mão humana; cursor contextual de palma aberta; permanência no halo próximo à pata dianteira esquerda; cumprimento e retorno a Idle. |
 | Carinho | Solicitação ou escolha pelo ícone; alvo amplo na cabeça; resposta amigável com animações disponíveis, sem exigir destreza fina. |
-| Música | Solicitação ou escolha pelo ícone; interação musical acessível, som suave e ajustável, sem exigir ritmo. |
-| Bola | Manter a atividade existente, o objeto e a mecânica de seleção por permanência e reação do Shibi. Não criar uma nova bola, lançamento ou busca. Integrar o protótipo ao fluxo comum. |
+| Música | Fora do escopo da `release/trilha-2`; mantida apenas como possibilidade futura. |
+| Bola | Fora do escopo da `release/trilha-2`; o protótipo e o objeto permanecem desativados nesta versão. |
 
 Não retirar a bola do catálogo obrigatório. Alimentação, banho, amiga humana e demais expansões ficam fora deste MVP.
 
 ## Interação e interface
 
-Shibi pode iniciar solicitações automaticamente, e a criança pode escolher a próxima atividade disponível pelos cinco ícones do canto inferior esquerdo. Não exigir clique do mouse nem gesto específico dos dedos. A entrada do mouse é apenas simulação da posição do cursor; o futuro rastreamento motor deve poder executar o mesmo fluxo.
+Shibi pode iniciar solicitações automaticamente, e a criança pode escolher a próxima atividade disponível pelos três ícones do canto inferior esquerdo. Não exigir clique do mouse nem gesto específico dos dedos. A entrada do mouse é apenas simulação da posição do cursor; o futuro rastreamento motor deve poder executar o mesmo fluxo.
 
 | Parâmetro | Valor inicial proposto | Regra |
 |---|---:|---|
@@ -28,7 +28,7 @@ Os dois tempos de permanência são independentes e configuráveis. São valores
 
 Durante o intervalo automático, a criança pode iniciar uma atividade pelos ícones se o cachorro estiver disponível. Uma solicitação pendente pode ser substituída de forma segura; não interromper uma ação corporal em execução. Reiniciar o intervalo ao término da atividade seguinte. Pausa congela a contagem. Registrar a origem da solicitação (automática ou iniciativa da criança) separadamente da origem técnica da entrada (mouse, sintética ou rastreamento).
 
-Preservar balões, pictogramas existentes, acabamento dos cinco ícones, exclamação nas atividades não concluídas (desaparece após primeira conclusão), indicador de nível/patinhas na parte superior e ausência de retrato/nome vertical. Não restaurar contornos extras ou marcas de confirmação. Ícones de atividades ainda não implementadas não devem conceder recompensas nem simular conclusão.
+Preservar balões, pictogramas existentes, acabamento dos três ícones, exclamação nas atividades não concluídas (desaparece após primeira conclusão), indicador de nível/patinhas na parte superior e ausência de retrato/nome vertical. Não restaurar contornos extras ou marcas de confirmação. Ícones de atividades fora do escopo não devem aparecer, conceder recompensas ou simular conclusão.
 
 Cursor padrão: patinha virtual. Durante Dar patinha: mão humana de palma aberta, manga curta e transição gradual de transparência no punho. Ocultar seta nativa quando cursor personalizado estiver ativo, restaurando-a ao perder foco ou sair.
 
@@ -37,8 +37,8 @@ O halo de Dar patinha deve ficar mais próximo da pata (mais baixo em relação 
 ## Progressão e ciclo de vida
 
 - Primeira conclusão de cada atividade: +5 patinhas. Repetição: +1 patinha. Cinco primeiras conclusões = 25 patinhas, sem repetição obrigatória.
-- Nível 1 requer as cinco atividades obrigatórias concluídas ao menos uma vez e saldo mínimo de 25. Repetições não substituem uma atividade obrigatória. Desbloqueio único do acessório; aparência/persistência ainda a definir.
-- Ao atingir 25 patinhas, a barra fica totalmente preenchida em verde suave e o contador numérico deixa de ser exibido. Patinhas adicionais continuam sendo creditadas internamente e animadas até o indicador; a barra não excede 100%. A meta visual de pontos concluída não equivale à conclusão do nível: manter nível 0 e exclamações das atividades pendentes até que as cinco obrigatórias sejam concluídas. Não limitar o saldo interno a 25 nem suprimir recompensas válidas.
+- Nível 1 requer as três atividades obrigatórias (`rest`, `affection` e `give-paw`) concluídas ao menos uma vez e saldo mínimo de 25. Repetições não substituem uma atividade obrigatória. Desbloqueio único do acessório; aparência/persistência ainda a definir.
+- Ao atingir 25 patinhas, a barra fica totalmente preenchida em verde suave e o contador numérico deixa de ser exibido. Patinhas adicionais continuam sendo creditadas internamente e animadas até o indicador; a barra não excede 100%. A meta visual de pontos concluída não equivale à conclusão do nível: manter nível 0 e exclamações das atividades pendentes até que as três obrigatórias sejam concluídas. Não limitar o saldo interno a 25 nem suprimir recompensas válidas.
 - Mostrar cinco patinhas na primeira conclusão e uma nas repetições, mantendo a animação e a distribuição próximas ao Shibi e a trajetória até o indicador.
 - Uma tentativa tem recibo único. Sem crédito por abrir convite, desistir antes do sucesso ou receber callbacks duplicados.
 - Separar sucesso/recompensa (activity_completed, reward_granted) de encerramento efetivo (activity_ended). Descanso pode recompensar quando Shibi se acomoda, Dar patinha quando alcança Hold. O momento deve ser visualmente adequado a cada atividade. Nunca usar o crédito como gatilho do intervalo; aguardar o Idle estável.
@@ -48,7 +48,7 @@ O halo de Dar patinha deve ficar mais próximo da pata (mais baixo em relação 
 
 1. Solicitar pelo ícone mantendo cursor 2,5 s sem botão; sair antes cancela. Confirmação no halo usa 4 s independentemente do tempo do ícone. Validar perda de entrada, pausa e rearme.
 2. Validar seleção manual durante os 7 s em Idle e impossibilidade de interromper sono, levantamento ou cumprimento em andamento. Medir intervalo automático desde activity_ended.
-3. Cinco primeiras conclusões concedem 5 cada e desbloqueiam nível 1 exatamente ao atingir as condições; repetição concede 1; cancelar sem sucesso não pontua; não duplicar recibos. Conferir cinco ícones visuais de recompensa. Testar também 25 ou mais pontos com atividade obrigatória pendente: barra verde cheia sem contador, nível 0, saldo interno crescente e animações preservadas; concluir a última obrigatória deve liberar o nível uma única vez.
+3. As primeiras conclusões concedem 5 cada e as repetições 1; cancelar sem sucesso não pontua; não duplicar recibos. Conferir os ícones visuais de recompensa. Testar também 25 ou mais pontos com atividade obrigatória pendente: barra verde cheia sem contador, nível 0, saldo interno crescente e animações preservadas; concluir a última obrigatória deve liberar o nível uma única vez.
 4. Conferir halo mais baixo e mão contextual em Play Mode, sem alterar o rig, cenário ou animações aprovadas.
 5. Testar regressão do descanso, cumprimento, HUD e bola quando reintegrada; validar foco do cursor, resoluções e logs. Não declarar teste executado sem evidência.
 

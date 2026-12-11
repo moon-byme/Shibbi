@@ -31,15 +31,13 @@ A large pictorial thought bubble above Shibi is the primary communication mechan
 
 ### Escopo do MVP — revisão de 07/12/2026
 
-O primeiro nível deve conter cinco atividades obrigatórias: dar patinha, bola, carinho, descanso e música. A amiga humana fica para expansão futura. Alimentação, banho, água e outras atividades de cuidado permanecem no backlog, não são requisitos deste MVP.
+O primeiro nível desta branch deve conter três atividades obrigatórias: dar patinha, carinho e descanso. Bola e música estão fora do escopo da residência nesta versão. A amiga humana fica para expansão futura. Alimentação, banho, água e outras atividades de cuidado permanecem no backlog, não são requisitos deste MVP.
 
 | Atividade | Fluxo previsto | Reutilização / limite atual |
 |---|---|---|
 | Dar patinha (GivePaw) | Shibi apresenta o pictograma de cachorro oferecendo a pata à mão humana; halo próximo à pata dianteira; a criança aproxima a mão virtual e confirma por permanência; só então Shibi levanta a pata, cumprimenta e retorna a Idle. | Animator já possui GivePawEnter/Hold/Exit; validar sincronização com a janela de seleção; não exigir contato físico preciso. |
-| Bola (Fetch) | Shibi solicita a bola por pictograma; a criança seleciona o objeto destacado por permanência; feedback positivo; depois introduzir cor, tamanho e posição. | Preservar a bola e o fluxo existente de seleção por permanência, sem introduzir nova mecânica de lançamento ou busca. Integrar ao catálogo e à progressão comum. Caminhada/corrida/busca não estão implementadas; usar resposta disponível até existir animação validada. |
 | Carinho (Affection) | Pictograma de carinho; região ampla indicada junto à cabeça; cursor em forma de patinha; interação acessível de aproximação/permanência ou movimento simples, configurável. | Reaproveitar TailWag como feedback; não exigir gesto de dedos ou trajetória precisa. |
 | Descanso (Rest) | Shibi solicita repouso; criança confirma por alvo acessível; Shibi deita e depois retorna a Idle por tempo configurável ou nova interação. Pausa real continua disponível e não depende de completar a atividade. | RestMode 1/2 e transições já documentados; não presumir sono clínico nem penalizar interrupção. |
-| Música (Music) | Pictograma musical; elementos grandes, como notas, selecionáveis pela patinha-cursor; cada seleção produz som suave; padrões e sequências opcionais em etapas posteriores. | Criar interação sonora e alvos; volume independente, possibilidade de silenciar e evitar exigência de ritmo. |
 
 ### Core loop
 
@@ -53,15 +51,15 @@ O primeiro nível deve conter cinco atividades obrigatórias: dar patinha, bola,
 
 ### Motivation and progression — MVP
 
-- Primeira conclusão de cada uma das cinco atividades: +5 patinhas; cada repetição concluída da mesma atividade: +1 patinha. As cinco primeiras conclusões somam 25, sem exigir repetições.
-- Ao alcançar pelo menos 25 patinhas e concluir as cinco atividades obrigatórias ao menos uma vez, desbloquear um acessório de Shibi e o nível 1. Repetições isoladas não liberam o nível. Desbloqueio único e registro por atividade; definir aparência do acessório e persistência entre sessões em etapa própria. Não cobrar por necessidades básicas.
-- Ao atingir 25 patinhas, a barra fica totalmente preenchida em verde suave e o contador numérico deixa de ser exibido. Patinhas adicionais continuam sendo creditadas internamente e animadas até o indicador; a barra não excede 100%. A meta visual de pontos concluída não equivale à conclusão do nível: manter nível 0 e exclamações das atividades pendentes até que as cinco obrigatórias sejam concluídas. Não limitar o saldo interno a 25 nem suprimir recompensas válidas.
+- Primeira conclusão de cada uma das três atividades: +5 patinhas; cada repetição concluída da mesma atividade: +1 patinha. Com três atividades, repetições podem ser necessárias para alcançar a meta de 25.
+- Ao alcançar pelo menos 25 patinhas e concluir as três atividades obrigatórias ao menos uma vez, desbloquear um acessório de Shibi e o nível 1. Repetições isoladas não liberam o nível. Desbloqueio único e registro por atividade; definir aparência do acessório e persistência entre sessões em etapa própria. Não cobrar por necessidades básicas.
+- Ao atingir 25 patinhas, a barra fica totalmente preenchida em verde suave e o contador numérico deixa de ser exibido. Patinhas adicionais continuam sendo creditadas internamente e animadas até o indicador; a barra não excede 100%. A meta visual de pontos concluída não equivale à conclusão do nível: manter nível 0 e exclamações das atividades pendentes até que as três obrigatórias sejam concluídas. Não limitar o saldo interno a 25 nem suprimir recompensas válidas.
 - Separar pontos recreativos de métricas científicas. Não deduzir pontos, impor competição, usar penalidades de velocidade ou pressão. Valorizar tentativas com feedback amigável, sem alterar a regra de pontuação definida.
 - Prevenir duplicação por callbacks, permanência contínua, pausa/resume e eventos repetidos. Uma confirmação válida por tentativa; testar primeira conclusão, repetição e limiar 25.
 
 ### Ordem de implementação recomendada
 
-Primeiro incrementar a interação comum com mouse/debug e dwell; usar Descanso como prova técnica mais simples (alvo único e RestMode existente). Dar patinha é a primeira atividade motora recomendada após a base, usando GivePaw e um alvo amplo, antes de Carinho, Bola e Música. A ordem de implementação é uma recomendação técnica, não uma restrição da sessão infantil. Reutilizar a comunicação existente e não introduzir cinco sistemas de interação independentes.
+Primeiro incrementar a interação comum com mouse/debug e dwell; usar Descanso como prova técnica mais simples (alvo único e RestMode existente). Dar patinha é a primeira atividade motora recomendada após a base, usando GivePaw e um alvo amplo, antes de Carinho. A ordem de implementação é uma recomendação técnica, não uma restrição da sessão infantil. Reutilizar a comunicação existente e não introduzir sistemas de interação independentes.
 
 ### Expansões posteriores
 
@@ -111,8 +109,8 @@ Research prototype only; no validated therapy or medical device claims. Obtain e
 
 1. Base Unity, Animator, balões, entrada comum, Descanso e Dar patinha já desenvolvidos; verificar integração e regressões.
 2. Consolidar o HUD final, seleção por permanência sem clique (2,5 s no ícone, 4 s no alvo), halo de Dar patinha e exceção manual ao intervalo automático.
-3. Preservar e reintegrar a bola existente; implementar Carinho e Música com a mesma infraestrutura até completar as cinco atividades.
-4. Atualizar progressão para +5/+1, cinco primeiras conclusões = 25, desbloqueio condicionado a todas as obrigatórias, e validar eventos e recompensas sem duplicação.
+3. Consolidar Carinho com a mesma infraestrutura até completar as três atividades; Bola e Música permanecem fora do escopo desta branch.
+4. Atualizar progressão para +5/+1, meta de 25, desbloqueio condicionado a todas as obrigatórias, e validar eventos e recompensas sem duplicação.
 5. Implementar configurações motoras, educativas e comunicativas independentes e assistência por regras com supervisão.
 6. Integrar Python via contrato local versionado; validar coordenadas, lateralidade, validade, latência, desconexão e equivalência da entrada.
 7. Consolidar telemetria, testes e análise de sessão; revisar protocolos de pesquisa, segurança e privacidade.
@@ -130,13 +128,12 @@ Critérios mínimos de aceitação do primeiro incremento: alvo acessível, prog
 
 ## Diretrizes vigentes de interface e atividades (07/12/2026)
 
-- HUD compacto: cinco ícones no canto inferior esquerdo, nível e patinhas na posição superior original, sem retrato, nome vertical ou painel grande. Manter os pictogramas e acabamento aprovados, sem contornos extras ou marcas de confirmação. Exclamação identifica atividade ainda não concluída e desaparece após a primeira conclusão.
+- HUD compacto: três ícones no canto inferior esquerdo, nível e patinhas na posição superior original, sem retrato, nome vertical ou painel grande. Manter os pictogramas e acabamento aprovados, sem contornos extras ou marcas de confirmação. Exclamação identifica atividade ainda não concluída e desaparece após a primeira conclusão.
 - Ícones são alvos de permanência pela mesma fonte de entrada que os demais alvos. Não usar botão do mouse como requisito; teclas/Inspector podem existir exclusivamente para testes do operador.
 - Solicitação por ícone inicia convite e halo, não concede recompensa. Diferenciar origem automática e iniciativa da criança nos registros. Apenas uma atividade em execução por vez.
 - Descanso: preservar tapete, RestSide, entrada suavizada, mandíbula relaxada, oito Z, despertar natural e retorno a Idle.
 - Dar patinha: preservar pictograma original de cumprimento e mão humana contextual. A usuária observa implosão no jogo local; confirmar versão publicada. Manter contração suave, perceptível, sem desaparecer nem piscar. Aproximar o halo da pata dianteira (baixar a posição atual); alinhar efeito e alvo acessível, sem reduzir a área real durante a contração. Validar enquadramento, contato e alcance em Play Mode.
-- Bola: permanece obrigatória; preservar prefab, aparência e mecânica existente. Reativar e integrar com o fluxo comum quando apropriado, sem criar nova bola ou novo sistema de busca.
-- Progressão: +5 na primeira conclusão e +1 em repetição, recibo único; cinco primeiras conclusões totalizam 25. Nível 1 requer todas as cinco e saldo mínimo 25. Mostrar cinco patinhas na primeira conclusão e uma na repetição, preservando estilo, distribuição e trajetória até o indicador.
+- Progressão: +5 na primeira conclusão e +1 em repetição, recibo único; três atividades obrigatórias e saldo mínimo 25 liberam o nível 1. Mostrar cinco patinhas na primeira conclusão e uma na repetição, preservando estilo, distribuição e trajetória até o indicador.
 - Recompensa pode ocorrer durante a atividade no momento visual adequado; activity_ended é separado e inicia o intervalo automático somente ao retornar a Idle estável. Solicitações pela criança podem ocorrer durante esse intervalo se o cachorro estiver disponível.
 - Não confundir requisito vigente com implementação atual. Consultar [escopo e critérios de aceitação](Docs/Scope.md); documentos de implementação e relatórios históricos registram versões anteriores.
 - Não alterar cenário, câmera, modelos ou animações aprovadas sem autorização. Commit e PR para revisão; não realizar merge automático.

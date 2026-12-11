@@ -36,7 +36,7 @@ namespace Petble.Activities
             receipts.Add(receipt);
             int amount=completed.Add(activity)?5:1;Total+=amount;
             var required=definitions.Values.Where(d=>d.mandatory&&d.implemented).ToArray();
-            if(Total>=ProgressionController.Goal&&required.Length==5&&required.All(d=>completed.Contains(d.id)))Level=1;
+            if(Total>=ProgressionController.Goal&&required.Length>0&&required.All(d=>completed.Contains(d.id)))Level=1;
             grant=new RewardGrant(receipt,activity,amount,Total,Level);return true;
         }
     }

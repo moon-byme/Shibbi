@@ -7,10 +7,10 @@ namespace Petble.Activities
 {
     internal sealed class PetHud
     {
-        private static readonly string[] Ids={"rest","play","affection","give-paw","music"};
-        private const float Spacing=108, RowWidth=540, RowHeight=123;
+        private static readonly string[] Ids={"rest","affection","give-paw"};
+        private const float Spacing=108, RowWidth=324, RowHeight=123;
         private const float PictogramScale=1.16f;
-        private readonly RectTransform canvas,root,restItem,playItem,affectionItem,pawItem,musicItem;
+        private readonly RectTransform canvas,root,restItem,affectionItem,pawItem;
         private readonly GameObject[] pendingBadges=new GameObject[Ids.Length];
         private int dwellIndex=-1;
         private float dwellElapsed;
@@ -18,7 +18,7 @@ namespace Petble.Activities
         private Rect safeArea;
         private Vector2 canvasSize;
 
-        public PetHud(Canvas owner,RectTransform affection,RectTransform givePaw,RectTransform music,Sprite restIcon,Sprite playIcon)
+        public PetHud(Canvas owner,RectTransform affection,RectTransform givePaw,Sprite restIcon)
         {
             canvas=(RectTransform)owner.transform;
             root=new GameObject("ShibiPanel",typeof(RectTransform)).GetComponent<RectTransform>();
@@ -28,9 +28,9 @@ namespace Petble.Activities
             root.SetAsFirstSibling();
             pawItem=givePaw;
 
-            var items=new[]{CopyItem(affection,restIcon),CopyItem(music,playIcon),affection,givePaw,music};
+            var items=new[]{CopyItem(affection,restIcon),affection,givePaw};
             restItem=items[0];
-            playItem=items[1];affectionItem=items[2];musicItem=items[4];
+            affectionItem=items[1];pawItem=items[2];
             for(int i=0;i<items.Length;i++)
             {
                 var item=items[i];
@@ -95,7 +95,7 @@ namespace Petble.Activities
         }
         private int GetIndex(Vector2 point)
         {
-            RectTransform[] items={restItem,playItem,affectionItem,pawItem,musicItem};
+            RectTransform[] items={restItem,affectionItem,pawItem};
             int nearest=-1;float distance=float.PositiveInfinity;
             for(int i=0;i<items.Length;i++)
             {
@@ -104,6 +104,6 @@ namespace Petble.Activities
             }
             return distance<=90?nearest:-1;
         }
-        private static PetNeedType ToNeed(int index)=>index switch { 0=>PetNeedType.Rest,1=>PetNeedType.Play,2=>PetNeedType.Affection,3=>PetNeedType.GivePaw,_=>PetNeedType.Music };
+        private static PetNeedType ToNeed(int index)=>index switch { 0=>PetNeedType.Rest,1=>PetNeedType.Affection,_=>PetNeedType.GivePaw };
     }
 }

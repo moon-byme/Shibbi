@@ -11,7 +11,8 @@ namespace Petble.Activities
     public sealed class ActivityCatalog : ScriptableObject
     {
         public ActivityDefinition[] activities={
-            new ActivityDefinition{id="rest",implemented=true},new ActivityDefinition{id="play"},
-            new ActivityDefinition{id="affection"},new ActivityDefinition{id="give-paw"},new ActivityDefinition{id="music"}};
+            new ActivityDefinition{id="rest",implemented=true},
+            new ActivityDefinition{id="affection",implemented=true},
+            new ActivityDefinition{id="give-paw",implemented=true}};
     }
 }

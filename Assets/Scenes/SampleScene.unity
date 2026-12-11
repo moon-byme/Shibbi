@@ -305,7 +305,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &218888753
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1575,6 +1575,7 @@ MonoBehaviour:
   zzz: {fileID: 1495435338}
   barFill: {fileID: 1087743828}
   cursorProgress: {fileID: 1645987708}
+  affectionPictogram: {fileID: 21300000, guid: 6530d2405df900a4584b8e0118bad0e8, type: 3}
   counter: {fileID: 1861863931}
   level: {fileID: 1886642386}
   sleepLetters:
@@ -2858,7 +2859,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1177699719
 RectTransform:
   m_ObjectHideFlags: 0

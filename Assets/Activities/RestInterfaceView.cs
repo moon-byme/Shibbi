@@ -22,6 +22,7 @@ namespace Petble.Activities
         [SerializeField] private InteractionEventLog eventLog;
         [SerializeField] private RectTransform badge,cursor,cursorHalo,zzz;
         [SerializeField] private Image barFill,cursorProgress;
+        [SerializeField] private Sprite affectionPictogram;
         [SerializeField] private Trilha2AchievementAnimation achievementAnimation;
         [SerializeField] private Color completedBarColor=new Color(.58f,.80f,.65f,1);
         [SerializeField] private TMP_Text counter,level;
@@ -68,7 +69,6 @@ namespace Petble.Activities
         internal Camera ActivityCamera => worldCamera;
         internal Sprite ActivityHalo => cursorHalo != null ? cursorHalo.GetComponent<Image>()?.sprite : null;
         internal Sprite AffectionPictogram { get; private set; }
-        internal Sprite MusicPictogram { get; private set; }
         internal GivePawActivity GivePaw { get; set; }
         public int DisplayedPaws=>displayed;
         public int ArrivedTokens {get;private set;}
@@ -82,11 +82,9 @@ namespace Petble.Activities
             if(hud!=null||canvas==null||menuItems==null)return;
             var affection=Array.Find(menuItems,item=>item!=null&&item.name=="Affection");
             var givePaw=Array.Find(menuItems,item=>item!=null&&item.name=="GivePaw");
-            var music=Array.Find(menuItems,item=>item!=null&&item.name=="Music");
-            if(affection==null||givePaw==null||music==null)return;
-            AffectionPictogram=affection.Find("Icon")?.GetComponent<Image>()?.sprite;
-            MusicPictogram=music.Find("Icon")?.GetComponent<Image>()?.sprite;
-            hud=new PetHud(canvas,affection,givePaw,music,needs.RestPictogram,needs.PlayPictogram);
+            if(affection==null||givePaw==null)return;
+            AffectionPictogram=affectionPictogram??affection.Find("Icon")?.GetComponent<Image>()?.sprite;
+            hud=new PetHud(canvas,affection,givePaw,needs.RestPictogram);
             hud.RefreshBadges(progression?.Model);
         }
 
