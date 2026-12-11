@@ -59,6 +59,9 @@ namespace Petble.Activities
         private Color initialBarColor;
         private Sprite initialBarSprite;
         private bool hasInitialBarColor;
+        private Trilha2FeedbackAudio feedbackAudio;
+        private TMP_Text outcomeText;
+        private bool outcomeShown;
         private PetHud hud;
         private Action<PetNeedType> requestFromMenu;
         internal Canvas ActivityCanvas => canvas;
@@ -69,6 +72,7 @@ namespace Petble.Activities
         public int DisplayedPaws=>displayed;
         public int ArrivedTokens {get;private set;}
         public int ActiveTokens=>animating?grant.Amount-arrived:0;
+        public bool HasOutcome=>outcomeShown;
         public void Configure(Canvas owner,Camera camera,Transform anchor,PointerInputRouter input,DwellSelector dwell,RestPoseController rest,ProgressionController progress,InteractionEventLog log)
         {canvas=owner;worldCamera=camera;head=anchor;pointer=input;selector=dwell;pose=rest;progression=progress;eventLog=log;}
         internal void ConfigureHud(PetNeedsController needs,Action<PetNeedType> request)
@@ -88,6 +92,10 @@ namespace Petble.Activities
             if(progression!=null){progression.Awarded+=OnAward;progression.Reset+=ResetSessionDisplay;}
             ResetDisplay();
         }
+        private void Awake()
+        {
+            feedbackAudio=GetComponent<Trilha2FeedbackAudio>()??gameObject.AddComponent<Trilha2FeedbackAudio>();
+        }
         private void OnDisable()
         {
             if(progression!=null){progression.Awarded-=OnAward;progression.Reset-=ResetSessionDisplay;}
@@ -106,6 +114,8 @@ namespace Petble.Activities
             hud?.RefreshBadges(progression?.Model);
             queue.Clear();animating=false;displayed=progression!=null&&progression.Model!=null?progression.Model.Total:0;fill=Mathf.Clamp01((float)displayed/ProgressionController.Goal);ArrivedTokens=0;
             achievementTriggered=false;
+            outcomeShown=false;
+            if(outcomeText!=null){if(Application.isPlaying)Destroy(outcomeText.gameObject);else DestroyImmediate(outcomeText.gameObject);outcomeText=null;}
             ClearTransientTokenImages();
             if(barFill!=null&&!hasInitialBarColor){initialBarColor=barFill.color;initialBarSprite=barFill.sprite;hasInitialBarColor=true;}
             achievementAnimation?.ResetToBase(initialBarSprite,initialBarColor);
@@ -113,8 +123,32 @@ namespace Petble.Activities
         }
         private void OnAward(RewardGrant value)
         {
+            feedbackAudio?.Play(Trilha2FeedbackAudio.Cue.Reward);
             hud?.RefreshBadges(progression.Model);
             queue.Enqueue(value);
+            if(progression.Model!=null&&progression.Model.AccessoryUnlocked&&progression.Model.Total>=ProgressionController.Goal)
+            {
+                outcomeShown=true;
+                ShowOutcome("CONQUISTA\nNível 1 desbloqueado",new Color(.72f,1f,.78f,1f),Trilha2FeedbackAudio.Cue.Victory);
+            }
+        }
+        internal void PlayActivitySuccess()=>feedbackAudio?.Play(Trilha2FeedbackAudio.Cue.ActivitySuccess);
+        internal void ShowSessionEnded()
+        {
+            if(outcomeShown)return;
+            outcomeShown=true;
+            ShowOutcome("Sessão encerrada",new Color(1f,.88f,.62f,1f),Trilha2FeedbackAudio.Cue.SessionEnded);
+        }
+        private void ShowOutcome(string message,Color color,Trilha2FeedbackAudio.Cue cue)
+        {
+            feedbackAudio?.Play(cue);
+            if(canvas==null)return;
+            var go=new GameObject("Trilha2Outcome",typeof(RectTransform),typeof(TextMeshProUGUI));
+            go.transform.SetParent(canvas.transform,false);
+            outcomeText=go.GetComponent<TextMeshProUGUI>();
+            outcomeText.text=message;outcomeText.color=color;outcomeText.alignment=TextAlignmentOptions.Center;
+            outcomeText.fontSize=38;outcomeText.font=counter!=null?counter.font:null;outcomeText.raycastTarget=false;
+            var rect=outcomeText.rectTransform;rect.anchorMin=new Vector2(.5f,.78f);rect.anchorMax=new Vector2(.5f,.78f);rect.pivot=new Vector2(.5f,.5f);rect.anchoredPosition=Vector2.zero;rect.sizeDelta=new Vector2(760,130);
         }
         private void RefreshCounter()
         {

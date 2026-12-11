@@ -25,6 +25,7 @@ namespace Petble.Activities
         private int cooldownStartedFrame;
         private string cooldownActivity,cooldownAttempt;
         private bool completed, offeredGivePawAfterRest;
+        private bool sessionEnded;
         private int sessionVersion=-1;
         public RestActivityState State {get;private set;}
         public string AttemptId {get;private set;}
@@ -34,7 +35,7 @@ namespace Petble.Activities
         public void Configure(PetNeedsController n,DwellSelector s,RestInteractionTarget t,RestPoseController p,ProgressionController progress,RestInterfaceView ui,InteractionEventLog log)
         { needs=n;selector=s;target=t;pose=p;progression=progress;view=ui;eventLog=log; }
         private void OnEnable()
-        {if(sessionVersion!=InteractionSession.Version){sessionVersion=InteractionSession.Version;cooldown=0;offeredGivePawAfterRest=false;}State=RestActivityState.Preparing;remaining=requestDelay;if(selector!=null){selector.Entered+=OnEnter;selector.Exited+=OnExit;selector.Selected+=OnSelected;}}
+        {sessionEnded=false;if(sessionVersion!=InteractionSession.Version){sessionVersion=InteractionSession.Version;cooldown=0;offeredGivePawAfterRest=false;}State=RestActivityState.Preparing;remaining=requestDelay;if(selector!=null){selector.Entered+=OnEnter;selector.Exited+=OnExit;selector.Selected+=OnSelected;}}
         private void Start()
         {
             
@@ -60,7 +61,11 @@ namespace Petble.Activities
             if(technicalKeyboardControls&&keyboard!=null&&Application.isFocused)
             {
                 if(keyboard.spaceKey.wasPressedThisFrame){if(State==RestActivityState.Paused)Resume();else Pause();}
-                if(keyboard.escapeKey.wasPressedThisFrame)Cancel();
+                if(keyboard.escapeKey.wasPressedThisFrame)
+                {
+                    if(State==RestActivityState.Awake||State==RestActivityState.Preparing||State==RestActivityState.Cancelled){EndSession();return;}
+                    Cancel();
+                }
                 if(keyboard.rKey.wasPressedThisFrame)TryRequestRest();
                 if(keyboard.gKey.wasPressedThisFrame&&givePaw!=null)givePaw.TryRequest();
             }
@@ -93,7 +98,7 @@ namespace Petble.Activities
                     {
                         completed=true;
                         if(progression.Complete("rest",AttemptId))
-                        {Log("activity_completed");Log("reward_granted",0,"recreational");}
+                        {view.PlayActivitySuccess();Log("activity_completed");Log("reward_granted",0,"recreational");}
                         view.BeginSleepSignals();State=RestActivityState.Resting;
                     }
                 }
@@ -179,7 +184,7 @@ namespace Petble.Activities
             if(State==RestActivityState.AwaitingAffection)
             {
                 Log("affection_selected",seconds);needs.ClearNeed();target.SetVisible(false);completed=true;
-                if(progression.Complete("affection",AttemptId)){Log("activity_completed");Log("reward_granted",0,"recreational");}
+                if(progression.Complete("affection",AttemptId)){view.PlayActivitySuccess();Log("activity_completed");Log("reward_granted",0,"recreational");}
                 State=RestActivityState.Awake;return;
             }
             if(State!=RestActivityState.AwaitingSelection||completed)return;
@@ -211,6 +216,11 @@ namespace Petble.Activities
                 if(completed&&waitingForRestExit) BeginFreeInterval("rest",AttemptId);
             }
             else State=RestActivityState.Waking;
+        }
+        private void EndSession()
+        {
+            if(sessionEnded)return;
+            sessionEnded=true;selector.StopSelection("session_ended");needs.ClearNeed(true);target.SetVisible(false);view.StopSleepSignals();view.ShowSessionEnded();State=RestActivityState.Cancelled;Log("session_ended");
         }
         // Future schedulers must wait for IsIdle; no body trigger is queued.
         public void WakeForFutureActivity()=>Cancel();

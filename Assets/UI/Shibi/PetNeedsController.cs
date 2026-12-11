@@ -12,6 +12,7 @@ namespace Petble.Communication
         [SerializeField] private Animator animator;
         [SerializeField] private Sprite playPictogram;
         [SerializeField] private Sprite restPictogram;
+        private Sprite givePawPictogram;
         private PetNeedType currentNeed;
         [SerializeField] private bool requestPlayOnEnable = true;
         [SerializeField, Min(0)] private float initialDelay = 1.5f;
@@ -34,6 +35,7 @@ namespace Petble.Communication
 
         private void OnEnable()
         {
+            if (givePawPictogram == null) givePawPictogram = Resources.Load<Sprite>("GivePaw/Pictogram");
             if (thoughtBubble != null) { thoughtBubble.Hidden -= OnBubbleHidden; thoughtBubble.Hidden += OnBubbleHidden; }
             CacheAnimatorParameters();
             startupPending = requestPlayOnEnable;
