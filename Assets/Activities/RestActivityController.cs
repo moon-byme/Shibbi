@@ -5,7 +5,7 @@ using Petble.Interaction;
 using Petble.Communication;
 namespace Petble.Activities
 {
-    public enum RestActivityState { Preparing,AwaitingSelection,EnteringRest,FreeInterval,Resting,Paused,Cancelled,Unavailable,Waking,NaturalWaking,Awake }
+    public enum RestActivityState { Preparing,AwaitingSelection,AwaitingAffection,EnteringRest,FreeInterval,Resting,Paused,Cancelled,Unavailable,Waking,NaturalWaking,Awake }
     [DisallowMultipleComponent]
     public sealed class RestActivityController : MonoBehaviour
     {
@@ -79,6 +79,11 @@ namespace Petble.Activities
                 if(needs.ActiveNeed!=PetNeedType.Rest){Cancel();return;}
                 if(!selector.IsSelecting&&needs.ThoughtBubble.Opacity>=.99f)selector.BeginSelection();
             }
+            else if(State==RestActivityState.AwaitingAffection)
+            {
+                if(needs.ActiveNeed!=PetNeedType.Affection){Cancel();return;}
+                if(!selector.IsSelecting&&needs.ThoughtBubble.Opacity>=.99f)selector.BeginSelection();
+            }
             else if(State==RestActivityState.EnteringRest)
             {
                 if(pose.IsResting)
@@ -143,6 +148,11 @@ namespace Petble.Activities
                 if(State==RestActivityState.AwaitingSelection)Cancel();
                 givePaw.TryRequest(fromMenu:true);
             }
+            else if(activity==PetNeedType.Affection)
+            {
+                if(State==RestActivityState.AwaitingSelection)Cancel();
+                TryRequestAffection(fromMenu:true);
+            }
         }
         public bool TryRequestRest()=>TryRequestRest(fromMenu:false);
 
@@ -154,11 +164,24 @@ namespace Petble.Activities
             AttemptId=Guid.NewGuid().ToString("N");completed=false;settled=0;
             target.SetVisible(true);State=RestActivityState.AwaitingSelection;Log("request_presented");return true;
         }
+        private bool TryRequestAffection(bool fromMenu)
+        {
+            if((givePaw!=null&&givePaw.IsActive)||(!fromMenu&&cooldown>0)||
+                (State!=RestActivityState.Preparing&&State!=RestActivityState.Cancelled&&State!=RestActivityState.Awake)||
+                !pose.Ready||!pose.IsIdle||!selector.HasConfiguration||!needs.TryRequest(PetNeedType.Affection,view.AffectionPictogram))return false;
+            AttemptId=Guid.NewGuid().ToString("N");completed=false;target.SetVisible(true);State=RestActivityState.AwaitingAffection;Log("affection_request_presented");return true;
+        }
         private void OnEnter(PointerSample sample){if(State==RestActivityState.AwaitingSelection)Log("target_entered");}
         private void OnExit(PointerSample sample,float seconds,string reason)
         {if(givePaw==null||!givePaw.IsActive)Log("target_exited",seconds,reason);}
         private void OnSelected(PointerSample sample,float seconds)
         {
+            if(State==RestActivityState.AwaitingAffection)
+            {
+                Log("affection_selected",seconds);needs.ClearNeed();target.SetVisible(false);completed=true;
+                if(progression.Complete("affection",AttemptId)){Log("activity_completed");Log("reward_granted",0,"recreational");}
+                State=RestActivityState.Awake;return;
+            }
             if(State!=RestActivityState.AwaitingSelection||completed)return;
             Log("selection_completed",seconds);needs.ClearNeed();target.SetVisible(false);
             if(!pose.TryRest()){Cancel();return;}

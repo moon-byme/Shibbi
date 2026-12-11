@@ -14,6 +14,8 @@ Os frames são usados no próprio `Image` da barra existente. A animação é ac
 
 Nesta versão da residência, somente as três atividades já implementadas (`rest`, `affection` e `give-paw`) participam da progressão. Cada primeira conclusão concede 6 patinhas e cada repetição concede 2. A meta permanece em 25 pontos; o nível exige as três atividades e pelo menos 25 pontos.
 
+Carinho usa o mesmo fluxo de seleção por permanência: o ícone solicita a atividade, o alvo amplo do Shibi recebe a confirmação por dwell e a conclusão registra a recompensa de `affection`. A implementação segue o escopo educacional descrito pelo professor Samuel: protótipo jogável, mecânica compreensível e arte autoral animada, sem alterar o projeto original da `main`.
+
 O efeito mantém a barra no mesmo RectTransform e aplica uma contração breve e uma iluminação branca temporária no próprio elemento. Não há uma segunda barra nem elementos externos adicionados à interface.
 
 ## Evidência e limitações
