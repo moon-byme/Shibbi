@@ -14,7 +14,7 @@ Os frames são usados no próprio `Image` da barra existente. A animação é ac
 
 Nesta versão da residência, as três atividades do primeiro nível (`rest`, `affection` e `give-paw`) participam da progressão. Cada primeira conclusão concede 6 patinhas e cada repetição concede 1. A meta é de 20 pontos; o nível exige as três atividades e pelo menos 20 pontos.
 
-Carinho usa o mesmo fluxo de seleção por permanência: o ícone solicita a atividade, o alvo amplo do Shibi recebe a confirmação por dwell e a conclusão registra a recompensa de `affection`. A implementação segue o escopo educacional descrito pelo professor Samuel: protótipo jogável, mecânica compreensível e arte autoral animada, sem alterar o projeto original da `main`.
+Carinho usa o mesmo fluxo de seleção por permanência: o ícone solicita a atividade, o alvo amplo do Shibi recebe a confirmação por dwell e a conclusão registra a recompensa de `affection`. A apresentação da branch foi alinhada à PR histórica do projeto Shibbi: halo suave em anel na cabeça, área real de seleção ampla e `Assets/Resources/Affection/PettingHand.png` com a mão invertida e inclinada para baixo durante o gesto. A implementação segue o escopo educacional descrito pelo professor Samuel: protótipo jogável, mecânica compreensível e arte autoral animada, sem alterar o projeto original da `main`.
 
 O protótipo também possui feedback sonoro procedural nas conclusões e recompensas, uma condição de vitória explícita ao concluir as três atividades com pelo menos 20 patinhas e um encerramento voluntário da sessão pelo operador. O encerramento não remove pontos nem penaliza a criança.
 
