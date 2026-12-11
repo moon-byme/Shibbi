@@ -24,7 +24,7 @@ Condição de encerramento: o operador pode encerrar a sessão com `Esc` quando 
 ## Como jogar
 
 - Entrada de desenvolvimento: mouse/debug pelo mesmo contrato usado pelo cursor de patinha.
-- Solicitação: manter o cursor sobre um ícone por 2,5 segundos.
+- Solicitação: clicar em um dos três ícones de atividade; a atividade começa diretamente, sem balão de pensamento.
 - Confirmação: manter o cursor no alvo amplo por 4 segundos.
 - Pausa: `Space` nos fluxos que oferecem pausa.
 - Encerramento/cancelamento: `Esc`.

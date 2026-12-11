@@ -12,9 +12,6 @@ namespace Petble.Activities
         private const float PictogramScale=1.16f;
         private readonly RectTransform canvas,root,restItem,affectionItem,pawItem;
         private readonly GameObject[] pendingBadges=new GameObject[Ids.Length];
-        private int dwellIndex=-1;
-        private float dwellElapsed;
-        private bool dwellLatched;
         private Rect safeArea;
         private Vector2 canvasSize;
 
@@ -80,18 +77,6 @@ namespace Petble.Activities
         {
             int index=GetIndex(point);
             if(index>=0)request?.Invoke(ToNeed(index));
-        }
-        public void UpdateDwell(Vector2 point,float seconds,Action<PetNeedType> request)
-        {
-            int next=GetIndex(point);
-            if(next!=dwellIndex){dwellIndex=next;dwellElapsed=0;dwellLatched=false;}
-            if(next<0){dwellElapsed=0;dwellLatched=false;return;}
-            dwellElapsed+=Time.unscaledDeltaTime;
-            if(!dwellLatched&&dwellElapsed>=seconds)
-            {
-                dwellLatched=true;
-                request?.Invoke(ToNeed(next));
-            }
         }
         private int GetIndex(Vector2 point)
         {

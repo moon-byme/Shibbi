@@ -35,6 +35,7 @@ namespace Petble.Activities
         private Vector2 selectedAt;
         private float greetingTime;
         private bool paused, completed, ownsTail, observedMotion;
+        private bool silentRequest;
 
         public bool IsActive => phase != Phase.Idle;
         internal bool IsReady => isActiveAndEnabled && hand != null;
@@ -90,9 +91,10 @@ namespace Petble.Activities
         internal bool TryRequest(bool fromMenu)
         {
             if (!IsReady || IsActive || !rest.CanRequestGivePaw(fromMenu) ||
-                !selector.HasConfiguration || !needs.TryRequest(PetNeedType.GivePaw, pictogram)) return false;
+                !selector.HasConfiguration || !(fromMenu?needs.TryRequestSilent(PetNeedType.GivePaw, pictogram):needs.TryRequest(PetNeedType.GivePaw, pictogram))) return false;
 
             phase = Phase.Request;
+            silentRequest=fromMenu;
             attempt = Guid.NewGuid().ToString("N");
             completed = false;
             observedMotion = false;
@@ -115,7 +117,7 @@ namespace Petble.Activities
             if (phase == Phase.Request)
             {
                 if (needs.ActiveNeed != PetNeedType.GivePaw) { Cancel(); return; }
-                if (needs.ThoughtBubble.Opacity >= .99f && !selector.IsSelecting)
+                if ((silentRequest || needs.ThoughtBubble.Opacity >= .99f) && !selector.IsSelecting)
                 {
                     halo.enabled = true;
                     selector.BeginSelection();

@@ -16,7 +16,7 @@ Não retirar a bola do catálogo obrigatório. Alimentação, banho, amiga human
 
 ## Interação e interface
 
-Shibi pode iniciar solicitações automaticamente, e a criança pode escolher a próxima atividade disponível pelos três ícones do canto inferior esquerdo. Não exigir clique do mouse nem gesto específico dos dedos. A entrada do mouse é apenas simulação da posição do cursor; o futuro rastreamento motor deve poder executar o mesmo fluxo.
+Shibi pode iniciar solicitações automaticamente, e a criança pode escolher a próxima atividade disponível clicando em um dos três ícones do canto inferior esquerdo. Na solicitação manual, o clique inicia diretamente a atividade, sem balão de pensamento. A confirmação do alvo continua usando o halo e a permanência.
 
 | Parâmetro | Valor inicial proposto | Regra |
 |---|---:|---|

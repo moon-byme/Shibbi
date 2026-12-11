@@ -186,12 +186,6 @@ namespace Petble.Activities
             var mouse=Mouse.current;
             if(!paused&&Application.isFocused&&mouse!=null&&mouse.leftButton.wasPressedThisFrame)
                 HandleActivityMenuClick(mouse.position.ReadValue());
-            if(!paused&&Application.isFocused&&pointer!=null&&hud!=null)
-            {
-                var sample=pointer.ReadSample();
-                if(sample.IsFresh(Time.realtimeSinceStartupAsDouble))
-                    hud.UpdateDwell(Vector2.Scale(sample.Position,new Vector2(Screen.width,Screen.height)),2.5f,requestFromMenu);
-            }
             UpdateCursor(dt);
             UpdateSleepSignals(dt);
             if(paused)return;

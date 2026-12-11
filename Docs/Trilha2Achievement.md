@@ -18,7 +18,7 @@ Carinho usa o mesmo fluxo de seleção por permanência: o ícone solicita a ati
 
 O protótipo também possui feedback sonoro procedural nas conclusões e recompensas, uma condição de vitória explícita ao concluir as três atividades com pelo menos 25 patinhas e um encerramento voluntário da sessão pelo operador. O encerramento não remove pontos nem penaliza a criança.
 
-Bola e Música foram retiradas do escopo desta branch e não aparecem no HUD nem podem ser solicitadas durante a sessão. O HUD apresenta as três atividades e permite solicitação por permanência de 2,5 segundos no ícone; os alvos de atividade usam 4 segundos.
+Bola e Música foram retiradas do escopo desta branch e não aparecem no HUD nem podem ser solicitadas durante a sessão. O HUD apresenta as três atividades; o clique no ícone inicia diretamente a atividade, sem balão de pensamento, e os alvos continuam usando 4 segundos de permanência.
 
 O efeito mantém a barra no mesmo RectTransform e aplica uma contração breve e uma iluminação branca temporária no próprio elemento. Não há uma segunda barra nem elementos externos adicionados à interface.
 

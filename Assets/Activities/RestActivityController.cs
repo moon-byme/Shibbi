@@ -25,6 +25,7 @@ namespace Petble.Activities
         private int cooldownStartedFrame;
         private string cooldownActivity,cooldownAttempt;
         private bool completed, offeredGivePawAfterRest;
+        private bool silentRequest;
         private bool sessionEnded;
         private int sessionVersion=-1;
         public RestActivityState State {get;private set;}
@@ -83,12 +84,12 @@ namespace Petble.Activities
             else if(State==RestActivityState.AwaitingSelection)
             {
                 if(needs.ActiveNeed!=PetNeedType.Rest){Cancel();return;}
-                if(!selector.IsSelecting&&needs.ThoughtBubble.Opacity>=.99f)selector.BeginSelection();
+                if(!selector.IsSelecting&&(silentRequest||needs.ThoughtBubble.Opacity>=.99f))selector.BeginSelection();
             }
             else if(State==RestActivityState.AwaitingAffection)
             {
                 if(needs.ActiveNeed!=PetNeedType.Affection){Cancel();return;}
-                if(!selector.IsSelecting&&needs.ThoughtBubble.Opacity>=.99f)selector.BeginSelection();
+                if(!selector.IsSelecting&&(silentRequest||needs.ThoughtBubble.Opacity>=.99f))selector.BeginSelection();
             }
             else if(State==RestActivityState.EnteringRest)
             {
@@ -165,16 +166,20 @@ namespace Petble.Activities
         {
             if((givePaw!=null&&givePaw.IsActive)||(!fromMenu&&cooldown>0)||(State!=RestActivityState.Preparing&&State!=RestActivityState.Resting&&State!=RestActivityState.Cancelled&&State!=RestActivityState.Awake))return false;
             if(!pose.Ready||(!pose.IsIdle&&!pose.IsResting)||!selector.HasConfiguration||State==RestActivityState.Resting)return false;
-            if(!needs.TryRequest(PetNeedType.Rest))return false;
-            AttemptId=Guid.NewGuid().ToString("N");completed=false;settled=0;
-            target.SetVisible(true);State=RestActivityState.AwaitingSelection;Log("request_presented");return true;
+            if(!(fromMenu?needs.TryRequestSilent(PetNeedType.Rest):needs.TryRequest(PetNeedType.Rest)))return false;
+            AttemptId=Guid.NewGuid().ToString("N");completed=false;settled=0;silentRequest=fromMenu;
+            target.SetVisible(true);State=RestActivityState.AwaitingSelection;Log("request_presented");
+            if(fromMenu)selector.BeginSelection();
+            return true;
         }
         private bool TryRequestAffection(bool fromMenu)
         {
             if((givePaw!=null&&givePaw.IsActive)||(!fromMenu&&cooldown>0)||
                 (State!=RestActivityState.Preparing&&State!=RestActivityState.Cancelled&&State!=RestActivityState.Awake)||
-                !pose.Ready||!pose.IsIdle||!selector.HasConfiguration||!needs.TryRequest(PetNeedType.Affection,view.AffectionPictogram))return false;
-            AttemptId=Guid.NewGuid().ToString("N");completed=false;target.SetVisible(true);State=RestActivityState.AwaitingAffection;Log("affection_request_presented");return true;
+                !pose.Ready||!pose.IsIdle||!selector.HasConfiguration||!(fromMenu?needs.TryRequestSilent(PetNeedType.Affection,view.AffectionPictogram):needs.TryRequest(PetNeedType.Affection,view.AffectionPictogram)))return false;
+            AttemptId=Guid.NewGuid().ToString("N");completed=false;silentRequest=fromMenu;target.SetVisible(true);State=RestActivityState.AwaitingAffection;Log("affection_request_presented");
+            if(fromMenu)selector.BeginSelection();
+            return true;
         }
         private void OnEnter(PointerSample sample){if(State==RestActivityState.AwaitingSelection)Log("target_entered");}
         private void OnExit(PointerSample sample,float seconds,string reason)

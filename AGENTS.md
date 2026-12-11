@@ -42,9 +42,9 @@ O primeiro nível desta branch deve conter três atividades obrigatórias: dar p
 ### Core loop
 
 1. Iniciar sessão supervisionada com rastreamento ativo quando disponível; durante o desenvolvimento, utilizar mouse/debug pelo mesmo contrato de entrada.
-2. Shibi apresenta uma solicitação no balão pictográfico, ou a criança solicita uma atividade disponível permanecendo sobre seu ícone por 2,5 s. O balão é uma pista, não o alvo. Uma solicitação pendente pode ser substituída com segurança; uma atividade em execução não pode ser interrompida por outra.
+2. Shibi apresenta uma solicitação no balão pictográfico quando inicia uma atividade automaticamente. Na solicitação manual da residência, a criança clica diretamente em um dos ícones; o clique inicia a atividade e não exibe balão. Uma solicitação pendente pode ser substituída com segurança; uma atividade em execução não pode ser interrompida por outra.
 3. Destacar o alvo acessível da atividade. O cursor principal é uma patinha virtual; durante Dar patinha, usar temporariamente a mão humana de palma aberta, com manga curta e desvanecimento suave do punho. Ocultar a seta nativa enquanto o cursor personalizado estiver ativo e restaurá-la ao perder foco ou sair. Usar guias contextuais apenas quando úteis.
-4. Receber tentativa motora, validar entrada e progressão. Usar seleção por permanência (dwell) configurável: 2,5 s no ícone para solicitar e 4 s no halo/alvo para confirmar, como valores iniciais de desenvolvimento sujeitos a validação. Exibir progresso, reiniciar ao sair ou perder entrada válida, exigir rearme e evitar ativações duplicadas; não exigir clique, arrastar ou destreza fina.
+4. Receber tentativa motora, validar entrada e progressão. Na `release/trilha-2`, usar clique nos ícones para solicitar e manter a confirmação por permanência de 4 s no halo/alvo. Exibir progresso, reiniciar ao sair ou perder entrada válida, exigir rearme e evitar ativações duplicadas.
 5. Oferecer assistência graduada e possibilidade de repetir, recusar, pausar ou parar. Distinguir ausência de resposta e perda de rastreamento.
 6. Confirmar uma única conclusão, oferecer feedback positivo, registrar o resultado e creditar patinhas conforme as regras do MVP.
 7. Mostrar patinhas indo ao indicador como feedback visual. Registrar sucesso motor e recompensa no momento adequado à atividade (repouso acomodado ou GivePaw.Hold, por exemplo), separadamente de activity_ended. O intervalo automático mínimo de 7 s inicia somente após retorno estável a Idle, sem transição; pausa congela a contagem. A criança pode solicitar manualmente por dwell no ícone durante esse intervalo se Shibi estiver disponível; nova atividade não pode interromper outra em execução. Após o encerramento da nova atividade, reiniciar o intervalo automático.
@@ -108,7 +108,7 @@ Research prototype only; no validated therapy or medical device claims. Obtain e
 ## Incremental plan
 
 1. Base Unity, Animator, balões, entrada comum, Descanso e Dar patinha já desenvolvidos; verificar integração e regressões.
-2. Consolidar o HUD final, seleção por permanência sem clique (2,5 s no ícone, 4 s no alvo), halo de Dar patinha e exceção manual ao intervalo automático.
+2. Consolidar o HUD final, clique nos ícones, confirmação por permanência de 4 s no alvo, halo de Dar patinha e exceção manual ao intervalo automático.
 3. Consolidar Carinho com a mesma infraestrutura até completar as três atividades; Bola e Música permanecem fora do escopo desta branch.
 4. Atualizar progressão para +5/+1, meta de 25, desbloqueio condicionado a todas as obrigatórias, e validar eventos e recompensas sem duplicação.
 5. Implementar configurações motoras, educativas e comunicativas independentes e assistência por regras com supervisão.
@@ -129,7 +129,7 @@ Critérios mínimos de aceitação do primeiro incremento: alvo acessível, prog
 ## Diretrizes vigentes de interface e atividades (07/12/2026)
 
 - HUD compacto: três ícones no canto inferior esquerdo, nível e patinhas na posição superior original, sem retrato, nome vertical ou painel grande. Manter os pictogramas e acabamento aprovados, sem contornos extras ou marcas de confirmação. Exclamação identifica atividade ainda não concluída e desaparece após a primeira conclusão.
-- Ícones são alvos de permanência pela mesma fonte de entrada que os demais alvos. Não usar botão do mouse como requisito; teclas/Inspector podem existir exclusivamente para testes do operador.
+- Na `release/trilha-2`, os ícones são acionados por clique. O halo e a confirmação da atividade continuam usando a infraestrutura de permanência existente; teclas/Inspector podem existir exclusivamente para testes do operador.
 - Solicitação por ícone inicia convite e halo, não concede recompensa. Diferenciar origem automática e iniciativa da criança nos registros. Apenas uma atividade em execução por vez.
 - Descanso: preservar tapete, RestSide, entrada suavizada, mandíbula relaxada, oito Z, despertar natural e retorno a Idle.
 - Dar patinha: preservar pictograma original de cumprimento e mão humana contextual. A usuária observa implosão no jogo local; confirmar versão publicada. Manter contração suave, perceptível, sem desaparecer nem piscar. Aproximar o halo da pata dianteira (baixar a posição atual); alinhar efeito e alvo acessível, sem reduzir a área real durante a contração. Validar enquadramento, contato e alcance em Play Mode.
