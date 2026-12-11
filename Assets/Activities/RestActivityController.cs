@@ -192,7 +192,7 @@ namespace Petble.Activities
         {
             if(State==RestActivityState.AwaitingAffection)
             {
-                Log("affection_selected",seconds);needs.ClearNeed();affectionTarget?.SetVisible(false);selector.SetTarget(target);completed=true;
+                Log("affection_selected",seconds);needs.ClearNeed();affectionTarget?.BeginReaction();selector.SetTarget(target);completed=true;
                 if(progression.Complete("affection",AttemptId)){view.PlayActivitySuccess();Log("activity_completed");Log("reward_granted",0,"recreational");}
                 State=RestActivityState.Awake;
                 BeginFreeInterval("affection",AttemptId);

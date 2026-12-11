@@ -16,6 +16,7 @@ namespace Petble.Activities
         private Texture2D ringTexture;
         private Sprite ringSprite;
         private bool visible;
+        private bool reactionActive;
         private float motionClock;
         private readonly Vector2 targetRadii = new Vector2(90f, 66f);
         private readonly Vector2 visualRadii = new Vector2(34f, 14f);
@@ -59,28 +60,53 @@ namespace Petble.Activities
         public void SetVisible(bool value)
         {
             visible = value;
+            reactionActive = false;
             if (glow != null) glow.enabled = value;
             if (halo != null) halo.enabled = value;
-            if (hand != null) hand.enabled = value;
+            if (hand != null) hand.enabled = false;
             if (value) motionClock = 0f;
+        }
+
+        public void BeginReaction()
+        {
+            visible = false;
+            reactionActive = hand != null;
+            motionClock = 0f;
+            if (glow != null) glow.enabled = false;
+            if (halo != null) halo.enabled = false;
+            if (hand != null) hand.enabled = reactionActive;
         }
 
         private void LateUpdate()
         {
+            if (reactionActive)
+            {
+                UpdateReactionHand();
+                return;
+            }
             if (!Available || !ProjectArea(projectionCamera, 1f, out Vector2 center, out _)) return;
             RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)canvas.transform, center, null, out Vector2 local);
             glow.rectTransform.anchoredPosition = halo.rectTransform.anchoredPosition = local;
             float breath = (1f - Mathf.Cos(motionClock * Mathf.PI * 2f / 3.2f)) * .5f;
             glow.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.3f, 1.13f, breath);
             halo.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.15f, 1.02f, breath);
+        }
 
-            if (hand != null)
+        private void UpdateReactionHand()
+        {
+            if (hand == null || anchor == null || projectionCamera == null || canvas == null) return;
+            motionClock += Time.unscaledDeltaTime;
+            Vector3 screen = projectionCamera.WorldToScreenPoint(anchor.position);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)canvas.transform, screen, null, out Vector2 local);
+            Vector2 contact = local + new Vector2(4f, 24f);
+            float approach = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(motionClock / .45f));
+            float stroke = Mathf.Sin(Mathf.Max(0f, motionClock - .45f) * Mathf.PI * 2f / 1.4f) * 7f * approach;
+            hand.rectTransform.anchoredPosition = Vector2.Lerp(local + new Vector2(-92f, 34f), contact + Vector2.up * stroke, approach);
+            hand.rectTransform.localScale = new Vector3(-1f, 1f, 1f) * (.94f + .06f * Mathf.Sin(motionClock * Mathf.PI * 1.4f));
+            if (motionClock >= 1.7f)
             {
-                motionClock += Time.unscaledDeltaTime;
-                float approach = Mathf.SmoothStep(0f, 1f, Mathf.PingPong(motionClock * .8f, 1f));
-                Vector2 contact = local + new Vector2(4f, 24f);
-                hand.rectTransform.anchoredPosition = Vector2.Lerp(local + new Vector2(-92f, 34f), contact, approach);
-                hand.rectTransform.localScale = new Vector3(-1f, 1f, 1f) * (.94f + .06f * Mathf.Sin(motionClock * Mathf.PI * 1.4f));
+                reactionActive = false;
+                hand.enabled = false;
             }
         }
 
