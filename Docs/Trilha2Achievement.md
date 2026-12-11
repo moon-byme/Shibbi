@@ -22,7 +22,7 @@ Bola e Música foram retiradas do escopo desta branch e não aparecem no HUD nem
 
 O efeito mantém a barra no mesmo RectTransform e aplica uma contração breve e uma iluminação branca temporária no próprio elemento. O sheet fornecido contém um fundo roxo/azulado opaco; por isso, a animação usa um material de chave de cor somente durante a reprodução para remover esse fundo sem recriar os 36 frames nem introduzir uma segunda barra.
 
-Ao desbloquear o nível, a mensagem simples foi substituída por uma faixa comemorativa animada dentro do mesmo Canvas, com entrada suave, partículas discretas e desaparecimento automático. Carinho também exibe o halo amplo na cabeça e a mão aberta reutilizada de `GivePaw/OpenPalm`, com movimento suave durante a janela de permanência. Depois de concluir uma atividade, o intervalo automático de 7 segundos é iniciado antes de qualquer nova solicitação automática.
+Ao concluir o único nível, a mensagem final é `PARABÉNS! VOCÊ CONSEGUIU!`: uma faixa comemorativa central começa pequena, cresce suavemente até ocupar boa parte da tela, exibe partículas discretas e desaparece automaticamente. Carinho também exibe o halo amplo na cabeça e a mão específica de `Affection/PettingHand`, com movimento suave somente depois da confirmação do halo. Depois de concluir uma atividade, o intervalo automático de 7 segundos é iniciado antes de qualquer nova solicitação automática.
 
 ## Evidência e limitações
 

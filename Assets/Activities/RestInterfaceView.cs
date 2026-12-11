@@ -133,7 +133,7 @@ namespace Petble.Activities
             if(progression.Model!=null&&progression.Model.AccessoryUnlocked&&progression.Model.Total>=ProgressionController.Goal)
             {
                 outcomeShown=true;
-                ShowOutcome("CONQUISTA\nNível 1 desbloqueado",new Color(.72f,1f,.78f,1f),Trilha2FeedbackAudio.Cue.Victory);
+                ShowOutcome("PARABÉNS! VOCÊ CONSEGUIU!",new Color(.72f,1f,.78f,1f),Trilha2FeedbackAudio.Cue.Victory);
             }
         }
         internal void PlayActivitySuccess()=>feedbackAudio?.Play(Trilha2FeedbackAudio.Cue.ActivitySuccess);

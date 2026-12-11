@@ -26,10 +26,10 @@ namespace Petble.Activities
 
             var panel = CreateImage("AchievementBanner", root, new Color(.08f, .16f, .31f, .96f));
             banner = panel.rectTransform;
-            banner.anchorMin = new Vector2(.5f, .76f);
-            banner.anchorMax = new Vector2(.5f, .76f);
+            banner.anchorMin = new Vector2(.5f, .5f);
+            banner.anchorMax = new Vector2(.5f, .5f);
             banner.pivot = new Vector2(.5f, .5f);
-            banner.sizeDelta = new Vector2(720f, 146f);
+            banner.sizeDelta = new Vector2(980f, 220f);
 
             var accentLine = CreateImage("AchievementAccent", banner, accent);
             accentLine.rectTransform.anchorMin = new Vector2(0f, 0f);
@@ -38,8 +38,9 @@ namespace Petble.Activities
             accentLine.rectTransform.sizeDelta = new Vector2(-22f, 8f);
             accentLine.rectTransform.anchoredPosition = new Vector2(0f, 12f);
 
-            CreateText("AchievementTitle", banner, font, title, Color.white, 37f, new Vector2(0f, 15f), 48f);
-            CreateText("AchievementSubtitle", banner, font, subtitle, accent, 22f, new Vector2(0f, -38f), 36f);
+            CreateText("AchievementTitle", banner, font, title, Color.white, 58f, new Vector2(0f, 12f), 78f);
+            if (!string.IsNullOrWhiteSpace(subtitle))
+                CreateText("AchievementSubtitle", banner, font, subtitle, accent, 26f, new Vector2(0f, -58f), 42f);
 
             for (int i = 0; i < 10; i++)
             {
@@ -59,13 +60,14 @@ namespace Petble.Activities
             float fadeIn = Mathf.Clamp01(time / .28f);
             float fadeOut = Mathf.Clamp01((duration - time) / .55f);
             group.alpha = Mathf.SmoothStep(0f, 1f, Mathf.Min(fadeIn, fadeOut));
-            float enter = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(time / .42f));
-            banner.localScale = Vector3.one * Mathf.Lerp(.84f, 1f, enter);
+            float enter = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(time / .85f));
+            float overshoot = Mathf.Sin(Mathf.Clamp01(time / 1.05f) * Mathf.PI) * .06f;
+            banner.localScale = Vector3.one * Mathf.Lerp(.22f, 1.0f + overshoot, enter);
             for (int i = 0; i < particles.Count; i++)
             {
                 float angle = i / (float)particles.Count * Mathf.PI * 2f + time * (i % 2 == 0 ? .55f : -.42f);
                 float radius = 345f + 16f * Mathf.Sin(time * 1.7f + i);
-                particles[i].anchoredPosition = new Vector2(Mathf.Cos(angle) * radius, 115f + Mathf.Sin(angle) * 72f);
+                particles[i].anchoredPosition = new Vector2(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * 120f);
                 particles[i].localScale = Vector3.one * (.72f + .22f * Mathf.Sin(time * 2.2f + i));
             }
             if (time >= duration) Destroy(gameObject);
