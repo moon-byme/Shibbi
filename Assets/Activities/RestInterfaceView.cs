@@ -64,6 +64,7 @@ namespace Petble.Activities
         private TMP_Text outcomeText;
         private GameObject outcomeOverlay;
         private bool outcomeShown;
+        private bool pendingEnding;
         private PetHud hud;
         private Action<PetNeedType> requestFromMenu;
         internal Canvas ActivityCanvas => canvas;
@@ -118,6 +119,7 @@ namespace Petble.Activities
             queue.Clear();animating=false;displayed=progression!=null&&progression.Model!=null?progression.Model.Total:0;fill=Mathf.Clamp01((float)displayed/ProgressionController.Goal);ArrivedTokens=0;
             achievementTriggered=false;
             outcomeShown=false;
+            pendingEnding=false;
             if(outcomeText!=null){if(Application.isPlaying)Destroy(outcomeText.gameObject);else DestroyImmediate(outcomeText.gameObject);outcomeText=null;}
             if(outcomeOverlay!=null){if(Application.isPlaying)Destroy(outcomeOverlay);else DestroyImmediate(outcomeOverlay);outcomeOverlay=null;}
             ClearTransientTokenImages();
@@ -132,8 +134,8 @@ namespace Petble.Activities
             queue.Enqueue(value);
             if(progression.Model!=null&&progression.Model.AccessoryUnlocked&&progression.Model.Total>=ProgressionController.Goal)
             {
-                outcomeShown=true;
-                ShowOutcome("ENDING",new Color(.72f,1f,.78f,1f),Trilha2FeedbackAudio.Cue.Victory);
+                pendingEnding=true;
+                TryShowEnding();
             }
         }
         internal void PlayActivitySuccess()=>feedbackAudio?.Play(Trilha2FeedbackAudio.Cue.ActivitySuccess);
@@ -164,13 +166,24 @@ namespace Petble.Activities
                 barFill.color=new Color(.58f,.80f,.65f,1f);
                 if(achievementAnimation==null)
                     achievementAnimation=barFill.GetComponent<Trilha2AchievementAnimation>() ?? barFill.gameObject.AddComponent<Trilha2AchievementAnimation>();
+                achievementAnimation.Completed-=OnAchievementAnimationCompleted;
+                achievementAnimation.Completed+=OnAchievementAnimationCompleted;
                 if(!achievementTriggered)
                 {
                     achievementTriggered=true;
                     achievementAnimation.PlayOnce(barFill.sprite,barFill.color);
                 }
+                TryShowEnding();
             }
             if(level!=null)level.text=(progression!=null&&progression.Model!=null&&displayed>=progression.Model.Total?progression.Model.Level:0).ToString();
+        }
+        private void OnAchievementAnimationCompleted()=>TryShowEnding();
+        private void TryShowEnding()
+        {
+            if(!pendingEnding||outcomeShown)return;
+            if(achievementAnimation!=null&&(achievementAnimation.IsPlaying||!achievementTriggered))return;
+            pendingEnding=false;outcomeShown=true;
+            ShowOutcome("ENDING",new Color(.72f,1f,.78f,1f),Trilha2FeedbackAudio.Cue.Victory);
         }
         private Vector2 Local(Vector2 screen)
         {

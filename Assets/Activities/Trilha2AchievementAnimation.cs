@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -21,6 +22,7 @@ namespace Petble.Activities
         private bool playing;
 
         public bool IsPlaying => playing;
+        public event Action Completed;
 
         private void Awake()
         {
@@ -82,7 +84,7 @@ namespace Petble.Activities
             var rect = beam.rectTransform;
             rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f);
             rect.pivot = new Vector2(.5f, .5f);
-            rect.sizeDelta = new Vector2(13f, Mathf.Max(80f, image.rectTransform.rect.height * 2.5f));
+            rect.sizeDelta = new Vector2(13f, Mathf.Max(4f, image.rectTransform.rect.height * .72f));
             rect.localRotation = Quaternion.Euler(0f, 0f, angle);
             return beam;
         }
@@ -118,6 +120,7 @@ namespace Petble.Activities
 
             if (elapsed < highlightEnd) return;
             ResetToBase(baseSprite, completedColor);
+            Completed?.Invoke();
         }
     }
 }
