@@ -44,6 +44,7 @@ namespace Petble.Activities
         [SerializeField,Min(.2f)] private float flightSeconds=1.15f;
         [SerializeField,Min(0)] private float tokenStagger=.16f;
         private readonly Queue<RewardGrant> queue=new Queue<RewardGrant>();
+        private readonly List<Image> activeTokenImages=new List<Image>();
         private RewardGrant grant;
         private Vector2[] starts;
         private Mesh rewardPoseMesh;
@@ -90,7 +91,7 @@ namespace Petble.Activities
         {
             if(progression!=null){progression.Awarded-=OnAward;progression.Reset-=ResetSessionDisplay;}
             HideCustomCursor();pointer?.SetCustomCursorActive(false);queue.Clear();animating=false;StopSleepSignals();ReleaseRewardPoseMesh();
-            if(tokenImages!=null)foreach(var item in tokenImages)if(item!=null)item.enabled=false;
+            ClearTransientTokenImages();
             displayed=progression!=null&&progression.Model!=null?progression.Model.Total:0;
         }
         public void SetPaused(bool value)=>paused=value;
@@ -104,7 +105,7 @@ namespace Petble.Activities
             hud?.RefreshBadges(progression?.Model);
             queue.Clear();animating=false;displayed=progression!=null&&progression.Model!=null?progression.Model.Total:0;fill=Mathf.Clamp01((float)displayed/ProgressionController.Goal);ArrivedTokens=0;
             achievementTriggered=false;
-            if(tokenImages!=null)foreach(var item in tokenImages)if(item!=null)item.enabled=false;
+            ClearTransientTokenImages();
             if(barFill!=null&&!hasInitialBarColor){initialBarColor=barFill.color;initialBarSprite=barFill.sprite;hasInitialBarColor=true;}
             achievementAnimation?.ResetToBase(initialBarSprite,initialBarColor);
             RefreshCounter();
@@ -268,13 +269,46 @@ namespace Petble.Activities
         }
         private void OnDestroy()
         {
+            ClearTransientTokenImages();
             ReleaseRewardPoseMesh();
+        }
+        private void ClearTransientTokenImages()
+        {
+            for(int i=tokenImages!=null?tokenImages.Length:0;i<activeTokenImages.Count;i++)
+            {
+                if(activeTokenImages[i]!=null)
+                {
+                    if(Application.isPlaying)Destroy(activeTokenImages[i].gameObject);else DestroyImmediate(activeTokenImages[i].gameObject);
+                }
+            }
+            activeTokenImages.Clear();
+            if(tokenImages!=null)foreach(var item in tokenImages)if(item!=null)item.enabled=false;
+        }
+        private bool PrepareTokenImages(int amount)
+        {
+            ClearTransientTokenImages();
+            if(tokenImages==null||tokenImages.Length==0||tokenImages[0]==null)return false;
+            for(int i=0;i<tokenImages.Length;i++)
+                if(tokenImages[i]!=null)activeTokenImages.Add(tokenImages[i]);
+            for(int i=activeTokenImages.Count;i<amount;i++)
+            {
+                var clone=Instantiate(activeTokenImages[0],activeTokenImages[0].transform.parent);
+                clone.name=$"RewardToken_Runtime_{i+1}";
+                clone.enabled=false;
+                activeTokenImages.Add(clone);
+            }
+            return true;
         }
         private void BeginTokens(RewardGrant value)
         {
-            grant=value;clock=0;arrived=0;animating=true;starts=new Vector2[value.Amount];
+            grant=value;clock=0;arrived=0;starts=new Vector2[value.Amount];
+            if(!PrepareTokenImages(value.Amount))
+            {
+                displayed+=value.Amount;ArrivedTokens+=value.Amount;RefreshCounter();return;
+            }
+            animating=true;
             rewardBodyRect=CurrentRewardBodyRect();Vector2 origin=rewardBodyRect.center;
-            Vector2 half=tokenImages[0].rectTransform.sizeDelta*.5f;
+            Vector2 half=activeTokenImages[0].rectTransform.sizeDelta*.5f;
             const float distanceScale=.6f,gap=12;
             Vector2 radii=new Vector2(Mathf.Max(205*distanceScale,rewardBodyRect.width*.5f+half.x+gap),
                 Mathf.Max(255*distanceScale,rewardBodyRect.height*.5f+half.y+gap+floatSeconds*22));
@@ -304,7 +338,7 @@ namespace Petble.Activities
             for(int i=0;i<value.Amount;i++)
             {
                 starts[i]+=shift;
-                tokenImages[i].enabled=false;tokenImages[i].rectTransform.anchoredPosition=starts[i];
+                activeTokenImages[i].enabled=false;activeTokenImages[i].rectTransform.anchoredPosition=starts[i];
             }
         }
         private void UpdateTokens(float dt)
@@ -313,7 +347,7 @@ namespace Petble.Activities
             Vector2 destination=Local(RectTransformUtility.WorldToScreenPoint(null,badge.position));
             for(int i=0;i<grant.Amount;i++)
             {
-                var image=tokenImages[i];float age=clock-i*tokenStagger;
+                var image=activeTokenImages[i];float age=clock-i*tokenStagger;
                 if(age<0)continue;
                 if(age>=floatSeconds+flightSeconds)
                 {
