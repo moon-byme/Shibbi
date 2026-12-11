@@ -30,6 +30,8 @@ namespace Petble.Activities
         private Canvas canvas;
         private Sprite pictogram;
         private Image halo, hand;
+        private Texture2D fallbackHaloTexture;
+        private Sprite fallbackHaloSprite;
         private Phase phase;
         private string attempt;
         private Vector2 selectedAt;
@@ -62,9 +64,10 @@ namespace Petble.Activities
 
             pictogram = Resources.Load<Sprite>("GivePaw/Pictogram");
             var handSprite = Resources.Load<Sprite>("GivePaw/OpenPalm");
-            if (paw == null || pictogram == null || handSprite == null || ui.ActivityHalo == null) return;
+            var haloSprite = ui.ActivityHalo ?? CreateFallbackHalo();
+            if (paw == null || pictogram == null || handSprite == null || haloSprite == null) return;
 
-            halo = CreateImage("GivePawHalo", ui.ActivityHalo, HaloRadii * 2);
+            halo = CreateImage("GivePawHalo", haloSprite, HaloRadii * 2);
             halo.transform.SetAsFirstSibling();
             halo.color = new Color(1, .76f, .32f, .85f);
             hand = CreateImage("GivePawOpenPalm", handSprite, new Vector2(99, 57));
@@ -272,6 +275,32 @@ namespace Petble.Activities
             }
             if (halo != null) Destroy(halo.gameObject);
             if (hand != null) Destroy(hand.gameObject);
+            if (fallbackHaloSprite != null) Destroy(fallbackHaloSprite);
+            if (fallbackHaloTexture != null) Destroy(fallbackHaloTexture);
+        }
+
+        private Sprite CreateFallbackHalo()
+        {
+            const int size = 128;
+            fallbackHaloTexture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "GivePaw fallback halo",
+                hideFlags = HideFlags.HideAndDontSave,
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float radius = new Vector2((x - 63.5f) / 64f, (y - 63.5f) / 64f).magnitude;
+                float alpha = Mathf.Exp(-Mathf.Pow(Mathf.Abs(radius - .84f) / .045f, 2f));
+                pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
+            }
+            fallbackHaloTexture.SetPixels32(pixels);
+            fallbackHaloTexture.Apply(false, true);
+            fallbackHaloSprite = Sprite.Create(fallbackHaloTexture, new Rect(0f, 0f, size, size), Vector2.one * .5f);
+            return fallbackHaloSprite;
         }
 
         private void Record(string name, float duration = 0, string reason = "", PointerSample? sample = null)

@@ -22,7 +22,13 @@ namespace Petble.Activities
 
         public bool IsPlaying => playing;
 
-        private void Awake() => image = GetComponent<Image>();
+        private void Awake()
+        {
+            image = GetComponent<Image>();
+            // Clear a stale material left by the removed sprite-sheet shader during a hot reload.
+            if (image != null && image.material != null && image.material.shader == null)
+                image.material = null;
+        }
 
         public void PlayOnce(Sprite finalSprite, Color green)
         {
@@ -51,6 +57,8 @@ namespace Petble.Activities
             if (outline != null) outline.enabled = false;
             if (image != null)
             {
+                if (image.material != null && image.material.shader == null)
+                    image.material = null;
                 image.sprite = sprite;
                 image.color = color;
                 image.rectTransform.localScale = Vector3.one;
