@@ -20,7 +20,9 @@ O protótipo também possui feedback sonoro procedural nas conclusões e recompe
 
 Bola e Música foram retiradas do escopo desta branch e não aparecem no HUD nem podem ser solicitadas durante a sessão. O HUD apresenta as três atividades; o clique no ícone inicia diretamente a atividade, sem balão de pensamento, e os alvos continuam usando 4 segundos de permanência.
 
-O efeito mantém a barra no mesmo RectTransform e aplica uma contração breve e uma iluminação branca temporária no próprio elemento. Não há uma segunda barra nem elementos externos adicionados à interface.
+O efeito mantém a barra no mesmo RectTransform e aplica uma contração breve e uma iluminação branca temporária no próprio elemento. O sheet fornecido contém um fundo roxo/azulado opaco; por isso, a animação usa um material de chave de cor somente durante a reprodução para remover esse fundo sem recriar os 36 frames nem introduzir uma segunda barra.
+
+Ao desbloquear o nível, a mensagem simples foi substituída por uma faixa comemorativa animada dentro do mesmo Canvas, com entrada suave, partículas discretas e desaparecimento automático. Carinho também exibe o halo amplo na cabeça e a mão aberta reutilizada de `GivePaw/OpenPalm`, com movimento suave durante a janela de permanência. Depois de concluir uma atividade, o intervalo automático de 7 segundos é iniciado antes de qualquer nova solicitação automática.
 
 ## Evidência e limitações
 

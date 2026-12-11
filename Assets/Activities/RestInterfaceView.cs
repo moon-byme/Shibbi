@@ -62,6 +62,7 @@ namespace Petble.Activities
         private bool hasInitialBarColor;
         private Trilha2FeedbackAudio feedbackAudio;
         private TMP_Text outcomeText;
+        private GameObject outcomeOverlay;
         private bool outcomeShown;
         private PetHud hud;
         private Action<PetNeedType> requestFromMenu;
@@ -118,6 +119,7 @@ namespace Petble.Activities
             achievementTriggered=false;
             outcomeShown=false;
             if(outcomeText!=null){if(Application.isPlaying)Destroy(outcomeText.gameObject);else DestroyImmediate(outcomeText.gameObject);outcomeText=null;}
+            if(outcomeOverlay!=null){if(Application.isPlaying)Destroy(outcomeOverlay);else DestroyImmediate(outcomeOverlay);outcomeOverlay=null;}
             ClearTransientTokenImages();
             if(barFill!=null&&!hasInitialBarColor){initialBarColor=barFill.color;initialBarSprite=barFill.sprite;hasInitialBarColor=true;}
             achievementAnimation?.ResetToBase(initialBarSprite,initialBarColor);
@@ -145,12 +147,12 @@ namespace Petble.Activities
         {
             feedbackAudio?.Play(cue);
             if(canvas==null)return;
-            var go=new GameObject("Trilha2Outcome",typeof(RectTransform),typeof(TextMeshProUGUI));
-            go.transform.SetParent(canvas.transform,false);
-            outcomeText=go.GetComponent<TextMeshProUGUI>();
-            outcomeText.text=message;outcomeText.color=color;outcomeText.alignment=TextAlignmentOptions.Center;
-            outcomeText.fontSize=38;outcomeText.font=counter!=null?counter.font:null;outcomeText.raycastTarget=false;
-            var rect=outcomeText.rectTransform;rect.anchorMin=new Vector2(.5f,.78f);rect.anchorMax=new Vector2(.5f,.78f);rect.pivot=new Vector2(.5f,.5f);rect.anchoredPosition=Vector2.zero;rect.sizeDelta=new Vector2(760,130);
+            if(outcomeOverlay!=null)return;
+            var go=new GameObject("Trilha2Outcome",typeof(RectTransform),typeof(Trilha2VictoryOverlay));
+            outcomeOverlay=go;
+            var overlay=go.GetComponent<Trilha2VictoryOverlay>();
+            string[] lines=message.Split('\n');
+            overlay.Initialize(canvas,counter!=null?counter.font:null,lines.Length>0?lines[0]:message,lines.Length>1?lines[1]:string.Empty,color);
         }
         private void RefreshCounter()
         {

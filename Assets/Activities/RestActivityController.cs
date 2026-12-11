@@ -194,7 +194,9 @@ namespace Petble.Activities
             {
                 Log("affection_selected",seconds);needs.ClearNeed();affectionTarget?.SetVisible(false);selector.SetTarget(target);completed=true;
                 if(progression.Complete("affection",AttemptId)){view.PlayActivitySuccess();Log("activity_completed");Log("reward_granted",0,"recreational");}
-                State=RestActivityState.Awake;return;
+                State=RestActivityState.Awake;
+                BeginFreeInterval("affection",AttemptId);
+                return;
             }
             if(State!=RestActivityState.AwaitingSelection||completed)return;
             Log("selection_completed",seconds);needs.ClearNeed();target.SetVisible(false);

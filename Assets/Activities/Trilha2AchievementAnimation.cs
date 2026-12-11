@@ -23,6 +23,7 @@ namespace Petble.Activities
         private float elapsed;
         private bool playing;
         private bool usingAnimator;
+        private Material colorKeyMaterial;
 
         public bool IsPlaying => playing;
 
@@ -33,6 +34,17 @@ namespace Petble.Activities
             frames = Resources.LoadAll<Sprite>("Trilha2/progression-achievement");
             if (achievementController == null)
                 achievementController = Resources.Load<RuntimeAnimatorController>("Trilha2/ProgressionAchievement");
+            var colorKeyShader = Shader.Find("UI/Trilha2AchievementColorKey");
+            if (colorKeyShader != null)
+            {
+                colorKeyMaterial = new Material(colorKeyShader) { hideFlags = HideFlags.HideAndDontSave };
+                image.material = colorKeyMaterial;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (colorKeyMaterial != null) Destroy(colorKeyMaterial);
         }
 
         public void PlayOnce(Sprite finalSprite, Color green)
