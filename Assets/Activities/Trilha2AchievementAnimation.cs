@@ -3,82 +3,52 @@ using UnityEngine.UI;
 
 namespace Petble.Activities
 {
-    /// <summary>
-    /// Plays the Trilha 2 achievement animation on the existing progress Image.
-    /// The effect is one-shot and never creates a second visible progress bar.
-    /// </summary>
+    /// <summary>Procedural one-shot celebration on the existing progress bar.</summary>
     [RequireComponent(typeof(Image))]
     public sealed class Trilha2AchievementAnimation : MonoBehaviour
     {
-        [SerializeField] private RuntimeAnimatorController achievementController;
-        [SerializeField, Min(.01f)] private float frameRate = 24f;
+        [SerializeField, Min(.2f)] private float sweepSeconds = 1.35f;
         [SerializeField, Min(0f)] private float contractionSeconds = .18f;
         [SerializeField, Min(0f)] private float highlightSeconds = .5f;
-
         private Image image;
-        private Animator animator;
+        private Outline outline;
+        private RectMask2D beamMask;
+        private Image beamA;
+        private Image beamB;
         private Sprite baseSprite;
         private Color completedColor;
-        private Sprite[] frames;
         private float elapsed;
         private bool playing;
-        private bool usingAnimator;
-        private Material colorKeyMaterial;
 
         public bool IsPlaying => playing;
 
-        private void Awake()
-        {
-            image = GetComponent<Image>();
-            animator = GetComponent<Animator>();
-            frames = Resources.LoadAll<Sprite>("Trilha2/progression-achievement");
-            if (achievementController == null)
-                achievementController = Resources.Load<RuntimeAnimatorController>("Trilha2/ProgressionAchievement");
-            var colorKeyShader = Shader.Find("UI/Trilha2AchievementColorKey");
-            if (colorKeyShader != null)
-            {
-                colorKeyMaterial = new Material(colorKeyShader) { hideFlags = HideFlags.HideAndDontSave };
-                image.material = colorKeyMaterial;
-            }
-        }
-
-        private void OnDestroy()
-        {
-            if (colorKeyMaterial != null) Destroy(colorKeyMaterial);
-        }
+        private void Awake() => image = GetComponent<Image>();
 
         public void PlayOnce(Sprite finalSprite, Color green)
         {
-            if (playing || image == null)
-                return;
-
+            if (playing || image == null) return;
             baseSprite = finalSprite;
             completedColor = green;
             elapsed = 0f;
             playing = true;
-            usingAnimator = achievementController != null && frames != null && frames.Length > 0;
-
-            if (usingAnimator)
-            {
-                if (animator == null)
-                    animator = gameObject.AddComponent<Animator>();
-                animator.runtimeAnimatorController = achievementController;
-                animator.speed = 1f;
-                animator.enabled = true;
-                animator.Play("ProgressionAchievement", 0, 0f);
-            }
-            else if (frames != null && frames.Length > 0)
-            {
-                image.sprite = frames[0];
-            }
+            image.sprite = finalSprite;
+            image.color = green;
+            CreateBeams();
+            outline = image.gameObject.GetComponent<Outline>() ?? image.gameObject.AddComponent<Outline>();
+            outline.effectColor = Color.white;
+            outline.effectDistance = new Vector2(2f, 2f);
+            outline.enabled = false;
         }
 
         public void ResetToBase(Sprite sprite, Color color)
         {
             playing = false;
-            usingAnimator = false;
-            if (animator != null)
-                animator.enabled = false;
+            if (beamA != null) Destroy(beamA.gameObject);
+            if (beamB != null) Destroy(beamB.gameObject);
+            beamA = beamB = null;
+            if (beamMask != null) Destroy(beamMask);
+            beamMask = null;
+            if (outline != null) outline.enabled = false;
             if (image != null)
             {
                 image.sprite = sprite;
@@ -87,47 +57,59 @@ namespace Petble.Activities
             }
         }
 
+        private void CreateBeams()
+        {
+            beamMask = image.gameObject.GetComponent<RectMask2D>() ?? image.gameObject.AddComponent<RectMask2D>();
+            beamA = CreateBeam("AchievementBeamA", 10f);
+            beamB = CreateBeam("AchievementBeamB", -10f);
+        }
+
+        private Image CreateBeam(string name, float angle)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(image.transform, false);
+            var beam = go.GetComponent<Image>();
+            beam.color = new Color(1f, 1f, 1f, .92f);
+            beam.raycastTarget = false;
+            var rect = beam.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f);
+            rect.pivot = new Vector2(.5f, .5f);
+            rect.sizeDelta = new Vector2(13f, Mathf.Max(80f, image.rectTransform.rect.height * 2.5f));
+            rect.localRotation = Quaternion.Euler(0f, 0f, angle);
+            return beam;
+        }
+
         private void Update()
         {
-            if (!playing || image == null)
-                return;
-
+            if (!playing || image == null) return;
             elapsed += Time.unscaledDeltaTime;
-            float frameDuration = frames != null && frames.Length > 0 ? frames.Length / frameRate : 1.5f;
-            float totalDuration = frameDuration + contractionSeconds + highlightSeconds;
-
-            if (!usingAnimator && frames != null && frames.Length > 0)
-            {
-                int frame = Mathf.Min(frames.Length - 1, Mathf.FloorToInt(elapsed * frameRate));
-                image.sprite = frames[frame];
-            }
-
-            float contractionStart = frameDuration;
-            float contractionEnd = contractionStart + contractionSeconds;
+            float sweepEnd = sweepSeconds;
+            float contractionEnd = sweepEnd + contractionSeconds;
             float highlightEnd = contractionEnd + highlightSeconds;
+            float width = image.rectTransform.rect.width;
+            float progress = Mathf.Clamp01(elapsed / sweepEnd);
+            if (beamA != null) beamA.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(-width * .58f, width * .58f, progress), 0f);
+            if (beamB != null) beamB.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(-width * .7f, width * .7f, progress), 0f);
+
             float scale = 1f;
-            if (elapsed >= contractionStart && elapsed < contractionEnd && contractionSeconds > 0f)
+            if (elapsed >= sweepEnd && elapsed < contractionEnd && contractionSeconds > 0f)
             {
-                float t = Mathf.SmoothStep(0f, 1f, (elapsed - contractionStart) / contractionSeconds);
+                float t = Mathf.SmoothStep(0f, 1f, (elapsed - sweepEnd) / contractionSeconds);
                 scale = Mathf.Lerp(1f, .94f, t < .5f ? t * 2f : (1f - t) * 2f);
             }
             image.rectTransform.localScale = Vector3.one * scale;
+            if (outline != null)
+            {
+                outline.enabled = elapsed >= contractionEnd && elapsed < highlightEnd;
+                if (outline.enabled)
+                {
+                    float glow = Mathf.Lerp(1f, .25f, Mathf.Clamp01((elapsed - (highlightEnd - .18f)) / .18f));
+                    outline.effectColor = new Color(1f, 1f, 1f, glow);
+                }
+            }
 
-            float highlight = elapsed < frameDuration ? Mathf.Clamp01(elapsed / .22f) : 1f;
-            if (elapsed > highlightEnd - .22f)
-                highlight *= 1f - Mathf.Clamp01((elapsed - (highlightEnd - .22f)) / .22f);
-            image.color = Color.Lerp(completedColor, Color.white, Mathf.SmoothStep(0f, 1f, highlight));
-
-            if (elapsed < totalDuration)
-                return;
-
-            playing = false;
-            usingAnimator = false;
-            if (animator != null)
-                animator.enabled = false;
-            image.sprite = baseSprite;
-            image.color = completedColor;
-            image.rectTransform.localScale = Vector3.one;
+            if (elapsed < highlightEnd) return;
+            ResetToBase(baseSprite, completedColor);
         }
     }
 }

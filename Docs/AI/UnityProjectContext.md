@@ -8,5 +8,5 @@
 - Código: MonoBehaviours com referências serializadas e eventos simples; `ProgressionController` publica `Awarded`/`Reset`.
 - Cena principal: `Assets/Scenes/SampleScene.unity`.
 - Validação: Unity Test Framework `1.8.0` e Unity Pipeline `1.0.1` estão listados; nenhum Editor conectado no início desta implementação.
-- Integração desta tarefa: `RestInterfaceView` continua dono do estado visual da barra; `Trilha2AchievementAnimation` anima o mesmo `Image`; `Trilha2AchievementAssetBuilder` fatia a arte e gera o clip/controller.
+- Integração desta tarefa: `RestInterfaceView` continua dono do estado visual da barra; `Trilha2AchievementAnimation` anima proceduralmente o mesmo `Image`, sem sprite sheet, Animator ou barra paralela.
 <!-- unity-onboarding:generated:end -->

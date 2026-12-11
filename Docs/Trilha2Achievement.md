@@ -4,13 +4,13 @@
 
 Esta implementação pertence exclusivamente à branch `release/trilha-2`, destinada à atividade acadêmica independente da Trilha 2 da residência do IF. Ela não é requisito do artigo e não deve ser integrada à `main`.
 
-## Arte utilizada
+## Animação da conquista
 
-O arquivo autoral fornecido para a avaliação é `progression-achievement.png`, derivado do sprite sheet enviado pela autora (`1608×468 px`, 36 frames em grade `6×6`, cada frame `268×78 px`). O importador configura a textura como `Sprite (2D and UI)`, modo `Multiple`, sem mipmaps e com transparência preservada.
+A primeira versão baseada no sprite sheet foi removida da branch porque o arquivo fornecido continha fundo roxo/azulado opaco e introduzia pixels externos na barra. A versão atual é procedural e autoral: usa o próprio `Image` verde da barra, dois feixes brancos inclinados que percorrem sua extensão, uma contração breve e um contorno branco neon temporário. Não há sprite sheet, Animator ou segunda barra envolvidos.
 
 ## Integração
 
-Os frames são usados no próprio `Image` da barra existente. A animação é acionada uma única vez quando o valor visual chega a 20 pontos; o contador é ocultado, a barra permanece cheia e verde, e pontos adicionais não reiniciam a sequência. O `AnimationClip` é criado em `Assets/Resources/Trilha2/ProgressionAchievement.anim` pelo construtor de assets da Trilha 2.
+O efeito é acionado uma única vez quando o valor visual chega a 20 pontos; o contador é ocultado, a barra permanece cheia e verde, e pontos adicionais não reiniciam a sequência. A implementação está em `Assets/Activities/Trilha2AchievementAnimation.cs`.
 
 Nesta versão da residência, as três atividades do primeiro nível (`rest`, `affection` e `give-paw`) participam da progressão. Cada primeira conclusão concede 6 patinhas e cada repetição concede 1. A meta é de 20 pontos; o nível exige as três atividades e pelo menos 20 pontos.
 
@@ -26,4 +26,4 @@ Ao desbloquear o nível, a mensagem simples foi substituída por uma faixa comem
 
 ## Evidência e limitações
 
-O sprite sheet foi inspecionado estaticamente. A validação visual em Play Mode deve cobrir a transição para 20, pontos adicionais e reinício de sessão. A arte não representa benefício clínico nem é evidência de validação terapêutica.
+A validação visual em Play Mode deve cobrir a transição para 20, ausência de pixels azuis, pontos adicionais e reinício de sessão. A arte não representa benefício clínico nem é evidência de validação terapêutica.
