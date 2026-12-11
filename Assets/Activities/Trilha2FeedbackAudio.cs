@@ -10,26 +10,15 @@ namespace Petble.Activities
         public enum Cue { ActivitySuccess, Reward, Victory, SessionEnded }
 
         private readonly Dictionary<Cue, AudioClip> clips=new Dictionary<Cue, AudioClip>();
-        private AudioSource source;
-
         public void Play(Cue cue)
         {
             if(!Application.isPlaying)return;
-            EnsureSource();
             if(!clips.TryGetValue(cue,out var clip))
             {
                 clip=CreateClip(cue);
                 clips.Add(cue,clip);
             }
-            source.PlayOneShot(clip,.28f);
-        }
-
-        private void EnsureSource()
-        {
-            if(source!=null)return;
-            source=GetComponent<AudioSource>()??gameObject.AddComponent<AudioSource>();
-            source.playOnAwake=false;
-            source.spatialBlend=0;
+            AudioSource.PlayClipAtPoint(clip,Vector3.zero,.28f);
         }
 
         private static AudioClip CreateClip(Cue cue)
