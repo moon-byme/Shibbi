@@ -17,8 +17,8 @@ MonoBehaviour:
     mandatory: 1
     implemented: 1
   - id: play
-    mandatory: 0
-    implemented: 0
+    mandatory: 1
+    implemented: 1
   - id: affection
     mandatory: 1
     implemented: 1
@@ -26,5 +26,5 @@ MonoBehaviour:
     mandatory: 1
     implemented: 1
   - id: music
-    mandatory: 0
-    implemented: 0
+    mandatory: 1
+    implemented: 1

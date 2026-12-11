@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Petble.Communication;
+using Petble.Activities;
 namespace Petble.Interaction
 {
     public enum BallActivityState { Preparing, AwaitingSelection, Reacting, Completed, Paused, Cancelled, Unavailable }
@@ -15,8 +16,11 @@ namespace Petble.Interaction
         [SerializeField] private ShibiReactionController reaction;
         [SerializeField] private InteractionEventLog eventLog;
         [SerializeField] private Animator animator;
+        [SerializeField] private ProgressionController progression;
+        [SerializeField] private RestInterfaceView view;
         [SerializeField,Min(0)] private float requestDelay=1.5f;
         [SerializeField] private bool enableTechnicalShortcuts=true;
+        [SerializeField] private bool autoRequestOnStart=false;
         private BallActivityState state=BallActivityState.Cancelled,resumeState;
         private string attemptId;
         private float delayRemaining,savedAnimatorSpeed=1;
@@ -25,14 +29,29 @@ namespace Petble.Interaction
         public string AttemptId => attemptId;
         public DwellSelector Selector => selector;
         public InteractionEventLog EventLog => eventLog;
+        internal bool TryRequest()
+        {
+            if(!isActiveAndEnabled)return false;
+            if(state!=BallActivityState.Cancelled)Cancel("menu_replaced");
+            Restart();return state==BallActivityState.Preparing;
+        }
         public void Configure(PetNeedsController communication,DwellSelector dwell,DwellProgressView indicator,ShibiReactionController response,InteractionEventLog log,Animator dog)
         {needs=communication;selector=dwell;progressView=indicator;reaction=response;eventLog=log;animator=dog;}
+        public void Configure(PetNeedsController communication,DwellSelector dwell,DwellProgressView indicator,ShibiReactionController response,InteractionEventLog log,Animator dog,ProgressionController rewards,RestInterfaceView ui)
+        {Configure(communication,dwell,indicator,response,log,dog);progression=rewards;view=ui;}
         private void OnEnable()
         {
             if(selector!=null){selector.Entered+=OnEnter;selector.Exited+=OnExit;selector.Selected+=OnSelected;}
             if(reaction!=null){reaction.Completed+=OnReactionCompleted;reaction.Failed+=OnReactionFailed;}
         }
-        private void Start()=>Restart();
+        private BallInteractionTarget ballTarget;
+        private void Start()
+        {
+            ballTarget=selector?.CurrentTarget as BallInteractionTarget;
+            if(ballTarget==null)ballTarget=FindAnyObjectByType<BallInteractionTarget>(FindObjectsInactive.Include);
+            if(ballTarget!=null)selector.SetTarget(ballTarget);
+            if(autoRequestOnStart)Restart();
+        }
         private void OnDisable()
         {
             Cancel();
@@ -75,9 +94,11 @@ namespace Petble.Interaction
         public void Restart()
         {
             if(!isActiveAndEnabled)return;
+            if(ballTarget==null)ballTarget=FindAnyObjectByType<BallInteractionTarget>(FindObjectsInactive.Include);
             if(!string.IsNullOrEmpty(attemptId) && state!=BallActivityState.Completed && state!=BallActivityState.Cancelled)Cancel("restart");
             RestoreSpeed();needs?.SetPaused(false);needs?.ClearNeed(true);reaction?.Cancel();selector?.StopSelection("restart");
             progressView?.SetPaused(false);progressView?.SetPresented(false);
+            ballTarget?.SetVisible(true);
             attemptId=Guid.NewGuid().ToString("N");delayRemaining=requestDelay;waitingForIdle=true;selectionSuspended=false;
             state=BallActivityState.Preparing;Record("attempt_started");
             if(!Configured())Fail("missing_reference");
@@ -102,7 +123,7 @@ namespace Petble.Interaction
         {
             if(string.IsNullOrEmpty(attemptId))return;
             bool terminal=state==BallActivityState.Cancelled || state==BallActivityState.Completed || state==BallActivityState.Unavailable;
-            selector?.StopSelection(reason);RestoreSpeed();reaction?.Cancel();needs?.SetPaused(false);needs?.ClearNeed();
+            selector?.StopSelection(reason);RestoreSpeed();reaction?.Cancel();needs?.SetPaused(false);needs?.ClearNeed();if(ballTarget!=null)ballTarget.SetVisible(false);
             progressView?.SetPaused(false);progressView?.SetPresented(false);
             state=BallActivityState.Cancelled;if(!terminal)Record("cancelled",0,reason);
         }
@@ -116,7 +137,16 @@ namespace Petble.Interaction
             needs.ClearNeed();progressView.ShowSuccess();Record("reaction_requested");
             if(!reaction.Request())Fail("reaction_unavailable");
         }
-        private void OnReactionCompleted(){if(state==BallActivityState.Reacting){state=BallActivityState.Completed;Record("reaction_completed");}}
+        private void OnReactionCompleted()
+        {
+            if(state!=BallActivityState.Reacting)return;
+            state=BallActivityState.Completed;Record("reaction_completed");
+            if(progression!=null&&progression.Complete("play",attemptId))
+            {
+                view?.PlayActivitySuccess();
+                Record("activity_completed");Record("reward_granted",0,"recreational");
+            }
+        }
         private void OnReactionFailed(string reason)=>Fail(reason);
         private void Fail(string reason){Cancel(reason);state=BallActivityState.Unavailable;Record("unavailable",0,reason);}
         [ContextMenu("Technical tests/Restart attempt")]private void TestRestart(){if(Application.isPlaying)Restart();}

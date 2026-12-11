@@ -68,6 +68,7 @@ namespace Petble.Activities
         internal Camera ActivityCamera => worldCamera;
         internal Sprite ActivityHalo => cursorHalo != null ? cursorHalo.GetComponent<Image>()?.sprite : null;
         internal Sprite AffectionPictogram { get; private set; }
+        internal Sprite MusicPictogram { get; private set; }
         internal GivePawActivity GivePaw { get; set; }
         public int DisplayedPaws=>displayed;
         public int ArrivedTokens {get;private set;}
@@ -81,9 +82,11 @@ namespace Petble.Activities
             if(hud!=null||canvas==null||menuItems==null)return;
             var affection=Array.Find(menuItems,item=>item!=null&&item.name=="Affection");
             var givePaw=Array.Find(menuItems,item=>item!=null&&item.name=="GivePaw");
-            if(affection==null||givePaw==null)return;
+            var music=Array.Find(menuItems,item=>item!=null&&item.name=="Music");
+            if(affection==null||givePaw==null||music==null)return;
             AffectionPictogram=affection.Find("Icon")?.GetComponent<Image>()?.sprite;
-            hud=new PetHud(canvas,affection,givePaw,needs.RestPictogram);
+            MusicPictogram=music.Find("Icon")?.GetComponent<Image>()?.sprite;
+            hud=new PetHud(canvas,affection,givePaw,music,needs.RestPictogram,needs.PlayPictogram);
             hud.RefreshBadges(progression?.Model);
         }
 
@@ -185,6 +188,12 @@ namespace Petble.Activities
             var mouse=Mouse.current;
             if(!paused&&Application.isFocused&&mouse!=null&&mouse.leftButton.wasPressedThisFrame)
                 HandleActivityMenuClick(mouse.position.ReadValue());
+            if(!paused&&Application.isFocused&&pointer!=null&&hud!=null)
+            {
+                var sample=pointer.ReadSample();
+                if(sample.IsFresh(Time.realtimeSinceStartupAsDouble))
+                    hud.UpdateDwell(Vector2.Scale(sample.Position,new Vector2(Screen.width,Screen.height)),2.5f,requestFromMenu);
+            }
             UpdateCursor(dt);
             UpdateSleepSignals(dt);
             if(paused)return;

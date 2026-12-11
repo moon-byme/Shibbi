@@ -21,6 +21,8 @@ namespace Petble.Activities
         [SerializeField] private bool technicalKeyboardControls=true;
         private RestActivityState beforePause;
         private GivePawActivity givePaw;
+        private BallActivityController ball;
+        private MusicActivityController music;
         private float remaining,settled,cooldown;
         private int cooldownStartedFrame;
         private string cooldownActivity,cooldownAttempt;
@@ -31,6 +33,7 @@ namespace Petble.Activities
         public string AttemptId {get;private set;}
         public DwellSelector Selector=>selector;
         public InteractionEventLog EventLog=>eventLog;
+        internal RestInteractionTarget InteractionTarget=>target;
         public float FreeSecondsRemaining=>cooldown;
         public void Configure(PetNeedsController n,DwellSelector s,RestInteractionTarget t,RestPoseController p,ProgressionController progress,RestInterfaceView ui,InteractionEventLog log)
         { needs=n;selector=s;target=t;pose=p;progression=progress;view=ui;eventLog=log; }
@@ -44,6 +47,14 @@ namespace Petble.Activities
             needs.ClearNeed(true);target.SetVisible(false);remaining=requestDelay;State=RestActivityState.Preparing;
             givePaw=gameObject.AddComponent<GivePawActivity>();
             givePaw.Configure(this,needs,selector,target,pose,progression,view,eventLog);
+            ball=FindAnyObjectByType<BallActivityController>(FindObjectsInactive.Include);
+            if(ball!=null)
+            {
+                if(!ball.gameObject.activeSelf)ball.gameObject.SetActive(true);
+                ball.Configure(needs,ball.Selector,null,ball.GetComponent<ShibiReactionController>(),ball.EventLog,pose.Animator,progression,view);
+            }
+            music=gameObject.AddComponent<MusicActivityController>();
+            music.Configure(this,needs,selector,progression,view,eventLog);
             view.ConfigureHud(needs,RequestFromMenu);
         }
         private void OnDisable()
@@ -53,6 +64,7 @@ namespace Petble.Activities
             if(target!=null)target.SetVisible(false);
             if(pose!=null){pose.SetPaused(false);pose.WakeForFutureActivity();}
             if(view!=null){view.SetPaused(false);view.StopSleepSignals();}
+            music?.Cancel("disabled");ball?.Cancel();
         }
         private void Update()
         {
@@ -139,10 +151,23 @@ namespace Petble.Activities
 
         internal bool CanRequestGivePaw(bool fromMenu) => (fromMenu||cooldown<=0)&&pose.IsIdle&&
             (State==RestActivityState.Preparing||State==RestActivityState.Awake||State==RestActivityState.Cancelled);
+        internal bool CanRequestOptionalActivity()=>pose.Ready&&pose.IsIdle&&
+            (State==RestActivityState.Preparing||State==RestActivityState.Awake||State==RestActivityState.Cancelled);
 
         private void RequestFromMenu(PetNeedType activity)
         {
-            if(!pose.IsIdle||!selector.HasConfiguration||State==RestActivityState.Paused)return;
+            if(!pose.IsIdle||!selector.HasConfiguration||State==RestActivityState.Paused||givePaw!=null&&givePaw.IsActive)return;
+            if(activity==PetNeedType.Play&&ball!=null)
+            {
+                if(State==RestActivityState.AwaitingSelection||State==RestActivityState.AwaitingAffection)Cancel();
+                if(!ball.gameObject.activeSelf)ball.gameObject.SetActive(true);
+                ball.TryRequest();return;
+            }
+            if(activity==PetNeedType.Music&&music!=null)
+            {
+                if(State==RestActivityState.AwaitingSelection||State==RestActivityState.AwaitingAffection)Cancel();
+                music.TryRequest();return;
+            }
             if(activity==PetNeedType.Rest)
             {
                 if(givePaw.FollowsPointer)givePaw.Cancel();

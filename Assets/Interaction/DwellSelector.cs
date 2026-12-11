@@ -23,6 +23,7 @@ namespace Petble.Interaction
         public bool IsInside => inside;
         public bool IsArmed => armed;
         public bool IsSelecting => active;
+        public MonoBehaviour CurrentTarget => target;
         public PointerSample LastSample {get;private set;}
         public void Configure(MonoBehaviour input,MonoBehaviour ball,Camera camera,Canvas owner)
         { pointerSource=input;target=ball;projectionCamera=camera;canvas=owner;source=input as IInteractionPointerSource; }

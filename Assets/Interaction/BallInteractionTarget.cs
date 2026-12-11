@@ -16,6 +16,7 @@ namespace Petble.Interaction
         public Transform Visual => visual;
         public void Configure(Transform mesh, Renderer renderer) { visual=mesh; visualRenderer=renderer; ApplySize(); }
         public void SetVisualDiameter(float diameter) { visualDiameter=Mathf.Max(.1f,diameter);ApplySize(); }
+        public void SetVisible(bool value) { if(this==null)return; gameObject.SetActive(value); }
         private void OnValidate() => ApplySize();
         private void Awake() => ApplySize();
         private void ApplySize() { if(visual!=null)visual.localScale=Vector3.one*visualDiameter; }

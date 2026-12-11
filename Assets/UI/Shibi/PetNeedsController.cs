@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Petble.Communication
 {
-    public enum PetNeedType { Play, Hunger, Thirst, Hygiene, Rest, Affection, GivePaw }
+    public enum PetNeedType { Play, Hunger, Thirst, Hygiene, Rest, Affection, GivePaw, Music }
     public enum PetNeedsState { Idle, Requesting, Paused }
 
     [DisallowMultipleComponent]
@@ -70,15 +70,15 @@ namespace Petble.Communication
         public bool TryRequest(PetNeedType need, Sprite pictogramOverride)
         {
             // Other enum values are architecture only. No simultaneous needs or pending queue.
-            if ((need != PetNeedType.Play && need != PetNeedType.Rest && need != PetNeedType.Affection && need != PetNeedType.GivePaw) || !isActiveAndEnabled || paused || active) return false;
+            if ((need != PetNeedType.Play && need != PetNeedType.Rest && need != PetNeedType.Affection && need != PetNeedType.GivePaw && need != PetNeedType.Music) || !isActiveAndEnabled || paused || active) return false;
             startupPending = false;
-            Sprite icon=need==PetNeedType.GivePaw?givePawPictogram:need==PetNeedType.Rest?restPictogram:need==PetNeedType.Affection?(pictogramOverride??restPictogram):playPictogram;
+            Sprite icon=need==PetNeedType.GivePaw?givePawPictogram:need==PetNeedType.Rest?restPictogram:(pictogramOverride??playPictogram);
             bool stableRest=need==PetNeedType.Rest&&animator!=null&&animator.isInitialized&&!animator.IsInTransition(0)&&
                 (animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.RestBelly.Rest")||animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.RestSide.Rest"));
             if (thoughtBubble == null || icon == null || (!IsBodyIdle&&!stableRest) ||
                 !thoughtBubble.Show(icon, playRequestDuration)) return false;
             currentNeed=need; active = true;
-            if ((need==PetNeedType.Play || need==PetNeedType.Affection) && reinforcePlayWithTail && animator != null && hasTailParameter && !animator.GetBool(TailWag))
+            if ((need==PetNeedType.Play || need==PetNeedType.Affection || need==PetNeedType.Music) && reinforcePlayWithTail && animator != null && hasTailParameter && !animator.GetBool(TailWag))
             { ownsTail = true; animator.SetBool(TailWag, true); }
             return true;
         }
