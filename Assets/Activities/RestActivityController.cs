@@ -144,7 +144,7 @@ namespace Petble.Activities
             {pose.WakeNaturally();State=RestActivityState.NaturalWaking;Log("natural_wake_started");}
 
             if(State==RestActivityState.Awake && !offeredGivePawAfterRest && cooldown<=0 &&
-                givePaw!=null && givePaw.TryRequest())
+                (affection==null||!affection.IsActive) && givePaw!=null && givePaw.TryRequest())
             {
                 offeredGivePawAfterRest=true;
                 BeginAutomaticRequest();
@@ -156,6 +156,7 @@ namespace Petble.Activities
             // it has not already been completed manually.
             if(State==RestActivityState.Awake &&
                 !offeredAffectionAfterGivePaw && cooldown<=0 && affection!=null &&
+                (givePaw==null||!givePaw.IsActive) &&
                 progression.Model!=null && progression.Model.IsCompleted("give-paw") &&
                 !progression.Model.IsCompleted("affection") &&
                 affection.TryRequest(false,"automatic"))
@@ -226,7 +227,8 @@ namespace Petble.Activities
             (State==RestActivityState.Preparing||State==RestActivityState.Awake||State==RestActivityState.Cancelled);
         private void RequestFromMenu(PetNeedType activity)
         {
-            if(!pose.IsIdle||!selector.HasConfiguration||State==RestActivityState.Paused||givePaw!=null&&givePaw.IsActive)return;
+            if(!pose.IsIdle||!selector.HasConfiguration||State==RestActivityState.Paused||
+                givePaw!=null&&givePaw.IsActive||affection!=null&&affection.IsActive)return;
             if(activity==PetNeedType.Rest)
             {
                 if(givePaw.FollowsPointer)givePaw.Cancel();
