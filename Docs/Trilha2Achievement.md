@@ -16,7 +16,7 @@ Conforme declaração da responsável pela residência, devem ser reconhecidas c
 
 - a primeira visualização/conceito do quarto, registrada na evidência formal [Piso com Fundo no Chão](Images/Trilha2/Piso-com-Fundo-no-Chao.png);
 - parte dos móveis e elementos de composição do quarto;
-- ajustes expressivos realizados na animação de Descanso do cão, sem reivindicar autoria integral de todas as animações;
+- ajustes expressivos autorais realizados pela responsável na animação de Descanso do cão, sem reivindicar autoria integral do personagem, rig ou de todas as animações;
 - a implementação visual e animada específica de Carinho descrita neste documento.
 
 Este registro é preliminar. A ficha definitiva do tópico 5 deverá identificar os arquivos finais, os assets preexistentes e os materiais de terceiros, além de confirmar quais elementos autorais estão efetivamente integrados à cena entregue.

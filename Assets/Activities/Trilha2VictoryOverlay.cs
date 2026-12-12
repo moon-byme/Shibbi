@@ -24,7 +24,9 @@ namespace Petble.Activities
             group = gameObject.AddComponent<CanvasGroup>();
             group.alpha = 0f;
 
-            var panel = CreateImage("AchievementBanner", root, new Color(.08f, .16f, .31f, .96f));
+            // Warm wood/cream palette matches the room while retaining contrast
+            // against the cool blue rug behind the overlay.
+            var panel = CreateImage("AchievementBanner", root, new Color(.22f, .14f, .10f, .96f));
             banner = panel.rectTransform;
             banner.anchorMin = new Vector2(.5f, .5f);
             banner.anchorMax = new Vector2(.5f, .5f);
@@ -38,7 +40,7 @@ namespace Petble.Activities
             accentLine.rectTransform.sizeDelta = new Vector2(-22f, 8f);
             accentLine.rectTransform.anchoredPosition = new Vector2(0f, 12f);
 
-            CreateText("AchievementTitle", banner, font, title, Color.white, 58f, new Vector2(0f, 12f), 78f);
+            CreateText("AchievementTitle", banner, font, title, new Color(1f, .91f, .70f, 1f), 58f, new Vector2(0f, 12f), 78f);
             if (!string.IsNullOrWhiteSpace(subtitle))
                 CreateText("AchievementSubtitle", banner, font, subtitle, accent, 26f, new Vector2(0f, -58f), 42f);
 
