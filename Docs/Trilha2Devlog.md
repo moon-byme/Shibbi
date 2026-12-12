@@ -51,4 +51,4 @@ Registro cronológico das decisões, implementações e validações da versão 
 
 ## 7. Próxima evidência de entrega
 
-Gerar a build atualizada, executar o fluxo completo de vitória/encerramento, registrar a validação no checklist, anexar a build compactada e preencher os dados externos da ficha oficial.
+Executar o fluxo completo de vitória/encerramento na build atual, registrar a validação no checklist, anexar a build compactada e preencher os dados externos da ficha oficial.

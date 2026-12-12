@@ -58,6 +58,6 @@ Esta entrega é um jogo acadêmico geral de interação; não é terapia validad
 ## Resultado desta revisão
 
 - Data da revisão: 12/12/2026
-- Commit-base da implementação: `40a3be9`; build gerada após esse commit pelo Unity `6000.6.3f1`.
+- Commit-base da implementação: `53bbf6a`; build gerada após esse commit pelo Unity `6000.6.3f1`.
 - Responsável pelo registro: Codex, a partir da solicitação da responsável pela branch
 - Status: `Ready with limitations` para revisão acadêmica; ainda falta repetir o fluxo completo de 60 segundos/derrota, confirmar a audição dos cues e preencher os dados externos da ficha.
