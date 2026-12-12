@@ -13,13 +13,13 @@ Este documento adapta o protótipo da branch `release/trilha-2` aos requisitos d
 
 ## Resumo do jogo
 
-Shibbi é um pequeno jogo de interação acessível. O jogador escolhe uma atividade permanecendo sobre um dos três ícones: Descanso, Carinho ou Dar patinha. Cada atividade apresenta um pedido visual e um alvo amplo; permanecer sobre o alvo conclui a ação e envia patinhas para a barra de progresso.
+Shibbi é um pequeno jogo de interação acessível. O jogador escolhe, por clique, uma das três atividades: Descanso, Carinho ou Dar patinha. Cada atividade apresenta um alvo amplo; permanecer sobre o alvo por quatro segundos conclui a ação e envia patinhas para a barra de progresso.
 
-Objetivo: concluir as três atividades obrigatórias e acumular pelo menos 20 patinhas.
+Objetivo: concluir as três atividades obrigatórias e acumular pelo menos 20 patinhas durante a sessão.
 
-Condição de vitória: as três atividades foram concluídas pelo menos uma vez e o saldo chegou a 20 ou mais. A barra fica cheia, a animação autoral de conquista toca uma vez e o HUD mostra o desbloqueio do nível 1.
+Condição de vitória: as três atividades foram concluídas pelo menos uma vez e o saldo chegou a 20 ou mais. A barra fica cheia em verde, o contador é ocultado e o HUD mostra o desbloqueio do nível 1 com `CONGRATULATIONS! / LEVEL COMPLETE`.
 
-Condição de encerramento: o operador pode encerrar a sessão com `Esc` quando o jogo está aguardando uma atividade. O encerramento é voluntário, não remove patinhas e não é apresentado como punição.
+Condição de encerramento não punitiva: cada balão de uma solicitação automática permanece disponível por 60 segundos. Quando o prazo expira, o pedido é recolhido sem remover patinhas. Após três solicitações automáticas ignoradas, o jogo exibe `SESSION ENDED / 3 REQUESTS MISSED — PRESS R`; `R` reinicia a sessão. Cancelar ou sair do halo não conta como solicitação ignorada.
 
 ## Como jogar
 
@@ -28,7 +28,7 @@ Condição de encerramento: o operador pode encerrar a sessão com `Esc` quando 
 - Confirmação: manter o cursor no alvo amplo por 4 segundos.
 - Pausa: `Space` nos fluxos que oferecem pausa.
 - Encerramento/cancelamento: `Esc`.
-- Reinício técnico de Descanso: `R`; teste técnico de Dar patinha: `G`.
+- Reinício da sessão após três solicitações ignoradas: `R`; teste técnico de Dar patinha: `G`.
 
 O clique permanece disponível para testes do operador, mas não é necessário para o fluxo de permanência.
 
@@ -40,11 +40,11 @@ O fluxo usa uma infraestrutura comum de entrada, permanência, cancelamento, est
 
 ### Design de nível
 
-O caminho é curto e legível: escolher um pictograma, aguardar o pedido visual, permanecer no alvo e receber feedback. Uma atividade em execução não é substituída por outra. O pedido pode ser cancelado e a sessão pode ser encerrada sem penalidade.
+O caminho é curto e legível: clicar em um pictograma, permanecer no alvo e receber feedback. Uma atividade em execução não é substituída por outra. O pedido pode ser cancelado e a sessão pode ser encerrada sem penalidade.
 
 ### Arte e animação
 
-O personagem, cenário e pictogramas existentes formam a identidade visual base. A animação autoral da barra usa o sprite sheet fornecido, separado em 36 frames, e é integrada ao próprio indicador quando a meta visual é atingida.
+O personagem, cenário e pictogramas existentes formam a identidade visual base. A implementação autoral de Carinho inclui a mão contextual, a reação animada do Shibbi, a cauda e o retorno ao estado `Idle`, portada da PR aprovada para esta branch. O sprite sheet da barra foi avaliado, mas a animação da barra foi removida para preservar o HUD limpo. A evidência autoral atual é a arte e animação de Carinho, registrada em `Docs/Trilha2Achievement.md`.
 
 ### Áudio
 
@@ -60,4 +60,4 @@ Entregar um build Windows compactado ou um link de build jogável, junto com est
 
 ## Evidências e limites
 
-A cena e o código ficam na branch `release/trilha-2`. A validação em Play Mode deve ser repetida antes da entrega para registrar: seleção das três atividades, primeira conclusão, repetição, transição para 20, pontos adicionais, reinício da sessão, pausa/cancelamento e encerramento. Este protótipo não é uma terapia validada nem um dispositivo médico.
+A cena e o código ficam na branch `release/trilha-2`. A validação em Play Mode deve registrar: clique nos três ícones, primeira conclusão, repetição, transição para 20, pontos adicionais, reinício da sessão, pausa/cancelamento, vitória e encerramento incompleto. Este protótipo não é uma terapia validada nem um dispositivo médico.

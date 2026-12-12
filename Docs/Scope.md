@@ -24,7 +24,7 @@ Shibi pode iniciar solicitações automaticamente, e a criança pode escolher a 
 | Permanência no halo/alvo | 4 s | Confirma a interação, sem clique. |
 | Intervalo entre solicitações automáticas | 7 s mínimo | Inicia após retorno completo a Idle, sem transições pendentes. |
 
-Os dois tempos de permanência são independentes e configuráveis. São valores técnicos iniciais para avaliação e adaptação, não prescrição clínica. Exibir progresso contínuo; sair, perder validade da entrada ou pausar reinicia a permanência e exige rearme. Evitar ativação por simples passagem do cursor. Não impor prazo de resposta nem penalizar demora.
+Os dois tempos de permanência são independentes e configuráveis. São valores técnicos iniciais para avaliação e adaptação, não prescrição clínica. Exibir progresso contínuo; sair, perder validade da entrada ou pausar reinicia a permanência e exige rearme. Evitar ativação por simples passagem do cursor. Solicitações automáticas exibidas no balão expiram após 60 segundos; a expiração recolhe o pedido sem remover pontos e, após três pedidos ignorados, encerra a sessão para reinício. A atividade manual pelo ícone não usa esse prazo.
 
 Durante o intervalo automático, a criança pode iniciar uma atividade pelos ícones se o cachorro estiver disponível. Uma solicitação pendente pode ser substituída de forma segura; não interromper uma ação corporal em execução. Reiniciar o intervalo ao término da atividade seguinte. Pausa congela a contagem. Registrar a origem da solicitação (automática ou iniciativa da criança) separadamente da origem técnica da entrada (mouse, sintética ou rastreamento).
 
