@@ -10,6 +10,17 @@ A primeira versão baseada no sprite sheet foi removida da branch porque o arqui
 
 ## Integração
 
+## Autoria declarada — registro preliminar
+
+Conforme declaração da responsável pela residência, devem ser reconhecidas como contribuições autorais:
+
+- a primeira visualização/conceito do quarto, enviada como `Piso com Fundo no Chão.png`;
+- parte dos móveis e elementos de composição do quarto;
+- ajustes expressivos realizados na animação de Descanso do cão, sem reivindicar autoria integral de todas as animações;
+- a implementação visual e animada específica de Carinho descrita neste documento.
+
+Este registro é preliminar. A ficha definitiva do tópico 5 deverá identificar os arquivos finais, os assets preexistentes e os materiais de terceiros, além de confirmar quais elementos autorais estão efetivamente integrados à cena entregue.
+
 Ao atingir 20 pontos, o contador é ocultado e a barra permanece cheia e verde; pontos adicionais não alteram esse estado. A apresentação de conquista do nível está em `Assets/Activities/Trilha2VictoryOverlay.cs`.
 
 Nesta versão da residência, as três atividades do primeiro nível (`rest`, `affection` e `give-paw`) participam da progressão. Cada primeira conclusão concede 6 patinhas e cada repetição concede 1. A meta é de 20 pontos; o nível exige as três atividades e pelo menos 20 pontos.
