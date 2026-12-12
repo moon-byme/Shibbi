@@ -20,9 +20,9 @@ namespace Petble.Activities
             Cuff.transform.SetSiblingIndex(Hand.transform.GetSiblingIndex());
             if(inverted)
             {
-                // Match the approved PR orientation: the hand approaches from above with
-                // the palm facing down toward the dog.
-                Hand.rectTransform.localRotation=Cuff.rectTransform.localRotation=Quaternion.Euler(0,0,180);
+                // Carinho uses the mirrored horizontal reading: the sleeve remains
+                // on the right side, without rotating the palm vertically.
+                Hand.rectTransform.localScale=Cuff.rectTransform.localScale=new Vector3(-1,1,1);
             }
             Cuff.rectTransform.anchoredPosition=CuffOffset;
         }
@@ -36,12 +36,9 @@ namespace Petble.Activities
         {
             get
             {
-                // The approved palm sprite has its wrist slightly left and
-                // below the RectTransform pivot. Keep the sleeve attached to
-                // that visual wrist instead of the sprite bounds.
-                if(!inverted)return new Vector2(-48f,-8f);
-                var offset=new Vector2(Hand.rectTransform.rect.xMin+3,Hand.rectTransform.rect.yMin+16);
-                return inverted?-offset:offset;
+                // Keep the sleeve attached to the visual wrist instead of the
+                // sprite bounds, including after the horizontal mirror.
+                return inverted?new Vector2(48f,-8f):new Vector2(-48f,-8f);
             }
         }
         public void SetVisible(bool visible){Hand.enabled=Cuff.enabled=visible;}
