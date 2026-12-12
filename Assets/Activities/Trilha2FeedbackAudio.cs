@@ -5,6 +5,7 @@ namespace Petble.Activities
 {
     /// <summary>Small local feedback cues for the residency prototype.</summary>
     [DisallowMultipleComponent]
+    [RequireComponent(typeof(AudioSource))]
     public sealed class Trilha2FeedbackAudio : MonoBehaviour
     {
         public enum Cue
@@ -24,7 +25,9 @@ namespace Petble.Activities
 
         private void Awake()
         {
-            source=GetComponent<AudioSource>()??gameObject.AddComponent<AudioSource>();
+            source=GetComponent<AudioSource>();
+            if(source==null)source=gameObject.AddComponent<AudioSource>();
+            if(source==null)return;
             source.playOnAwake=false;
             source.loop=false;
             source.spatialBlend=0f;
@@ -40,6 +43,7 @@ namespace Petble.Activities
                 clips.Add(cue,clip);
             }
             if(source==null)Awake();
+            if(source==null)return;
             source.PlayOneShot(clip,.8f);
         }
 
