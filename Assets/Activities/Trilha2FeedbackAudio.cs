@@ -20,6 +20,17 @@ namespace Petble.Activities
         }
 
         private readonly Dictionary<Cue, AudioClip> clips=new Dictionary<Cue, AudioClip>();
+        private AudioSource source;
+
+        private void Awake()
+        {
+            source=GetComponent<AudioSource>()??gameObject.AddComponent<AudioSource>();
+            source.playOnAwake=false;
+            source.loop=false;
+            source.spatialBlend=0f;
+            source.volume=.9f;
+        }
+
         public void Play(Cue cue)
         {
             if(!Application.isPlaying)return;
@@ -28,7 +39,8 @@ namespace Petble.Activities
                 clip=CreateClip(cue);
                 clips.Add(cue,clip);
             }
-            AudioSource.PlayClipAtPoint(clip,Vector3.zero,.28f);
+            if(source==null)Awake();
+            source.PlayOneShot(clip,.8f);
         }
 
         private static AudioClip CreateClip(Cue cue)

@@ -37,9 +37,18 @@ Registro cronológico das decisões, implementações e validações da versão 
 - Play Mode foi reaberto e a cena inicial, o balão automático de Descanso e os oito `Z` foram observados.
 - O Console visualmente apresentou 0 erros e 0 avisos durante essa sessão.
 - A correção do Carinho manual foi feita depois de observar que o clique ainda aguardava o balão.
-- A build Windows existente foi gerada pelo Unity CLI, mas sua proveniência aponta para uma revisão anterior; uma nova build precisa ser gerada após este commit.
+- Uma nova build Windows foi gerada com sucesso após este registro: `Artifacts/Trilha2Final/ShibbiTrilha2.exe`. O Unity reportou `editorErrors: []`; a proveniência está em `Artifacts/Trilha2Final/ShibbiTrilha2.provenance.json`.
 - A captura de áudio loopback não esteve disponível no ambiente de validação, portanto a audição dos cues permanece pendente.
 
-## 6. Próxima evidência de entrega
+## 6. Correções após a validação da responsável
+
+- O pedido automático de Carinho passou a ser oferecido depois que Dar patinha é concluído, independentemente de a pata ter sido iniciada automaticamente ou pelo ícone.
+- `R` passou a reiniciar sempre a sessão inteira, incluindo saldo, histórico de atividades, barra, solicitações, overlays e contadores.
+- A barra restaura a cor e o preenchimento iniciais no reinício.
+- O feedback sonoro passou a usar uma fonte 2D persistente no HUD, evitando a atenuação do áudio 3D em uma posição fixa.
+- As partículas textuais da conquista foram limitadas a caracteres ASCII para eliminar os avisos de fonte ausente no Console.
+- A build foi recompilada em `Artifacts/Trilha2Final/ShibbiTrilha2.exe`; a execução completa desses fluxos ainda precisa ser repetida no Editor e na build.
+
+## 7. Próxima evidência de entrega
 
 Gerar a build atualizada, executar o fluxo completo de vitória/encerramento, registrar a validação no checklist, anexar a build compactada e preencher os dados externos da ficha oficial.

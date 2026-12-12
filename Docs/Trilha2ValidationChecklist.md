@@ -26,8 +26,8 @@ Legenda: `[x]` verificado com evidência registrada; `[~]` implementação prese
 - [x] Solicitações automáticas de Dar patinha e Carinho iniciam o mesmo contador.
 - [x] Expiração mostra `REQUEST MISSED` e não remove patinhas.
 - [x] Terceira expiração mostra `SESSION ENDED / 3 REQUESTS MISSED — PRESS R`.
-- [x] `R` reinicia saldo, atividades pendentes, contadores e estado visual.
-- [~] Play Mode reaberto em 12/12/2026: cena inicial, balão automático de Descanso e oito `Z` foram observados; o clique manual em Carinho revelou uma regressão de balão, corrigida no commit seguinte.
+- [x] `R` agora chama o reinício completo em qualquer estado, não apenas depois da derrota.
+- [~] Play Mode reaberto em 12/12/2026: cena inicial, balão automático de Descanso e oito `Z` foram observados; o teste do usuário revelou que o Carinho automático não era oferecido depois da pata manual, correção aplicada nesta revisão.
 - [~] Executar Play Mode completo: três conclusões, repetição, 20 pontos, pontos adicionais, vitória, pausa/cancelamento e reinício.
 - [~] Aguardar 60 segundos reais, repetir até três expirações e confirmar a tela final visualmente.
 - [~] Confirmar o fluxo completo em outra máquina Windows.
@@ -40,10 +40,12 @@ Legenda: `[x]` verificado com evidência registrada; `[~]` implementação prese
 
 ## Build e apresentação
 
-- [x] Scripts e cena recompilados pelo Unity após a correção; durante a sessão visual, o Console mostrou 0 erros e 0 avisos.
+- [x] Scripts recompilados pelo Unity após a correção; a build Windows foi regenerada com sucesso. O ambiente de build registrou apenas mensagens de licenciamento do Unity, sem erros de compilação do projeto.
+- [x] Os caracteres Unicode não suportados do overlay de vitória foram substituídos por partículas ASCII, evitando os avisos de fonte observados após a conquista.
 - [x] Arte autoral do protótipo arquivada: [Piso com Fundo no Chão](Images/Trilha2/Piso-com-Fundo-no-Chao.png).
 - [x] Créditos e classificação de autoria registrados em [Trilha2Credits.md](Trilha2Credits.md).
-- [ ] Gerar e executar build Windows em `Artifacts/Trilha2Build/ShibbiTrilha2.exe` (bloqueado enquanto o Editor PID 7940 estiver aberto).
+- [x] Gerar build Windows em `Artifacts/Trilha2Final/ShibbiTrilha2.exe`; proveniência `Artifacts/Trilha2Final/ShibbiTrilha2.provenance.json`; Unity reportou `editorErrors: []`.
+- [~] A nova build foi iniciada fora do Editor; o log confirma inicialização do Unity, mas o fluxo visual completo ainda precisa ser repetido após esta correção.
 - [ ] Compactar o diretório do build e anexar o arquivo à ficha oficial.
 - [ ] Substituir a identificação `camar` pelo nome civil e confirmar eventuais integrantes.
 - [ ] Inserir o link real do repositório privado e, se houver, do quadro de tarefas.
@@ -56,6 +58,6 @@ Esta entrega é um jogo acadêmico geral de interação; não é terapia validad
 ## Resultado desta revisão
 
 - Data da revisão: 12/12/2026
-- Commit-base: `e3dde52` antes da correção de áudio e documentação
+- Commit-base da implementação: `40a3be9`; build gerada após esse commit pelo Unity `6000.6.3f1`.
 - Responsável pelo registro: Codex, a partir da solicitação da responsável pela branch
-- Status: `Blocked for final handoff` até concluir o teste manual de 60 segundos, a execução do build, a captura/audição dos cues e o preenchimento dos dados externos da ficha; a implementação está pronta para essa validação.
+- Status: `Ready with limitations` para revisão acadêmica; ainda falta repetir o fluxo completo de 60 segundos/derrota, confirmar a audição dos cues e preencher os dados externos da ficha.

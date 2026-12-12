@@ -46,7 +46,10 @@ namespace Petble.Activities
 
             for (int i = 0; i < 10; i++)
             {
-                var particle = CreateText("AchievementParticle", root, font, i % 2 == 0 ? "✦" : "•", i % 2 == 0 ? new Color(1f, .83f, .32f) : new Color(.70f, .90f, 1f), i % 2 == 0 ? 24f : 18f, Vector2.zero, 52f);
+                // Keep the procedural particles within the fallback font's
+                // ASCII coverage; unsupported glyphs were producing Console
+                // warnings after the victory overlay appeared.
+                var particle = CreateText("AchievementParticle", root, font, i % 2 == 0 ? "+" : ".", i % 2 == 0 ? new Color(1f, .83f, .32f) : new Color(.70f, .90f, 1f), i % 2 == 0 ? 24f : 18f, Vector2.zero, 52f);
                 particle.rectTransform.anchorMin = new Vector2(.5f, .76f);
                 particle.rectTransform.anchorMax = new Vector2(.5f, .76f);
                 particle.rectTransform.sizeDelta = new Vector2(52f, 52f);

@@ -79,7 +79,9 @@ namespace Petble.Activities
                     if(State==RestActivityState.Awake||State==RestActivityState.Preparing||State==RestActivityState.Cancelled){EndSession();return;}
                     Cancel();
                 }
-                if(keyboard.rKey.wasPressedThisFrame){if(sessionEnded)RestartSession();else TryRequestRest();}
+                // R always starts a fresh residency session. Requesting Rest is
+                // still available through the HUD and the automatic flow.
+                if(keyboard.rKey.wasPressedThisFrame)RestartSession();
                 if(keyboard.gKey.wasPressedThisFrame&&givePaw!=null)givePaw.TryRequest();
             }
             if(State==RestActivityState.Paused||State==RestActivityState.Unavailable)return;
@@ -152,9 +154,10 @@ namespace Petble.Activities
             // Complete the automatic first-level sequence: after GivePaw's
             // cooldown, offer Affection with its pictogram/thought bubble when
             // it has not already been completed manually.
-            if(State==RestActivityState.Awake && offeredGivePawAfterRest &&
+            if(State==RestActivityState.Awake &&
                 !offeredAffectionAfterGivePaw && cooldown<=0 && affection!=null &&
-                progression.Model!=null && !progression.Model.IsCompleted("affection") &&
+                progression.Model!=null && progression.Model.IsCompleted("give-paw") &&
+                !progression.Model.IsCompleted("affection") &&
                 affection.TryRequest(false,"automatic"))
             {
                 offeredAffectionAfterGivePaw=true;

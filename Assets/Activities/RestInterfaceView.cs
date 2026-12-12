@@ -132,6 +132,11 @@ namespace Petble.Activities
             ClearTransientTokenImages();
             if(barFill!=null&&!hasInitialBarColor){initialBarColor=barFill.color;initialBarSprite=barFill.sprite;hasInitialBarColor=true;}
             achievementAnimation?.ResetToBase(initialBarSprite,initialBarColor);
+            if(barFill!=null)
+            {
+                barFill.color=initialBarColor;
+                barFill.fillAmount=fill;
+            }
             RefreshCounter();
         }
         private void OnAward(RewardGrant value)
