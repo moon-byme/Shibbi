@@ -231,6 +231,9 @@ namespace Petble.Activities
             (State==RestActivityState.Preparing||State==RestActivityState.Awake||State==RestActivityState.Cancelled);
         private void RequestFromMenu(PetNeedType activity)
         {
+            // An automatic pictorial request has priority. Do not let a menu
+            // click replace the pending need while its thought bubble is up.
+            if(needs!=null&&needs.ActiveNeed.HasValue&&needs.ThoughtBubble!=null&&needs.ThoughtBubble.IsRequested)return;
             if(!pose.IsIdle||!selector.HasConfiguration||State==RestActivityState.Paused||
                 givePaw!=null&&givePaw.IsActive||affection!=null&&affection.IsActive)return;
             if(activity==PetNeedType.Rest)
