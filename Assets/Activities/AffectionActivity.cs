@@ -78,7 +78,9 @@ namespace Petble.Activities
             tailLayer=pose.Animator.GetLayerIndex("Tail");
             if(head==null||jaw==null||pictogram==null||tailLayer<0)return;
             var palm=Resources.Load<Sprite>("Affection/PettingHand");if(palm==null)return;
-            handVisual=new HandCursorVisual(canvas,"Affection",palm,true);handVisual.Hand.preserveAspect=true;handVisual.Hand.rectTransform.pivot=new Vector2(.9f,.5f);view.Affection=this;
+            // Use the original palm orientation for Carinho; do not mirror or
+            // rotate it, so the hand keeps the approved natural reading.
+            handVisual=new HandCursorVisual(canvas,"Affection",palm,false);handVisual.Hand.preserveAspect=true;handVisual.Hand.rectTransform.pivot=new Vector2(.9f,.5f);view.Affection=this;
             ringSprite=CreateRing();
             glow=CreateImage("AffectionGlow",new Color(1,.75f,.28f,.12f));
             halo=CreateImage("AffectionHalo",new Color(1,.77f,.32f,.88f));
@@ -129,7 +131,6 @@ namespace Petble.Activities
             if(keyboard!=null&&Application.isFocused)
             {
                 if(keyboard.spaceKey.wasPressedThisFrame)SetPaused(!paused);
-                if(keyboard.escapeKey.wasPressedThisFrame)Cancel();
             }
             if(paused||!IsActive)return;
             if(!pose.Ready){Record("activity_unavailable",reason:"animator_unavailable");Finish(false);return;}

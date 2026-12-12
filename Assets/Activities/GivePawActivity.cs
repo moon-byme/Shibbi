@@ -113,7 +113,6 @@ namespace Petble.Activities
             if (keyboard != null && Application.isFocused)
             {
                 if (keyboard.spaceKey.wasPressedThisFrame) SetPaused(!paused);
-                if (keyboard.escapeKey.wasPressedThisFrame) Cancel();
             }
             if (paused || !IsActive) return;
 

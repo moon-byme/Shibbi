@@ -73,12 +73,6 @@ namespace Petble.Activities
             if(technicalKeyboardControls&&keyboard!=null&&Application.isFocused)
             {
                 if(keyboard.spaceKey.wasPressedThisFrame){if(State==RestActivityState.Paused)Resume();else Pause();}
-                if(keyboard.escapeKey.wasPressedThisFrame)
-                {
-                    if(affection!=null&&affection.IsActive){affection.Cancel();return;}
-                    if(State==RestActivityState.Awake||State==RestActivityState.Preparing||State==RestActivityState.Cancelled){EndSession();return;}
-                    Cancel();
-                }
                 // R always starts a fresh residency session. Requesting Rest is
                 // still available through the HUD and the automatic flow.
                 if(keyboard.rKey.wasPressedThisFrame)RestartSession();

@@ -22,7 +22,7 @@ A origem é projetada pela câmera e fixada para cada emissão, evitando oscila�
 
 Depois do último desaparecimento, o controlador solicita RestMode=0 e aguarda RestSideExit → Idle. Não dispara outro pedido automaticamente. O estado final é Awake, separado de Cancelled. Eventos `natural_wake_started` e `natural_wake_completed` identificam o despertar; não concedem pontos e não registram cancelamento.
 
-O intervalo mínimo de sete segundos começa quando a saída do descanso termina e o Animator confirma `Base Layer.Idle` sem transição na camada base. Um valor maior de Free Interval Seconds continua bloqueando novas solicitações até seu término. Esc cancela explicitamente e interrompe os sinais; Espaço pausa/retoma; R solicita nova tentativa somente quando permitido. Não foram alterados alvo, dwell, progressão ou regras de desbloqueio.
+O intervalo mínimo de sete segundos começa quando a saída do descanso termina e o Animator confirma `Base Layer.Idle` sem transição na camada base. Um valor maior de Free Interval Seconds continua bloqueando novas solicitações até seu término. Espaço pausa/retoma e R reinicia a sessão. Não foram alterados alvo, dwell, progressão ou regras de desbloqueio.
 
 ## Expressão facial
 

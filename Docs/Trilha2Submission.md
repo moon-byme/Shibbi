@@ -29,7 +29,6 @@ Condição de encerramento não punitiva: cada balão de uma solicitação autom
 - Solicitação: clicar em um dos três ícones de atividade; a atividade começa diretamente, sem balão de pensamento.
 - Confirmação: manter o cursor no alvo amplo por 4 segundos.
 - Pausa: `Space` nos fluxos que oferecem pausa.
-- Encerramento/cancelamento: `Esc`.
 - Reinício da sessão após três solicitações ignoradas: `R`; teste técnico de Dar patinha: `G`.
 
 O clique permanece disponível para testes do operador, mas não é necessário para o fluxo de permanência.

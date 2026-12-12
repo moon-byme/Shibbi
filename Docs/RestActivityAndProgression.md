@@ -16,7 +16,7 @@ Implementação em `feature/rest-activity-and-progression`, baseada em `6eb37c51
 7. O Descanso termina quando o Animator confirma o retorno a `Base Layer.Idle` sem transição na camada base. Só então começa o intervalo livre de pelo menos sete segundos. Durante o intervalo, nenhum convite novo pode ser apresentado, inclusive por solicitação manual. A pausa suspende a contagem e a retomada continua do valor restante.
 8. Ao fim do primeiro intervalo após um despertar natural, Shibi pode oferecer Dar patinha uma vez por sessão. As solicitações manuais continuam disponíveis após o intervalo. Uma repetição concluída de Descanso concede uma patinha.
 
-Controles técnicos, com Game View em foco: Espaço pausa/retoma; Esc cancela e solicita a saída natural do repouso; R solicita ou repete quando permitido. Os métodos públicos equivalentes permitem controles acessíveis futuros. O ícone de pata solicita Dar patinha quando disponível. Os ícones de coração e música são visuais.
+Controles técnicos, com Game View em foco: Espaço pausa/retoma; R reinicia a sessão. Os métodos públicos equivalentes permitem controles acessíveis futuros. O ícone de pata solicita Dar patinha quando disponível. Os ícones de coração e música são visuais.
 
 RestSide é repouso lateral com a cabeça baixa. Zzz é uma convenção visual de descanso; não se presume sono clínico. A raiz do cachorro não é deslocada.
 

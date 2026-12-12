@@ -36,6 +36,10 @@ namespace Petble.Activities
         {
             get
             {
+                // The approved palm sprite has its wrist slightly left and
+                // below the RectTransform pivot. Keep the sleeve attached to
+                // that visual wrist instead of the sprite bounds.
+                if(!inverted)return new Vector2(-48f,-8f);
                 var offset=new Vector2(Hand.rectTransform.rect.xMin+3,Hand.rectTransform.rect.yMin+16);
                 return inverted?-offset:offset;
             }
@@ -64,8 +68,7 @@ namespace Petble.Activities
                 float distance = Mathf.Sqrt(dx * dx + dy * dy);
                 Color color = Color.Lerp(shade, light, Mathf.Clamp01(y / 47f) * .9f);
                 float edgeAlpha = Mathf.Clamp01(11.5f - distance);
-                float wristFade = Mathf.SmoothStep(0, 1, x / 18f);
-                color.a = edgeAlpha * wristFade;
+                color.a = edgeAlpha;
                 pixels[y * size + x] = color;
             }
             cuffTexture.SetPixels32(pixels);
