@@ -10,6 +10,12 @@ Esta branch (`release/trilha-2`) é um projeto acadêmico independente da resid�
 - Antes de reutilizar ou alterar funcionalidades, confirmar se o requisito pertence ao artigo ou à residência; em caso de conflito, manter o escopo separado.
 - Esta branch pode aproveitar código, cenas e assets existentes, mas qualquer comportamento novo para a avaliação da residência deve ser documentado aqui e não tratado como requisito validado do artigo.
 
+### Escopo visual e público da Trilha 2
+
+Na `release/trilha-2`, Shibbi é apresentado como um jogo geral de interação e acessibilidade para a avaliação acadêmica. A branch não implementa uma sessão clínica, não é direcionada exclusivamente a crianças e não deve fazer alegações de terapia, reabilitação ou benefício clínico. O contexto pediátrico, a população-alvo e as hipóteses de pesquisa abaixo pertencem ao projeto original da `main`; eles não são critérios de aceitação desta entrega da residência.
+
+Para a entrega da residência, os critérios observáveis são: três atividades jogáveis, clique nos ícones, confirmação por permanência, feedback visual/sonoro, progressão, vitória, encerramento por solicitações automáticas ignoradas e documentação de autoria. Qualquer alteração que retorne ao escopo clínico deve ser feita somente na `main`, mediante decisão própria do projeto original.
+
 ## Research purpose
 Research title: **Interface Cérebro-Máquina para Neuro-Habilitação de Membros Superiores em Crianças com Paralisia Cerebral**.
 
@@ -54,6 +60,7 @@ O primeiro nível desta branch deve conter três atividades obrigatórias: dar p
 - Primeira conclusão de cada uma das três atividades: +6 patinhas; cada repetição concluída da mesma atividade: +1 patinha. Com três atividades, a meta de 20 é alcançada após as primeiras conclusões e pode ser completada com repetições conforme a ordem das ações.
 - Ao alcançar pelo menos 20 patinhas e concluir as três atividades obrigatórias ao menos uma vez, desbloquear um acessório de Shibi e o nível 1. Repetições isoladas não liberam o nível. Desbloqueio único e registro por atividade; definir aparência do acessório e persistência entre sessões em etapa própria. Não cobrar por necessidades básicas.
 - Ao atingir 20 patinhas, a barra fica totalmente preenchida em verde suave e o contador numérico deixa de ser exibido. Patinhas adicionais continuam sendo creditadas internamente e animadas até o indicador; a barra não excede 100%. A meta visual de pontos concluída não equivale à conclusão do nível: manter nível 0 e exclamações das atividades pendentes até que as três obrigatórias sejam concluídas. Não limitar o saldo interno a 20 nem suprimir recompensas válidas.
+- A sessão da residência não possui cronômetro global. Cada solicitação automática exibida no balão possui prazo configurável de 60 segundos; ao expirar, o pedido é recolhido sem remover patinhas. Após três solicitações automáticas ignoradas, exibir `SESSION ENDED / 3 REQUESTS MISSED — PRESS R` e permitir reinício com `R`. Cancelar ou sair do halo não conta como solicitação ignorada.
 - Separar pontos recreativos de métricas científicas. Não deduzir pontos, impor competição, usar penalidades de velocidade ou pressão. Valorizar tentativas com feedback amigável, sem alterar a regra de pontuação definida.
 - Prevenir duplicação por callbacks, permanência contínua, pausa/resume e eventos repetidos. Uma confirmação válida por tentativa; testar primeira conclusão, repetição e limiar 20.
 

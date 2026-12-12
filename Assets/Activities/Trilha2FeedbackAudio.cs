@@ -7,7 +7,17 @@ namespace Petble.Activities
     [DisallowMultipleComponent]
     public sealed class Trilha2FeedbackAudio : MonoBehaviour
     {
-        public enum Cue { ActivitySuccess, Reward, Victory, SessionEnded }
+        public enum Cue
+        {
+            ActivitySuccess,
+            Reward,
+            Victory,
+            SessionEnded,
+            IconClick,
+            BubbleAppear,
+            RequestExpired,
+            TargetConfirmed
+        }
 
         private readonly Dictionary<Cue, AudioClip> clips=new Dictionary<Cue, AudioClip>();
         public void Play(Cue cue)
@@ -23,12 +33,19 @@ namespace Petble.Activities
 
         private static AudioClip CreateClip(Cue cue)
         {
-            float duration=cue==Cue.Victory?.72f:cue==Cue.SessionEnded?.42f:.24f;
+            float duration=cue==Cue.Victory?.72f:cue==Cue.SessionEnded?.42f:
+                cue==Cue.BubbleAppear?.18f:cue==Cue.IconClick?.12f:
+                cue==Cue.RequestExpired?.32f:cue==Cue.TargetConfirmed?.18f:.24f;
             int sampleRate=44100,samples=Mathf.CeilToInt(duration*sampleRate);
             var clip=AudioClip.Create($"Trilha2_{cue}",samples,1,sampleRate,false);
             var data=new float[samples];
             float[] notes=cue==Cue.Victory?new[]{523.25f,659.25f,783.99f}:
-                cue==Cue.SessionEnded?new[]{392f,293.66f}:cue==Cue.Reward?new[]{659.25f,783.99f}:new[]{440f,554.37f};
+                cue==Cue.SessionEnded?new[]{392f,293.66f}:
+                cue==Cue.RequestExpired?new[]{293.66f,246.94f}:
+                cue==Cue.BubbleAppear?new[]{659.25f}:
+                cue==Cue.IconClick?new[]{783.99f}:
+                cue==Cue.TargetConfirmed?new[]{587.33f,783.99f}:
+                cue==Cue.Reward?new[]{659.25f,783.99f}:new[]{440f,554.37f};
             for(int i=0;i<samples;i++)
             {
                 float t=(float)i/sampleRate,note=notes[Mathf.Min(notes.Length-1,Mathf.FloorToInt(t/duration*notes.Length))];

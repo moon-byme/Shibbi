@@ -196,6 +196,7 @@ namespace Petble.Activities
             if(!FollowsPointer||paused)return;
             if(!pose.IsIdle){Cancel();return;}
             Record("selection_completed",seconds,sample:sample);needs.ClearNeed();HideHalo();
+            view.PlayTargetConfirmed();
             selectedAt=Vector2.Scale(sample.Position,new Vector2(Screen.width,Screen.height));
             clock=0;phase=Phase.Reacting;
             ownsTail=!pose.Animator.GetBool(TailWag);tailWeight=pose.Animator.GetLayerWeight(tailLayer);

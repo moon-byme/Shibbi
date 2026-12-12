@@ -8,8 +8,10 @@ Este documento adapta o protótipo da branch `release/trilha-2` aos requisitos d
 - Engine: Unity `6000.6.3f1`, Universal Render Pipeline
 - Cena de entrada: `Assets/Scenes/SampleScene.unity`
 - Build: Windows Standalone, a gerar a partir da cena de entrada
-- Repositório e quadro de tarefas: preencher com os links reais da equipe
-- Número da equipe e nomes: preencher conforme a planilha oficial
+- Repositório: `moon-byme/Petble`, branch de entrega `release/trilha-2` (acesso privado; anexar o link da organização no protocolo final)
+- Quadro de tarefas: não foi fornecido nos materiais disponíveis; registrar `não aplicável — trabalho individual` ou anexar o link real antes do protocolo
+- Equipe e papéis: responsável identificada no ambiente como `camar`; papéis observados nesta entrega: implementação Unity, integração de atividades, documentação e arte/protótipo visual. Confirmar o nome civil e eventuais integrantes na ficha oficial.
+- Professor/residência: Samuel — Trilha 2 do IF
 
 ## Resumo do jogo
 
@@ -44,19 +46,21 @@ O caminho é curto e legível: clicar em um pictograma, permanecer no alvo e rec
 
 ### Arte e animação
 
-O personagem, cenário e pictogramas existentes formam a identidade visual base. A responsável também criou a primeira visualização autoral do quarto, preservada como [evidência formal do protótipo visual](Images/Trilha2/Piso-com-Fundo-no-Chao.png), parte dos móveis presentes no ambiente e ajustes expressivos na animação de Descanso do cão. A implementação autoral de Carinho inclui a mão contextual, a reação animada do Shibbi, a cauda e o retorno ao estado `Idle`, portada da PR aprovada para esta branch. O sprite sheet da barra foi avaliado, mas a animação da barra foi removida para preservar o HUD limpo. A ficha final de créditos e a separação completa entre assets autorais, preexistentes e de terceiros serão preenchidas no tópico 5 antes da entrega.
+O personagem, cenário e pictogramas existentes formam a identidade visual base. A responsável também criou a primeira visualização autoral do quarto, preservada como [evidência formal do protótipo visual](Images/Trilha2/Piso-com-Fundo-no-Chao.png), parte dos móveis presentes no ambiente e ajustes expressivos na animação de Descanso do cão. A implementação específica de Carinho reutiliza a PR aprovada do projeto original e foi integrada nesta branch sem reivindicar autoria integral dos assets preexistentes. O sprite sheet da barra foi avaliado, mas a animação da barra foi removida para preservar o HUD limpo. A separação entre autoria declarada, material preexistente e asset de terceiros está registrada em [Trilha2Credits.md](Trilha2Credits.md).
 
 ### Áudio
 
-As conclusões, recompensas e vitória possuem feedback sonoro procedural curto.
+As conclusões, recompensas, vitória, encerramento, clique em ícone, surgimento de solicitação automática, expiração de pedido e confirmação do alvo possuem feedback sonoro procedural curto. O áudio é local, opcional no sentido de não ser necessário para concluir a ação e não representa narração clínica.
 
 ### Processo e trabalho em equipe
 
-Preencher a ficha com os integrantes, papéis, quadro de tarefas e resumo dos checkpoints. A divisão sugerida é: game design/coordenação, programação, arte/animação, design de nível e áudio/produção. Os nomes, links e evidências devem ser adicionados pela equipe antes da submissão.
+O resumo dos checkpoints está registrado no checklist versionado. Como os nomes civis e o quadro externo não foram fornecidos nesta sessão, a ficha identifica claramente essa limitação e indica o dado exato que deve ser confirmado pela responsável, sem deixar campos silenciosamente vazios.
 
 ### Apresentação e build
 
 Entregar um build Windows compactado ou um link de build jogável, junto com esta ficha preenchida. Na apresentação, mostrar o jogo em execução ou o projeto aberto no Unity e explicar a mecânica central, as escolhas de acessibilidade, a progressão, a arte autoral, o áudio e a construção na engine.
+
+Build de validação local planejado: `Artifacts/Trilha2Build/ShibbiTrilha2.exe`, para Windows Standalone. Ainda não foi gerado nesta revisão porque o Unity Editor permanece aberto e bloqueia a execução batch; o arquivo compactado de entrega deve ser produzido a partir desse diretório assim que o Editor for fechado, e o repositório não versiona builds binárias.
 
 ## Evidências e limites
 

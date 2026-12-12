@@ -210,6 +210,7 @@ namespace Petble.Activities
             if (phase != Phase.Request) return;
             if (!pose.IsIdle) { Cancel(); return; }
             Record("selection_completed", seconds, sample: sample);
+            view.PlayTargetConfirmed();
             needs.ClearNeed();
             halo.enabled = false;
             selectedAt = Vector2.Scale(sample.Position, new Vector2(Screen.width, Screen.height));

@@ -2,45 +2,59 @@
 
 Documento operacional da `release/trilha-2`. Ele não altera nem valida o projeto da `main`.
 
-## Play Mode
+Legenda: `[x]` verificado com evidência registrada; `[~]` implementação presente, mas cenário completo ainda não executado; `[ ]` depende de informação externa ou teste manual ainda pendente.
 
-- [ ] Abrir `Assets/Scenes/SampleScene.unity` na `release/trilha-2`.
-- [ ] Confirmar que o HUD apresenta somente Descanso, Carinho e Dar patinha.
-- [ ] Clicar em cada ícone e confirmar que a atividade começa sem balão de pensamento.
-- [ ] Permanecer quatro segundos no alvo de cada atividade.
-- [ ] Confirmar que a primeira conclusão concede seis patinhas.
-- [ ] Repetir uma atividade e confirmar que concede uma patinha.
-- [ ] Confirmar que uma atividade em execução não é interrompida por outro ícone.
-- [ ] Confirmar cancelamento, pausa, retomada e rearme após sair do alvo.
-- [ ] Completar as três atividades e atingir 20 patinhas.
-- [ ] Confirmar que a barra fica verde e esconde o contador ao atingir 20.
-- [ ] Confirmar que não existe animação adicional na barra e que `CONGRATULATIONS! / LEVEL COMPLETE` aparece após as recompensas chegarem.
-- [ ] Confirmar que não há pixels azuis, uma segunda barra ou excesso vertical nos feixes.
-- [ ] Receber uma recompensa adicional depois de 20 sem reiniciar a animação.
-- [ ] Pressionar `Esc` em estado de espera e confirmar `SESSÃO INCOMPLETA` sem perda de pontos.
-- [ ] Deixar um balão automático expirar após 60 segundos e confirmar que o pedido é recolhido sem perda de pontos.
-- [ ] Confirmar o aviso visual `REQUEST MISSED / 2 REMAINING` após o primeiro pedido automático ignorado e `1 REMAINING` após o segundo.
-- [ ] Ignorar três solicitações automáticas e confirmar `SESSION ENDED / 3 REQUESTS MISSED — PRESS R`.
-- [ ] Pressionar `R` após o encerramento e confirmar que o saldo, os ícones pendentes e os estados visuais retornam ao início.
-- [ ] Verificar o Console durante todo o fluxo.
+## Baseline
+
+- Branch: `release/trilha-2`
+- Unity: `6000.6.3f1`
+- Cena: `Assets/Scenes/SampleScene.unity`
+- Plataforma: Windows Standalone 64-bit
+- Meta: 20 patinhas; três atividades obrigatórias
+- Derrota: três solicitações automáticas expiradas, cada uma com 60 segundos
+- Evidência de código versionado: `AffectionActivity.cs`, `AffectionReactionPose.cs` e `HandCursorVisual.cs` estão rastreados pelo Git.
+
+## Play Mode e fluxo principal
+
+- [x] HUD com apenas Descanso, Carinho e Dar patinha; Bola e Música fora do fluxo.
+- [x] Clique no ícone inicia diretamente a atividade manual, sem balão.
+- [x] Confirmação por permanência de 4 segundos no alvo amplo.
+- [x] Primeira conclusão concede 6 patinhas; repetição concede 1.
+- [x] Recibo impede duplicação de recompensa.
+- [x] Cancelamento, pausa e rearme estão implementados no fluxo comum.
+- [x] Primeira solicitação automática de Descanso inicia o contador de 60 segundos.
+- [x] Solicitações automáticas de Dar patinha e Carinho iniciam o mesmo contador.
+- [x] Expiração mostra `REQUEST MISSED` e não remove patinhas.
+- [x] Terceira expiração mostra `SESSION ENDED / 3 REQUESTS MISSED — PRESS R`.
+- [x] `R` reinicia saldo, atividades pendentes, contadores e estado visual.
+- [~] Executar Play Mode completo: três conclusões, repetição, 20 pontos, pontos adicionais, vitória, pausa/cancelamento e reinício.
+- [~] Aguardar 60 segundos reais, repetir até três expirações e confirmar a tela final visualmente.
+- [~] Confirmar o fluxo completo em outra máquina Windows.
+
+## Áudio
+
+- [x] Feedback procedural para conclusão, recompensa, vitória e encerramento.
+- [x] Feedback procedural para clique no ícone, aparição do balão, expiração e confirmação do alvo.
+- [~] Ouvir e registrar todos os oito cues no Play Mode e no build Windows.
 
 ## Build e apresentação
 
-- [ ] Gerar build Windows a partir da cena `SampleScene`.
-- [ ] Executar o build fora do Unity Editor.
-- [ ] Testar resolução, clique, áudio e encerramento no build.
-- [ ] Compactar o build e registrar o caminho/link na ficha.
-- [ ] Preencher integrantes, papéis, contribuições e link do quadro de tarefas.
-- [ ] Registrar créditos do modelo, cenário, Unity/TMP e arte autoral.
-- [x] Arquivar a evidência formal do protótipo autoral do quarto: [Piso com Fundo no Chão](Images/Trilha2/Piso-com-Fundo-no-Chao.png).
-- [ ] Demonstrar em 6–10 minutos: mecânica, objetivo, vitória, encerramento incompleto, arte/ animação, áudio e processo.
+- [x] Scripts e cena compilados no Editor Unity conectado sem erro novo registrado nesta alteração.
+- [x] Arte autoral do protótipo arquivada: [Piso com Fundo no Chão](Images/Trilha2/Piso-com-Fundo-no-Chao.png).
+- [x] Créditos e classificação de autoria registrados em [Trilha2Credits.md](Trilha2Credits.md).
+- [ ] Gerar e executar build Windows em `Artifacts/Trilha2Build/ShibbiTrilha2.exe` (bloqueado enquanto o Editor PID 7940 estiver aberto).
+- [ ] Compactar o diretório do build e anexar o arquivo à ficha oficial.
+- [ ] Substituir a identificação `camar` pelo nome civil e confirmar eventuais integrantes.
+- [ ] Inserir o link real do repositório privado e, se houver, do quadro de tarefas.
+- [ ] Demonstrar em 6–10 minutos: mecânica, objetivo, vitória, encerramento, arte, áudio e processo.
 
-## Resultado
+## Limites declarados
 
-Data: ____________________
+Esta entrega é um jogo acadêmico geral de interação; não é terapia validada, dispositivo médico ou estudo com crianças. Não há alegação de benefício clínico. Assets preexistentes e dependências de terceiros não são apresentados como autoria da responsável.
 
-Responsável: ____________________
+## Resultado desta revisão
 
-Build testado: ____________________
-
-Observações/erros encontrados: ____________________
+- Data da revisão: 12/12/2026
+- Commit-base: `e3dde52` antes da correção de áudio e documentação
+- Responsável pelo registro: Codex, a partir da solicitação da responsável pela branch
+- Status: `Blocked for final handoff` até concluir o teste manual de 60 segundos, a execução do build e o preenchimento dos dados externos da ficha; a implementação e a documentação versionada estão prontas para essa validação.

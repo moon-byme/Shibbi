@@ -65,14 +65,19 @@ namespace Petble.Activities
         private GameObject outcomeOverlay;
         private bool outcomeShown;
         private bool pendingEnding;
+        private CanvasGroup missedRequestGroup;
+        private TMP_Text missedRequestLabel;
+        private float missedRequestNoticeTime;
         private PetHud hud;
         private Action<PetNeedType> requestFromMenu;
         internal Canvas ActivityCanvas => canvas;
         internal Camera ActivityCamera => worldCamera;
         internal Transform ActivityHead => head;
         internal Sprite ActivityHalo => cursorHalo != null ? cursorHalo.GetComponent<Image>()?.sprite : null;
+        internal Image DwellProgressImage => cursorProgress;
         internal Sprite AffectionPictogram { get; private set; }
         internal GivePawActivity GivePaw { get; set; }
+        internal AffectionActivity Affection { get; set; }
         public int DisplayedPaws=>displayed;
         public int ArrivedTokens {get;private set;}
         public int ActiveTokens=>animating?grant.Amount-arrived:0;
@@ -122,6 +127,8 @@ namespace Petble.Activities
             pendingEnding=false;
             if(outcomeText!=null){if(Application.isPlaying)Destroy(outcomeText.gameObject);else DestroyImmediate(outcomeText.gameObject);outcomeText=null;}
             if(outcomeOverlay!=null){if(Application.isPlaying)Destroy(outcomeOverlay);else DestroyImmediate(outcomeOverlay);outcomeOverlay=null;}
+            if(missedRequestGroup!=null)missedRequestGroup.alpha=0;
+            missedRequestNoticeTime=0;
             ClearTransientTokenImages();
             if(barFill!=null&&!hasInitialBarColor){initialBarColor=barFill.color;initialBarSprite=barFill.sprite;hasInitialBarColor=true;}
             achievementAnimation?.ResetToBase(initialBarSprite,initialBarColor);
@@ -139,11 +146,40 @@ namespace Petble.Activities
             }
         }
         internal void PlayActivitySuccess()=>feedbackAudio?.Play(Trilha2FeedbackAudio.Cue.ActivitySuccess);
-        internal void ShowSessionEnded()
+        internal void PlayTargetConfirmed()=>feedbackAudio?.Play(Trilha2FeedbackAudio.Cue.TargetConfirmed);
+        internal void PlayFeedback(Trilha2FeedbackAudio.Cue cue)=>feedbackAudio?.Play(cue);
+        internal void ShowMissedRequest(int missed,int limit)
+        {
+            if(canvas==null)return;
+            if(missedRequestGroup==null)
+            {
+                var panel=new GameObject("MissedRequestNotice",typeof(RectTransform),typeof(Image),typeof(CanvasGroup));
+                panel.transform.SetParent(canvas.transform,false);
+                var panelRect=(RectTransform)panel.transform;
+                panelRect.anchorMin=panelRect.anchorMax=new Vector2(.5f,1);
+                panelRect.pivot=new Vector2(.5f,1);panelRect.anchoredPosition=new Vector2(0,-118);panelRect.sizeDelta=new Vector2(520,92);
+                panel.GetComponent<Image>().color=new Color(.22f,.14f,.10f,.94f);
+                missedRequestGroup=panel.GetComponent<CanvasGroup>();
+                var textObject=new GameObject("MissedRequestLabel",typeof(RectTransform),typeof(TextMeshProUGUI));
+                textObject.transform.SetParent(panel.transform,false);
+                missedRequestLabel=textObject.GetComponent<TextMeshProUGUI>();
+                missedRequestLabel.font=counter!=null?counter.font:null;missedRequestLabel.fontSize=24;missedRequestLabel.alignment=TextAlignmentOptions.Center;
+                missedRequestLabel.color=new Color(1f,.88f,.62f,1f);missedRequestLabel.raycastTarget=false;
+                var textRect=missedRequestLabel.rectTransform;textRect.anchorMin=Vector2.zero;textRect.anchorMax=Vector2.one;textRect.offsetMin=textRect.offsetMax=Vector2.zero;
+            }
+            missedRequestLabel.text=$"REQUEST MISSED\\n{Mathf.Max(0,limit-missed)} REMAINING";
+            missedRequestNoticeTime=3f;missedRequestGroup.alpha=1;
+        }
+        internal void ShowSessionEnded(bool timedOut)
         {
             if(outcomeShown)return;
             outcomeShown=true;
-            ShowOutcome("Sessão encerrada",new Color(1f,.88f,.62f,1f),Trilha2FeedbackAudio.Cue.SessionEnded);
+            // A session ends after repeated unanswered requests, not because a
+            // global play timer expired.
+            if(timedOut)
+                ShowOutcome("SESSION ENDED\nTRY AGAIN (R)",new Color(1f,.62f,.40f,1f),Trilha2FeedbackAudio.Cue.SessionEnded);
+            else
+                ShowOutcome("SESSION ENDED\n3 REQUESTS MISSED — PRESS R",new Color(1f,.88f,.62f,1f),Trilha2FeedbackAudio.Cue.SessionEnded);
         }
         private void ShowOutcome(string message,Color color,Trilha2FeedbackAudio.Cue cue)
         {
@@ -164,26 +200,16 @@ namespace Petble.Activities
             {
                 fill=barFill.fillAmount=1f;
                 barFill.color=new Color(.58f,.80f,.65f,1f);
-                if(achievementAnimation==null)
-                    achievementAnimation=barFill.GetComponent<Trilha2AchievementAnimation>() ?? barFill.gameObject.AddComponent<Trilha2AchievementAnimation>();
-                achievementAnimation.Completed-=OnAchievementAnimationCompleted;
-                achievementAnimation.Completed+=OnAchievementAnimationCompleted;
-                if(!achievementTriggered)
-                {
-                    achievementTriggered=true;
-                    achievementAnimation.PlayOnce(barFill.sprite,barFill.color);
-                }
                 TryShowEnding();
             }
             if(level!=null)level.text=(progression!=null&&progression.Model!=null&&displayed>=progression.Model.Total?progression.Model.Level:0).ToString();
         }
-        private void OnAchievementAnimationCompleted()=>TryShowEnding();
         private void TryShowEnding()
         {
             if(!pendingEnding||outcomeShown)return;
-            if(achievementAnimation!=null&&(achievementAnimation.IsPlaying||!achievementTriggered))return;
+            if(displayed<ProgressionController.Goal||animating||queue.Count>0)return;
             pendingEnding=false;outcomeShown=true;
-            ShowOutcome("ENDING",new Color(.72f,1f,.78f,1f),Trilha2FeedbackAudio.Cue.Victory);
+            ShowOutcome("CONGRATULATIONS!\nLEVEL COMPLETE",new Color(1f,.80f,.36f,1f),Trilha2FeedbackAudio.Cue.Victory);
         }
         private Vector2 Local(Vector2 screen)
         {
@@ -198,6 +224,11 @@ namespace Petble.Activities
         {
             if(canvas==null){pointer?.SetCustomCursorActive(false);return;}
             float dt=Mathf.Min(.1f,Time.unscaledDeltaTime);if(!paused)visualTime+=dt;
+            if(missedRequestGroup!=null&&missedRequestNoticeTime>0)
+            {
+                missedRequestNoticeTime-=dt;
+                missedRequestGroup.alpha=Mathf.Clamp01(Mathf.Min(1,missedRequestNoticeTime/.35f));
+            }
             hud?.Layout();
             var mouse=Mouse.current;
             if(!paused&&Application.isFocused&&mouse!=null&&mouse.leftButton.wasPressedThisFrame)
@@ -257,13 +288,15 @@ namespace Petble.Activities
             var sample=pointer.ReadSample();bool valid=sample.IsFresh(Time.realtimeSinceStartupAsDouble);
             bool show=Application.isFocused;
             bool hand=GivePaw!=null&&GivePaw.UsesHand;
-            bool cursorVisible=show&&valid&&(!hand||GivePaw.FollowsPointer);
+            bool affectionHand=Affection!=null&&Affection.UsesHand;
+            bool cursorVisible=show&&valid&&(!hand||GivePaw.FollowsPointer)&&!affectionHand;
             cursor.gameObject.SetActive(cursorVisible);
             var pawIcon=cursor.Find("Paw");
-            if(pawIcon!=null)pawIcon.gameObject.SetActive(!hand);
+            if(pawIcon!=null)pawIcon.gameObject.SetActive(!hand&&!affectionHand);
             Vector2 screen=valid?Vector2.Scale(sample.Position,new Vector2(Screen.width,Screen.height)):Vector2.zero;
             bool handVisible=GivePaw!=null&&GivePaw.DrawPointer(valid,screen,show);
-            pointer.SetCustomCursorActive(cursorVisible||handVisible);
+            bool affectionVisible=Affection!=null&&Affection.DrawPointer(valid,screen,show);
+            pointer.SetCustomCursorActive(cursorVisible||handVisible||affectionVisible);
             if(!show||!valid)return;
             cursor.anchoredPosition=hand?Local(screen):Clamp(Local(screen),48);
             bool hover=selector!=null&&selector.IsInside;
@@ -280,9 +313,13 @@ namespace Petble.Activities
         {
             if(cursor!=null)cursor.gameObject.SetActive(false);
             GivePaw?.DrawPointer(false,Vector2.zero,false);
+            Affection?.DrawPointer(false,Vector2.zero,false);
         }
 
-        internal void HandleActivityMenuClick(Vector2 point)=>hud?.HandleClick(point,requestFromMenu);
+        internal void HandleActivityMenuClick(Vector2 point)
+        {
+            if(hud!=null&&hud.HandleClick(point,requestFromMenu))feedbackAudio?.Play(Trilha2FeedbackAudio.Cue.IconClick);
+        }
 
         private Rect CurrentRewardBodyRect()
         {

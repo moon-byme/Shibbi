@@ -96,7 +96,11 @@ namespace Petble.Activities
             if(State==RestActivityState.Preparing)
             {
                 remaining-=dt;
-                if(remaining<=0&&TryRequestRest())BeginAutomaticRequest();
+                if(remaining<=0&&TryRequestRest())
+                {
+                    BeginAutomaticRequest();
+                    view.PlayFeedback(Trilha2FeedbackAudio.Cue.BubbleAppear);
+                }
             }
             else if(State==RestActivityState.AwaitingSelection)
             {
@@ -142,6 +146,7 @@ namespace Petble.Activities
             {
                 offeredGivePawAfterRest=true;
                 BeginAutomaticRequest();
+                view.PlayFeedback(Trilha2FeedbackAudio.Cue.BubbleAppear);
             }
 
             // Complete the automatic first-level sequence: after GivePaw's
@@ -154,6 +159,7 @@ namespace Petble.Activities
             {
                 offeredAffectionAfterGivePaw=true;
                 BeginAutomaticRequest();
+                view.PlayFeedback(Trilha2FeedbackAudio.Cue.BubbleAppear);
             }
         }
 
@@ -185,6 +191,7 @@ namespace Petble.Activities
             waitingForAutomaticRequest=false;
             automaticRequestElapsed=0;
             missedRequests++;
+            view.PlayFeedback(Trilha2FeedbackAudio.Cue.RequestExpired);
             if(missedRequests<MissedRequestsBeforeEnd)view.ShowMissedRequest(missedRequests,MissedRequestsBeforeEnd);
             selector.StopSelection("request_timeout");
             givePaw?.Cancel();
@@ -251,7 +258,7 @@ namespace Petble.Activities
         private void OnSelected(PointerSample sample,float seconds)
         {
             if(State!=RestActivityState.AwaitingSelection||completed)return;
-            Log("selection_completed",seconds);needs.ClearNeed();target.SetVisible(false);
+            Log("selection_completed",seconds);view.PlayTargetConfirmed();needs.ClearNeed();target.SetVisible(false);
             if(!pose.TryRest()){Cancel();return;}
             settled=0;State=RestActivityState.EnteringRest;
         }

@@ -73,10 +73,12 @@ namespace Petble.Activities
             root.anchoredPosition=origin-canvas.rect.min+Vector2.one*16;
         }
 
-        public void HandleClick(Vector2 point,Action<PetNeedType> request)
+        public bool HandleClick(Vector2 point,Action<PetNeedType> request)
         {
             int index=GetIndex(point);
-            if(index>=0)request?.Invoke(ToNeed(index));
+            if(index<0)return false;
+            request?.Invoke(ToNeed(index));
+            return true;
         }
         private int GetIndex(Vector2 point)
         {
