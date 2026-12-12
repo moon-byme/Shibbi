@@ -14,12 +14,16 @@ A primeira versão baseada no sprite sheet foi removida da branch porque o arqui
 
 Conforme declaração da responsável pela residência, devem ser reconhecidas como contribuições autorais:
 
-- a primeira visualização/conceito do quarto, enviada como `Piso com Fundo no Chão.png`;
+- a primeira visualização/conceito do quarto, registrada na evidência formal [Piso com Fundo no Chão](Images/Trilha2/Piso-com-Fundo-no-Chao.png);
 - parte dos móveis e elementos de composição do quarto;
 - ajustes expressivos realizados na animação de Descanso do cão, sem reivindicar autoria integral de todas as animações;
 - a implementação visual e animada específica de Carinho descrita neste documento.
 
 Este registro é preliminar. A ficha definitiva do tópico 5 deverá identificar os arquivos finais, os assets preexistentes e os materiais de terceiros, além de confirmar quais elementos autorais estão efetivamente integrados à cena entregue.
+
+### Evidência formal de autoria visual
+
+O arquivo [Piso com Fundo no Chão](Images/Trilha2/Piso-com-Fundo-no-Chao.png) é o protótipo visual autoral do ambiente do quarto, criado pela responsável pela residência antes da composição final em 3D. Ele documenta a proposta inicial de piso, móveis, janela, tapete e organização espacial. A imagem é evidência de processo e autoria do protótipo; não implica autoria integral dos modelos 3D, materiais ou animações que foram reaproveitados de outras fontes.
 
 Ao atingir 20 pontos, o contador é ocultado e a barra permanece cheia e verde; pontos adicionais não alteram esse estado. A apresentação de conquista do nível está em `Assets/Activities/Trilha2VictoryOverlay.cs`.
 

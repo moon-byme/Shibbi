@@ -44,7 +44,7 @@ O caminho é curto e legível: clicar em um pictograma, permanecer no alvo e rec
 
 ### Arte e animação
 
-O personagem, cenário e pictogramas existentes formam a identidade visual base. A responsável também criou a primeira visualização autoral do quarto (`Piso com Fundo no Chão.png`), parte dos móveis presentes no ambiente e ajustes expressivos na animação de Descanso do cão. A implementação autoral de Carinho inclui a mão contextual, a reação animada do Shibbi, a cauda e o retorno ao estado `Idle`, portada da PR aprovada para esta branch. O sprite sheet da barra foi avaliado, mas a animação da barra foi removida para preservar o HUD limpo. A ficha final de créditos e a separação completa entre assets autorais, preexistentes e de terceiros serão preenchidas no tópico 5 antes da entrega.
+O personagem, cenário e pictogramas existentes formam a identidade visual base. A responsável também criou a primeira visualização autoral do quarto, preservada como [evidência formal do protótipo visual](Images/Trilha2/Piso-com-Fundo-no-Chao.png), parte dos móveis presentes no ambiente e ajustes expressivos na animação de Descanso do cão. A implementação autoral de Carinho inclui a mão contextual, a reação animada do Shibbi, a cauda e o retorno ao estado `Idle`, portada da PR aprovada para esta branch. O sprite sheet da barra foi avaliado, mas a animação da barra foi removida para preservar o HUD limpo. A ficha final de créditos e a separação completa entre assets autorais, preexistentes e de terceiros serão preenchidas no tópico 5 antes da entrega.
 
 ### Áudio
 
