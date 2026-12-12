@@ -210,6 +210,10 @@ namespace Petble.Activities
         }
         internal void BeginFreeInterval(string activity,string attempt)
         {
+            // Manual activities can begin while the controller is Preparing.
+            // Once any activity returns to Idle, the scheduler must resume
+            // from Awake so the next automatic request can be offered.
+            State=RestActivityState.Awake;
             cooldown=Mathf.Max(7,freeIntervalSeconds);
             cooldownStartedFrame=Time.frameCount;
             cooldownActivity=activity;
