@@ -30,7 +30,7 @@ Registro cronológico das decisões, implementações e validações da versão 
 
 - O HUD mantém três ícones, halo contextual, mão de Carinho/Dar patinha, recompensa animada e overlay final.
 - O overlay final usa paleta quente compatível com o quarto.
-- O áudio procedural cobre clique, aparição do balão, confirmação do alvo, sucesso, recompensa, expiração, vitória e encerramento.
+- O áudio procedural foi inicialmente conectado a vários eventos; após a validação, a decisão de interface foi restringi-lo a dois marcos: `ActivitySuccess.mp3` sincronizado à chegada das patinhas e `Victory.mp3` na conclusão do nível.
 
 ## 5. Validação registrada
 
@@ -46,6 +46,7 @@ Registro cronológico das decisões, implementações e validações da versão 
 - `R` passou a reiniciar sempre a sessão inteira, incluindo saldo, histórico de atividades, barra, solicitações, overlays e contadores.
 - A barra restaura a cor e o preenchimento iniciais no reinício.
 - O feedback sonoro passou a usar uma fonte 2D persistente no HUD, evitando a atenuação do áudio 3D em uma posição fixa.
+- Os demais cues foram silenciados para evitar sobrecarga auditiva; somente `ActivitySuccess` e `Victory` permanecem audíveis.
 - As partículas textuais da conquista foram limitadas a caracteres ASCII para eliminar os avisos de fonte ausente no Console.
 - A build foi recompilada em `Artifacts/Trilha2Final/ShibbiTrilha2.exe`; a execução completa desses fluxos ainda precisa ser repetida no Editor e na build.
 

@@ -34,9 +34,9 @@ Legenda: `[x]` verificado com evidência registrada; `[~]` implementação prese
 
 ## Áudio
 
-- [x] Feedback procedural para conclusão, recompensa, vitória e encerramento.
-- [x] Feedback procedural para clique no ícone, aparição do balão, expiração e confirmação do alvo.
-- [~] Os oito cues estão ligados aos eventos corretos; a captura de áudio loopback não esteve disponível nesta sessão, portanto a audição no ambiente ainda não foi certificada.
+- [x] O MP3 `Assets/Resources/Trilha2/ActivitySuccess.mp3` toca junto da chegada das patinhas após uma atividade; a conclusão do nível usa `Assets/Resources/Trilha2/Victory.mp3`.
+- [x] Clique no ícone, aparição do balão, preenchimento do halo, recompensa intermediária, expiração e encerramento permanecem silenciosos para evitar sobrecarga auditiva.
+- [~] A audição dos dois cues ainda precisa ser confirmada no ambiente com o volume do sistema habilitado.
 
 ## Build e apresentação
 

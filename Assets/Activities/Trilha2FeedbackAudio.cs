@@ -22,6 +22,8 @@ namespace Petble.Activities
 
         private readonly Dictionary<Cue, AudioClip> clips=new Dictionary<Cue, AudioClip>();
         private AudioSource source;
+        private AudioClip activitySuccessClip;
+        private AudioClip victoryClip;
 
         private void Awake()
         {
@@ -32,12 +34,19 @@ namespace Petble.Activities
             source.loop=false;
             source.spatialBlend=0f;
             source.volume=.9f;
+            activitySuccessClip=Resources.Load<AudioClip>("Trilha2/ActivitySuccess");
+            victoryClip=Resources.Load<AudioClip>("Trilha2/Victory");
         }
 
         public void Play(Cue cue)
         {
             if(!Application.isPlaying)return;
-            if(!clips.TryGetValue(cue,out var clip))
+            // Trilha 2 uses restrained sounds only for meaningful milestones:
+            // activity completion and level completion. Icon clicks, bubbles,
+            // dwell updates, rewards and timeout notices stay silent.
+            if(cue!=Cue.ActivitySuccess&&cue!=Cue.Victory)return;
+            AudioClip clip=cue==Cue.ActivitySuccess?activitySuccessClip:cue==Cue.Victory?victoryClip:null;
+            if(clip==null&&!clips.TryGetValue(cue,out clip))
             {
                 clip=CreateClip(cue);
                 clips.Add(cue,clip);

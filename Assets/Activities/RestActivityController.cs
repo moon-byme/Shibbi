@@ -123,7 +123,7 @@ namespace Petble.Activities
                     {
                         completed=true;
                         if(progression.Complete("rest",AttemptId))
-                        {view.PlayActivitySuccess();Log("activity_completed");Log("reward_granted",0,"recreational");}
+                        {Log("activity_completed");Log("reward_granted",0,"recreational");}
                         view.BeginSleepSignals();State=RestActivityState.Resting;
                     }
                 }

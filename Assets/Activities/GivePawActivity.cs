@@ -146,7 +146,6 @@ namespace Petble.Activities
                 if (ownsTail) animator.SetBool(TailWag, true);
                 if (progression.Complete(ActivityId, attempt))
                 {
-                    view.PlayActivitySuccess();
                     Record("activity_completed");
                     Record("reward_granted", reason: "recreational");
                 }

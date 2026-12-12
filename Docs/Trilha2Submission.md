@@ -50,7 +50,7 @@ O personagem, cenário e pictogramas existentes formam a identidade visual base.
 
 ### Áudio
 
-As conclusões, recompensas, vitória, encerramento, clique em ícone, surgimento de solicitação automática, expiração de pedido e confirmação do alvo possuem feedback sonoro procedural curto. O áudio é local, opcional no sentido de não ser necessário para concluir a ação e não representa narração clínica.
+A chegada das patinhas após a conclusão de uma atividade usa `Assets/Resources/Trilha2/ActivitySuccess.mp3`; a conclusão do nível usa `Assets/Resources/Trilha2/Victory.mp3`. Cliques, balões, preenchimento do halo, recompensas intermediárias, expiração e encerramento permanecem silenciosos para evitar sobrecarga auditiva. O áudio é local, opcional no sentido de não ser necessário para concluir a ação e não representa narração clínica.
 
 ### Processo e trabalho em equipe
 
@@ -60,7 +60,7 @@ O resumo dos checkpoints está registrado no checklist versionado. Como os nomes
 
 Entregar um build Windows compactado ou um link de build jogável, junto com esta ficha preenchida. Na apresentação, mostrar o jogo em execução ou o projeto aberto no Unity e explicar a mecânica central, as escolhas de acessibilidade, a progressão, a arte autoral, o áudio e a construção na engine.
 
-Build de validação local planejado: `Artifacts/Trilha2Build/ShibbiTrilha2.exe`, para Windows Standalone. Ainda não foi gerado nesta revisão porque o Unity Editor permanece aberto e bloqueia a execução batch; o arquivo compactado de entrega deve ser produzido a partir desse diretório assim que o Editor for fechado, e o repositório não versiona builds binárias.
+Build de validação local gerado: `Artifacts/Trilha2Final/ShibbiTrilha2.exe`, para Windows Standalone. A proveniência está em `Artifacts/Trilha2Final/ShibbiTrilha2.provenance.json`; o arquivo compactado de entrega deve ser produzido a partir desse diretório e o repositório não versiona builds binárias.
 
 ## Evidências e limites
 
