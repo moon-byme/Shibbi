@@ -45,6 +45,7 @@ namespace Petble.Activities
         private Image halo, glow, progress;
         private Phase phase;
         private bool paused, completed, ownsTail, expressionApplied;
+        private bool silentRequest;
         private float clock, haloClock, expressionWeight, tailWeight;
         private int tailLayer=-1, stableFrames;
         private string attempt, requestOrigin;
@@ -115,8 +116,8 @@ namespace Petble.Activities
         internal bool TryRequest(bool fromMenu,string origin=null)
         {
             if(!IsReady||IsActive||!rest.CanRequestGivePaw(fromMenu)||!selector.HasConfiguration||
-                !needs.TryRequest(PetNeedType.Affection,pictogram))return false;
-            cancelled=false;phase=Phase.Request;completed=false;clock=haloClock=expressionWeight=0;stableFrames=0;
+                !(fromMenu?needs.TryRequestSilent(PetNeedType.Affection,pictogram):needs.TryRequest(PetNeedType.Affection,pictogram)))return false;
+            cancelled=false;silentRequest=fromMenu;phase=Phase.Request;completed=false;clock=haloClock=expressionWeight=0;stableFrames=0;
             attempt=Guid.NewGuid().ToString("N");requestOrigin=fromMenu?"child_initiated":origin??"automatic";
             selector.SetTarget(this);Record("request_presented");return true;
         }
@@ -136,7 +137,7 @@ namespace Petble.Activities
             if(phase==Phase.Request)
             {
                 if(needs.ActiveNeed!=PetNeedType.Affection){Cancel();return;}
-                if(needs.ThoughtBubble.Opacity>=.99f)
+                if(silentRequest||needs.ThoughtBubble.Opacity>=.99f)
                 {halo.enabled=glow.enabled=progress.enabled=true;if(!selector.IsSelecting)selector.BeginSelection();}
                 haloClock+=dt;return;
             }
