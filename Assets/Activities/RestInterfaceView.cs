@@ -141,8 +141,6 @@ namespace Petble.Activities
         }
         private void OnAward(RewardGrant value)
         {
-            // Synchronize the activity sound with the paw tokens entering the HUD.
-            feedbackAudio?.Play(Trilha2FeedbackAudio.Cue.ActivitySuccess);
             hud?.RefreshBadges(progression.Model);
             queue.Enqueue(value);
             if(progression.Model!=null&&progression.Model.AccessoryUnlocked&&progression.Model.Total>=ProgressionController.Goal)
@@ -396,6 +394,9 @@ namespace Petble.Activities
         }
         private void BeginTokens(RewardGrant value)
         {
+            // Synchronize the supplied completion sound with the paw tokens
+            // becoming visible in the HUD.
+            feedbackAudio?.Play(Trilha2FeedbackAudio.Cue.ActivitySuccess);
             grant=value;clock=0;arrived=0;starts=new Vector2[value.Amount];
             if(!PrepareTokenImages(value.Amount))
             {
