@@ -20,9 +20,9 @@ namespace Petble.Activities
             Cuff.transform.SetSiblingIndex(Hand.transform.GetSiblingIndex());
             if(inverted)
             {
-                // Keep the dorsal surface upright while pointing the fingers down toward contact.
-                Hand.rectTransform.localRotation=Cuff.rectTransform.localRotation=Quaternion.Euler(0,0,18);
-                Hand.rectTransform.localScale=Cuff.rectTransform.localScale=new Vector3(-1,1,1);
+                // Match the approved PR orientation: the hand approaches from above with
+                // the palm facing down toward the dog.
+                Hand.rectTransform.localRotation=Cuff.rectTransform.localRotation=Quaternion.Euler(0,0,180);
             }
             Cuff.rectTransform.anchoredPosition=CuffOffset;
         }
@@ -37,7 +37,7 @@ namespace Petble.Activities
             get
             {
                 var offset=new Vector2(Hand.rectTransform.rect.xMin+3,Hand.rectTransform.rect.yMin+16);
-                return (Vector2)(Hand.rectTransform.localRotation*Vector3.Scale(offset,Hand.rectTransform.localScale));
+                return inverted?-offset:offset;
             }
         }
         public void SetVisible(bool visible){Hand.enabled=Cuff.enabled=visible;}

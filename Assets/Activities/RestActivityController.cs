@@ -295,7 +295,12 @@ namespace Petble.Activities
             pose.WakeForFutureActivity();
             if(pose.IsIdle)
             {
-                State=RestActivityState.Cancelled;
+                // Cancelling an activity must not end the session. Return to the
+                // available state so the automatic scheduler can offer the next
+                // activity after the normal short interval.
+                State=RestActivityState.Awake;
+                cooldown=Mathf.Max(cooldown,7f);
+                cooldownStartedFrame=Time.frameCount;
                 if(completed&&waitingForRestExit) BeginFreeInterval("rest",AttemptId);
             }
             else State=RestActivityState.Waking;
