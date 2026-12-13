@@ -16,10 +16,11 @@ namespace Petble.Activities
         private static readonly int Hold = Animator.StringToHash("Base Layer.GivePaw.Hold");
         private static readonly int Exit = Animator.StringToHash("Base Layer.GivePaw.Exit");
         private static readonly int TailWag = Animator.StringToHash("TailWag");
-        private static readonly Vector2 HaloVisualRadii = new Vector2(32, 32);
         private static readonly Vector2 InteractionRadii = new Vector2(78, 62);
         private const float HaloCycleSeconds = 2.6f;
-        [SerializeField] private Vector2 haloOffset = new Vector2(-6, 24);
+        [SerializeField, Min(.05f)] private float groundHaloRadius = .28f;
+        [SerializeField, Min(.05f)] private float groundInteractionRadius = .40f;
+        [SerializeField] private Vector3 groundOffset = Vector3.zero;
         private string requestOrigin;
 
         private RestActivityController rest;
@@ -33,9 +34,9 @@ namespace Petble.Activities
         private Transform paw;
         private Canvas canvas;
         private Sprite pictogram;
-        private Image halo, glow, hand, cuff;
-        private Texture2D haloTexture;
-        private Sprite haloSprite;
+        private LineRenderer halo, glow;
+        private Material haloMaterial, glowMaterial;
+        private Image hand, cuff;
         private HandCursorVisual handVisual;
         private Phase phase;
         private string attempt;
@@ -72,13 +73,7 @@ namespace Petble.Activities
             var handSprite = Resources.Load<Sprite>("GivePaw/OpenPalm");
             if (paw == null || pictogram == null || handSprite == null) return;
 
-            haloSprite = CreateRing();
-            glow = CreateImage("GivePawHaloGlow", haloSprite, HaloVisualRadii * 2.45f);
-            halo = CreateImage("GivePawHalo", haloSprite, HaloVisualRadii * 2);
-            glow.transform.SetAsFirstSibling();
-            halo.transform.SetSiblingIndex(glow.transform.GetSiblingIndex() + 1);
-            glow.color = new Color(1, .74f, .29f, 0);
-            halo.color = new Color(1, .77f, .32f, 0);
+            CreateGroundHalo();
             handVisual=new HandCursorVisual(canvas,"GivePaw",handSprite);
             hand=handVisual.Hand;cuff=handVisual.Cuff;
             view.GivePaw = this;
@@ -87,33 +82,38 @@ namespace Petble.Activities
             selector.Selected += OnSelected;
         }
 
-        private Image CreateImage(string objectName, Sprite sprite, Vector2 size)
+        private void CreateGroundHalo()
         {
-            var image = new GameObject(objectName, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            image.transform.SetParent(canvas.transform, false);
-            image.rectTransform.sizeDelta = size;
-            image.sprite = sprite;
-            image.raycastTarget = false;
-            image.enabled = false;
-            return image;
+            haloMaterial=CreateHaloMaterial("GivePaw ground halo",new Color(1,.77f,.32f,0));
+            glowMaterial=CreateHaloMaterial("GivePaw ground glow",new Color(1,.74f,.29f,0));
+            glow=CreateGroundRing("GivePawHaloGlow",groundHaloRadius*1.08f,.075f,glowMaterial);
+            halo=CreateGroundRing("GivePawHalo",groundHaloRadius,.035f,haloMaterial);
+            glow.transform.SetSiblingIndex(halo.transform.GetSiblingIndex());
+            halo.enabled=glow.enabled=false;
         }
 
-        private Sprite CreateRing()
+        private Material CreateHaloMaterial(string name,Color color)
         {
-            const int size=256;
-            haloTexture=new Texture2D(size,size,TextureFormat.RGBA32,false)
-                {name="GivePaw soft ring",hideFlags=HideFlags.HideAndDontSave,filterMode=FilterMode.Bilinear};
-            var pixels=new Color32[size*size];
-            for(int y=0;y<size;y++)for(int x=0;x<size;x++)
+            var shader=Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color");
+            var material=new Material(shader){name=name,hideFlags=HideFlags.HideAndDontSave};
+            material.color=color;
+            return material;
+        }
+
+        private LineRenderer CreateGroundRing(string objectName,float radius,float width,Material material)
+        {
+            var ring=new GameObject(objectName).AddComponent<LineRenderer>();
+            ring.useWorldSpace=false;ring.loop=true;ring.positionCount=64;ring.widthMultiplier=width;
+            ring.numCapVertices=4;ring.numCornerVertices=4;ring.material=material;
+            for(int i=0;i<ring.positionCount;i++)
             {
-                float radius=new Vector2((x-127.5f)/128,(y-127.5f)/128).magnitude;
-                float distance=Mathf.Abs(radius-.86f);
-                float alpha=Mathf.Exp(-Mathf.Pow(distance/.035f,2));
-                pixels[y*size+x]=new Color(1,1,1,alpha);
+                float angle=i*Mathf.PI*2/ring.positionCount;
+                ring.SetPosition(i,new Vector3(Mathf.Cos(angle)*radius,0,Mathf.Sin(angle)*radius));
             }
-            haloTexture.SetPixels32(pixels);
-            haloTexture.Apply(false,true);
-            return Sprite.Create(haloTexture,new Rect(0,0,size,size),Vector2.one*.5f);
+            ring.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            ring.receiveShadows=false;ring.alignment=LineAlignment.View;
+            ring.transform.position=GroundCenter()+Vector3.up*.012f;
+            return ring;
         }
 
         public bool TryRequest()=>TryRequest(fromMenu:false,origin:"operator");
@@ -129,6 +129,7 @@ namespace Petble.Activities
             completed = false;
             observedMotion = false;
             haloTime = 0;
+            restTarget.SetVisible(false);
             selector.SetTarget(this);
             Record("request_presented");
             return true;
@@ -191,24 +192,39 @@ namespace Petble.Activities
                 ? Mathf.SmoothStep(0, 1, phase / contractionEnd)
                 : Mathf.SmoothStep(1, 0, (phase - contractionEnd) / (1 - contractionEnd));
             float scale = 1.10f * Mathf.Lerp(1.12f, 1.02f, pulse);
-            halo.rectTransform.localScale = new Vector3(scale, scale, 1);
-            var color = halo.color;
+            halo.transform.position = GroundCenter() + Vector3.up*.012f;
+            glow.transform.position = halo.transform.position;
+            halo.transform.localScale = new Vector3(scale, 1, scale);
+            glow.transform.localScale = new Vector3(scale, 1, scale);
+            var color = haloMaterial.color;
             color.a = Mathf.Lerp(.95f, .82f, pulse);
-            halo.color = color;
-            var glowColor = glow.color;
+            haloMaterial.color = color;
+            var glowColor = glowMaterial.color;
             glowColor.a = Mathf.Lerp(.20f, .08f, pulse);
-            glow.color = glowColor;
-            glow.rectTransform.localScale = new Vector3(scale * 1.08f, scale * 1.08f, 1);
+            glowMaterial.color = glowColor;
             haloTime = Mathf.Repeat(haloTime + Mathf.Min(.1f, Time.unscaledDeltaTime), HaloCycleSeconds);
+        }
+
+        private float GroundY() => restTarget != null ? restTarget.transform.position.y : paw.position.y;
+
+        private Vector3 GroundCenter()
+        {
+            var point=paw.position+groundOffset;
+            point.y=GroundY();
+            return point;
         }
 
         public bool ProjectArea(Camera camera, float scale, out Vector2 center, out Vector2 radii)
         {
             center = radii = Vector2.zero;
             if (!Available || camera == null) return false;
-            Vector3 projected = camera.WorldToScreenPoint(paw.position);
-            radii = InteractionRadii * scale;
-            center = (Vector2)projected + haloOffset * scale;
+            Vector3 worldCenter=GroundCenter();
+            Vector3 projected = camera.WorldToScreenPoint(worldCenter);
+            Vector3 xProjected=camera.WorldToScreenPoint(worldCenter+Vector3.right*groundInteractionRadius);
+            Vector3 zProjected=camera.WorldToScreenPoint(worldCenter+Vector3.forward*groundInteractionRadius);
+            radii = new Vector2(Mathf.Max(InteractionRadii.x*scale,Mathf.Abs(xProjected.x-projected.x)),
+                Mathf.Max(InteractionRadii.y*scale,Mathf.Abs(zProjected.y-projected.y)));
+            center = projected;
             Rect safe = Screen.safeArea;
             center = new Vector2(Mathf.Clamp(center.x, safe.xMin + radii.x, safe.xMax - radii.x),
                 Mathf.Clamp(center.y, safe.yMin + radii.y, safe.yMax - radii.y));
@@ -218,8 +234,6 @@ namespace Petble.Activities
         internal bool DrawPointer(bool valid, Vector2 screen, bool show)
         {
             if (hand == null) return false;
-            if (Available && ProjectArea(view.ActivityCamera, canvas.scaleFactor, out Vector2 center, out _))
-                Place(halo, center);
 
             cuff.enabled = hand.enabled = show && UsesHand && (!FollowsPointer || valid);
             if (!hand.enabled) return false;
@@ -237,13 +251,6 @@ namespace Petble.Activities
         private void PlaceHand(Vector2 screen, float alpha)
         {
             handVisual.Place(screen,alpha);
-        }
-
-        private void Place(Image image, Vector2 screen)
-        {
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                (RectTransform)canvas.transform, screen, null, out Vector2 local);
-            image.rectTransform.anchoredPosition = local;
         }
 
         private void OnEntered(PointerSample sample)
@@ -330,8 +337,8 @@ namespace Petble.Activities
                 Destroy(halo.gameObject);
             }
             if (glow != null) Destroy(glow.gameObject);
-            if (haloSprite != null) Destroy(haloSprite);
-            if (haloTexture != null) Destroy(haloTexture);
+            if (haloMaterial != null) Destroy(haloMaterial);
+            if (glowMaterial != null) Destroy(glowMaterial);
         }
 
         private void Record(string name, float duration = 0, string reason = "", PointerSample? sample = null)
