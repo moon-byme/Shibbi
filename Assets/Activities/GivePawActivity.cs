@@ -53,7 +53,7 @@ namespace Petble.Activities
         internal bool IsReady => isActiveAndEnabled && hand != null;
         internal bool UsesHand => phase == Phase.Request || phase == Phase.Greeting;
         internal bool FollowsPointer => phase == Phase.Request;
-        public bool Available => phase == Phase.Request && halo != null && halo.enabled;
+        public bool Available => phase == Phase.Request && groundHaloRenderer != null && groundHaloRenderer.enabled;
 
         internal void Configure(RestActivityController restActivity, PetNeedsController communication,
             DwellSelector dwell, RestInteractionTarget previousTarget, RestPoseController restPose,
@@ -156,7 +156,7 @@ namespace Petble.Activities
                 groundHaloTransform.position=GroundCenter();
                 groundHaloTransform.rotation=Quaternion.Euler(90,0,0);
                 groundHaloTransform.localScale=groundHaloBaseScale;
-                groundHaloRenderer.enabled=false;
+                groundHaloRenderer.enabled=true;
             }
             selector.SetTarget(this);
             Record("request_presented");
@@ -179,10 +179,10 @@ namespace Petble.Activities
                 if (needs.ActiveNeed != PetNeedType.GivePaw) { Cancel(); return; }
                 if (needs.ThoughtBubble.Opacity >= .99f && !selector.IsSelecting)
                 {
-                    halo.enabled = glow.enabled = true;
+                    if(groundHaloRenderer!=null)groundHaloRenderer.enabled=true;
                     selector.BeginSelection();
                 }
-                if (halo.enabled) AnimateHalo();
+                if (groundHaloRenderer!=null && groundHaloRenderer.enabled) AnimateHalo();
                 return;
             }
 
