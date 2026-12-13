@@ -16,9 +16,10 @@ namespace Petble.Activities
         private static readonly int Hold = Animator.StringToHash("Base Layer.GivePaw.Hold");
         private static readonly int Exit = Animator.StringToHash("Base Layer.GivePaw.Exit");
         private static readonly int TailWag = Animator.StringToHash("TailWag");
-        private static readonly Vector2 HaloRadii = new Vector2(60, 40);
+        private static readonly Vector2 HaloRadii = new Vector2(46, 46);
+        private static readonly Vector2 InteractionRadii = new Vector2(78, 62);
         private const float HaloCycleSeconds = 2.6f;
-        [SerializeField] private float haloVerticalOffset=12;
+        [SerializeField] private float haloVerticalOffset=20;
         private string requestOrigin;
 
         private RestActivityController rest;
@@ -165,7 +166,7 @@ namespace Petble.Activities
             float pulse = phase < contractionEnd
                 ? Mathf.SmoothStep(0, 1, phase / contractionEnd)
                 : Mathf.SmoothStep(1, 0, (phase - contractionEnd) / (1 - contractionEnd));
-            float scale = 1.39104f * Mathf.Lerp(1.30f, 1.14f, pulse);
+            float scale = 1.10f * Mathf.Lerp(1.12f, 1.02f, pulse);
             halo.rectTransform.localScale = new Vector3(scale, scale, 1);
             var color = halo.color;
             color.a = Mathf.Lerp(1f, .89f, pulse);
@@ -178,7 +179,7 @@ namespace Petble.Activities
             center = radii = Vector2.zero;
             if (!Available || camera == null) return false;
             Vector3 projected = camera.WorldToScreenPoint(paw.position);
-            radii = HaloRadii * scale;
+            radii = InteractionRadii * scale;
             center = (Vector2)projected + new Vector2(0, haloVerticalOffset * scale);
             Rect safe = Screen.safeArea;
             center = new Vector2(Mathf.Clamp(center.x, safe.xMin + radii.x, safe.xMax - radii.x),

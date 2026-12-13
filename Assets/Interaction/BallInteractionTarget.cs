@@ -14,6 +14,12 @@ namespace Petble.Interaction
         { bool valid=Project(camera,scale,out center,out float radius);radii=Vector2.one*radius;return valid; }
         public float VisualDiameter => visualDiameter;
         public Transform Visual => visual;
+        public void SetVisible(bool value)
+        {
+            if (visualRenderer != null) visualRenderer.enabled = value;
+            var collider = GetComponent<Collider>();
+            if (collider != null) collider.enabled = value;
+        }
         public void Configure(Transform mesh, Renderer renderer) { visual=mesh; visualRenderer=renderer; ApplySize(); }
         public void SetVisualDiameter(float diameter) { visualDiameter=Mathf.Max(.1f,diameter);ApplySize(); }
         private void OnValidate() => ApplySize();

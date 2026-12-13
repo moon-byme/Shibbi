@@ -20,6 +20,7 @@ namespace Petble.Interaction
         private float successRemaining;
         public void Configure(BallInteractionTarget ball,DwellSelector dwell,Camera camera,Canvas owner,RectTransform circle,Image progress,CanvasGroup opacity)
         {target=ball;selector=dwell;projectionCamera=camera;canvas=owner;ring=circle;fill=progress;group=opacity;canvasRect=owner.transform as RectTransform;}
+        public void SetColors(Color progressValue,Color successValue){progressColor=progressValue;successColor=successValue;}
         public void SetPresented(bool value){presented=value;if(!value)successRemaining=0;}
         public void SetPaused(bool value)=>paused=value;
         public void ShowSuccess(){presented=false;successRemaining=.65f;}

@@ -1,0 +1,53 @@
+# Bola — reintegração do MVP
+
+Data da validação: 13/12/2026. Esta documentação descreve o estado técnico do incremento; não é evidência de eficácia clínica nem de integração BCI/EEG.
+
+## Estado
+
+Bola está implementada no catálogo do MVP. A cena contém uma nova instância `PlayableBeachBall` e mantém a instância histórica `Ball` desativada. Música não foi implementada nesta etapa.
+
+Arquivos principais:
+
+- `Assets/Activities/BallActivity.cs`: estado da atividade, convite, permanência, pausa, cancelamento, recompensa e encerramento.
+- `Assets/Activities/BallReactionController.cs`: prontidão e reação curta sem deslocamento da raiz.
+- `Assets/Interaction/ShibbiBeachBall.prefab`: alvo, malha visível única e `SphereCollider` trigger levemente maior.
+- `Assets/Interaction/Art/ShibbiBeachBall/ShibbiBeachBall.blend`: fonte autoral Blender.
+- `Assets/Interaction/Art/ShibbiBeachBall/ShibbiBeachBallMesh.asset`: malha runtime com 32 segmentos, 59 anéis e quatro submalhas de materiais.
+- `Assets/Activities/BallPlayModeValidationHarness.cs` e `Assets/Editor/ShibbiBallValidationMenu.cs`: roteiro técnico temporário acionado pelo menu `Shibbi/Validate Ball in Play Mode`; o objeto do harness não é salvo na cena.
+
+## Modelo e materiais
+
+A bola foi criada como uma única UV Sphere redonda, com sombreamento suave e setores contínuos atribuídos diretamente às faces. Os quatro materiais PBR/URP são separados: branco, azul, amarelo e vermelho. Não há textura de imagem, bump ou relevo na bola; o acabamento usa rugosidade e especularidade moderadas.
+
+O tamanho visual runtime é médio-grande (`visualDiameter` 7 no prefab), e o collider trigger tem raio 3,68, ligeiramente acima do raio visível. A imagem `internal_ground_ao_texture.jpeg` foi usada apenas como referência de chão com sombra no `.blend`; não é material da bola e não está incorporada ao prefab.
+
+## Fluxo compartilhado
+
+O ícone `Activity-play` usa o mesmo `DwellSelector`, entrada e rearme do HUD. O convite automático usa o pictograma de bola de `PetNeedsController`; a solicitação infantil exige 1,75 s sobre o ícone. O alvo visível usa halo/progresso e exige 2 s de permanência. Clique, arraste, lançamento, ritmo e trajetória precisa não são necessários.
+
+Enquanto o convite ou a atividade estão ativos, as demais atividades ficam bloqueadas. O corpo em Idle não libera a atividade por si só: `BallActivity` aguarda seu próprio estado de encerramento. Após a reação, o alvo é ocultado, a tentativa termina e `RestActivityController` inicia o intervalo mínimo de 7 s. A solicitação manual continua permitida durante esse intervalo quando Shibi está disponível, e a atividade seguinte reinicia o intervalo.
+
+Pausa congela a atividade; retomada exige rearme. Cancelamento, parada e perda de entrada limpam alvo, progresso, necessidade e reação. Uma perda de validade não conclui nem penaliza a tentativa. Cada tentativa tem um recibo único.
+
+## Recompensas e reação
+
+A primeira conclusão concede 5 patinhas; repetições concedem 1. O crédito ocorre uma única vez ao fim da resposta da Bola e é separado de `activity_ended`. A animação das patinhas continua sendo enviada ao indicador depois de 25, sem aumentar a barra além de 100%.
+
+Durante a prontidão, Shibi permanece em Idle com LookAround ocasional e TailWag discreto. A resposta usa pequenas rotações aditivas do peito, cabeça, ombros e cotovelos existentes, com retorno suave ao Idle. Não usa Roll, salto completo nem deslocamento da raiz.
+
+## Halo de Dar patinha
+
+O halo visual foi reduzido a um círculo legível, centralizado na região da pata dianteira esquerda, afastado da malha. A área de interação permanece maior que o contorno visual e não sofre contração junto com a animação. O enquadramento foi conferido em Play Mode na cena aprovada; a referência anexada foi usada somente para posição e formato, sem copiar a marcação vermelha como cor final.
+
+## Validação Play Mode
+
+O Console registrou `BALL_PLAYMODE_VALIDATION_PASS` no roteiro executado em 13/12/2026. O roteiro cobriu:
+
+- solicitação automática e solicitação infantil pelo alvo de ícone `Activity-play`;
+- alvo acessível, permanência de 2 s, confirmação única e reação;
+- cancelamento, pausa, retomada, perda de entrada, rearme e parada segura;
+- primeira recompensa (+5), repetição (+1), saldo crescente e encerramento real;
+- solicitação manual durante o intervalo e intervalo automático mínimo de 7 s;
+- bloqueio de atividade concorrente e retorno ao estado disponível.
+
+Também foi observado o fluxo visual no Game View com as cinco atividades no HUD. O roteiro não constitui validação clínica, não testa webcam/TrackingBridge/EEG e não substitui regressão clínica ou revisão ética. Os avisos históricos `NoSubscription` exibidos pelo ambiente não produziram falha do roteiro da Bola; não foram introduzidas alterações no quarto, câmera, Shibbi, rig ou materiais compartilhados.

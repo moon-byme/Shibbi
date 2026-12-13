@@ -61,6 +61,8 @@ namespace Petble.Activities
         public float MenuDwellSeconds { get=>menuDwellSeconds; set=>menuDwellSeconds=Mathf.Max(.2f,value); }
         internal Canvas ActivityCanvas => canvas;
         internal Camera ActivityCamera => worldCamera;
+        internal PointerInputRouter Pointer => pointer;
+        internal Animator PoseAnimator => pose != null ? pose.Animator : null;
         internal Sprite ActivityHalo => cursorHalo != null ? cursorHalo.GetComponent<Image>()?.sprite : null;
         internal GivePawActivity GivePaw { get; set; }
         internal AffectionActivity Affection { get; set; }
