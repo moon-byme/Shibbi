@@ -5,7 +5,7 @@
 
 No Play Mode da `SampleScene`, a atividade de descanso mantém o convite inicial. Depois do despertar natural e do intervalo livre, Shibi apresenta automaticamente o convite de Dar patinha uma vez por sessão. O ícone de patinha do menu e a tecla **G** também permitem solicitar a atividade quando disponível. Para testar diretamente, **Esc** cancela o convite inicial de descanso e **G** faz Shibi apresentar o novo pictograma. **Espaço** pausa ou retoma, **Esc** cancela e **G** repete após o intervalo. **R** continua solicitando Descanso. Os atalhos servem ao operador da sessão. A criança movimenta o cursor até o halo e permanece nele por um segundo.
 
-O balão usa uma ilustração original de Shibi sentado, com a pata sobre uma palma aberta. O halo é ancorado à projeção da pata esquerda. A mão substitui temporariamente o ícone de patinha do cursor e acompanha a entrada existente no cumprimento. A permanência usa o seletor e o indicador compartilhados. Sair do halo ou perder a entrada zera o progresso e a retomada requer uma nova aproximação.
+O balão usa uma ilustração original de Shibi sentado, com a pata sobre uma palma aberta. O halo é ancorado à projeção de `LF_toes_jnt.109`, com círculo visual afastado 32 px para cima da referência óssea e área de interação elíptica independente de 78 x 62 px. A mão substitui temporariamente o ícone de patinha do cursor e acompanha a entrada existente no cumprimento. A permanência usa o seletor e o indicador compartilhados. Sair do halo ou perder a entrada zera o progresso e a retomada requer uma nova aproximação.
 
 ## Atualização de 07/12/2026
 

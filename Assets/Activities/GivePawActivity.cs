@@ -19,7 +19,7 @@ namespace Petble.Activities
         private static readonly Vector2 HaloRadii = new Vector2(46, 46);
         private static readonly Vector2 InteractionRadii = new Vector2(78, 62);
         private const float HaloCycleSeconds = 2.6f;
-        [SerializeField] private float haloVerticalOffset=20;
+        [SerializeField] private float haloVerticalOffset=32;
         private string requestOrigin;
 
         private RestActivityController rest;
