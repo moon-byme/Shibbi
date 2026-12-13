@@ -40,11 +40,6 @@ namespace Petble.Activities
         private Renderer groundHaloRenderer;
         private Transform groundHaloTransform;
         private Vector3 groundHaloBaseScale;
-        private Transform groundHaloOriginalParent;
-        private Vector3 groundHaloOriginalLocalPosition;
-        private Quaternion groundHaloOriginalLocalRotation;
-        private Vector3 groundHaloOriginalLocalScale;
-        private bool groundHaloOriginalEnabled;
         private HandCursorVisual handVisual;
         private Phase phase;
         private string attempt;
@@ -58,7 +53,7 @@ namespace Petble.Activities
         internal bool IsReady => isActiveAndEnabled && hand != null;
         internal bool UsesHand => phase == Phase.Request || phase == Phase.Greeting;
         internal bool FollowsPointer => phase == Phase.Request;
-        public bool Available => phase == Phase.Request && groundHaloRenderer != null && groundHaloRenderer.enabled;
+        public bool Available => phase == Phase.Request && halo != null && halo.enabled;
 
         internal void Configure(RestActivityController restActivity, PetNeedsController communication,
             DwellSelector dwell, RestInteractionTarget previousTarget, RestPoseController restPose,
@@ -105,14 +100,15 @@ namespace Petble.Activities
         {
             var source=restTarget!=null?restTarget.GetComponentInChildren<Renderer>(true):null;
             if(source==null)return;
-            groundHaloRenderer=source;
-            groundHaloTransform=source.transform;
-            groundHaloBaseScale=source.transform.lossyScale;
-            groundHaloOriginalParent=source.transform.parent;
-            groundHaloOriginalLocalPosition=source.transform.localPosition;
-            groundHaloOriginalLocalRotation=source.transform.localRotation;
-            groundHaloOriginalLocalScale=source.transform.localScale;
-            groundHaloOriginalEnabled=source.enabled;
+            var instance=Instantiate(source.gameObject,source.transform.parent.parent);
+            instance.name="GivePawGroundHalo";
+            groundHaloRenderer=instance.GetComponent<Renderer>();
+            groundHaloTransform=instance.transform;
+            groundHaloBaseScale=source.transform.lossyScale*.28f;
+            groundHaloTransform.SetParent(null,true);
+            groundHaloTransform.rotation=source.transform.rotation;
+            groundHaloTransform.localScale=groundHaloBaseScale;
+            groundHaloRenderer.enabled=false;
         }
 
         private Image CreateImage(string objectName,Sprite sprite,Vector2 size)
@@ -157,7 +153,6 @@ namespace Petble.Activities
             restTarget.SetVisible(false);
             if(groundHaloRenderer!=null)
             {
-                groundHaloTransform.SetParent(null,true);
                 groundHaloTransform.position=GroundCenter();
                 groundHaloTransform.rotation=Quaternion.Euler(90,0,0);
                 groundHaloTransform.localScale=groundHaloBaseScale;
@@ -184,7 +179,7 @@ namespace Petble.Activities
                 if (needs.ActiveNeed != PetNeedType.GivePaw) { Cancel(); return; }
                 if (needs.ThoughtBubble.Opacity >= .99f && !selector.IsSelecting)
                 {
-                    if(groundHaloRenderer!=null)groundHaloRenderer.enabled=true;
+                    halo.enabled = glow.enabled = true;
                     selector.BeginSelection();
                 }
                 if (halo.enabled) AnimateHalo();
@@ -373,7 +368,7 @@ namespace Petble.Activities
             if (pose.Ready) pose.Animator.ResetTrigger(GivePaw);
             phase = Phase.Idle;
             halo.enabled = glow.enabled = cuff.enabled = hand.enabled = false;
-            RestoreGroundHalo();
+            if(groundHaloRenderer!=null)groundHaloRenderer.enabled=false;
             selector.SetTarget(restTarget);
             if (atStableIdle && completed) rest.BeginFreeInterval(ActivityId, attempt, requestOrigin);
         }
@@ -396,17 +391,7 @@ namespace Petble.Activities
             if(glow!=null)Destroy(glow.gameObject);
             if(haloSprite!=null)Destroy(haloSprite);
             if(haloTexture!=null)Destroy(haloTexture);
-            RestoreGroundHalo();
-        }
-
-        private void RestoreGroundHalo()
-        {
-            if(groundHaloTransform==null)return;
-            groundHaloTransform.SetParent(groundHaloOriginalParent,false);
-            groundHaloTransform.localPosition=groundHaloOriginalLocalPosition;
-            groundHaloTransform.localRotation=groundHaloOriginalLocalRotation;
-            groundHaloTransform.localScale=groundHaloOriginalLocalScale;
-            if(groundHaloRenderer!=null)groundHaloRenderer.enabled=groundHaloOriginalEnabled;
+            if(groundHaloTransform!=null)Destroy(groundHaloTransform.gameObject);
         }
 
         private void Record(string name, float duration = 0, string reason = "", PointerSample? sample = null)
