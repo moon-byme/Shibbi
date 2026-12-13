@@ -1,22 +1,28 @@
-# Escopo funcional vigente — atualizado em 08/12/2026
+# Shibbi — escopo funcional vigente (revisão documental de 12/12/2026)
 
-Este documento complementa [AGENTS.md](../AGENTS.md) e prevalece sobre decisões funcionais anteriores registradas nos guias históricos. Os valores são requisitos para os próximos incrementos, não alegações de implementação ou validação clínica.
+Este documento complementa [AGENTS.md](../AGENTS.md) e prevalece sobre decisões funcionais anteriores registradas nos guias históricos. Os valores descrevem requisitos do MVP. O estado de implementação está resumido no AGENTS.md; resultados técnicos e suas versões estão nos relatórios de cada atividade. Esta revisão documental não modifica o comportamento do jogo nem apresenta nova validação clínica.
 
 ## Atividades obrigatórias
 
 | Atividade | Interação e resposta |
 |---|---|
-| Descanso | Solicitação pictográfica com Z; permanência no halo do tapete; deitar, oito sinais Z, despertar natural e retorno a Idle. Preservar animação e expressão aprovadas. |
-| Dar patinha | Pictograma do Shibi oferecendo a pata a uma mão humana; cursor contextual de palma aberta; permanência no halo próximo à pata dianteira esquerda; cumprimento e retorno a Idle. |
-| Carinho | Solicitação ou escolha pelo ícone; alvo amplo na cabeça; resposta amigável com animações disponíveis, sem exigir destreza fina. |
+| Descanso | Solicitação pictográfica com Z; permanência no halo do tapete; deitar, oito sinais Z e despertar natural. Preservar animação e expressão aprovadas. |
+| Dar patinha | Pictograma do Shibi oferecendo a pata a uma mão humana; cursor contextual de palma aberta; permanência no halo próximo à pata dianteira esquerda; cumprimento após a confirmação. |
+| Carinho | Solicitação ou escolha pelo ícone; alvo amplo na cabeça; mão contextual de palma para baixo com gesto vertical automático após confirmar; reação suave de cabeça, orelhas, olhos e cauda, sem exigir destreza fina. |
 | Música | Solicitação ou escolha pelo ícone; interação musical acessível, som suave e ajustável, sem exigir ritmo. |
 | Bola | Manter a atividade existente, o objeto e a mecânica de seleção por permanência e reação do Shibi. Não criar uma nova bola, lançamento ou busca. Integrar o protótipo ao fluxo comum. |
 
 Não retirar a bola do catálogo obrigatório. Alimentação, banho, amiga humana e demais expansões ficam fora deste MVP.
 
+## Encerramento comum às cinco atividades
+
+O retorno seguro a Idle é um requisito comum a Descanso, Dar patinha, Carinho, Bola e Música. Antes de liberar outra atividade, encerrar a interação/reação em curso, restaurar os estados temporários sob responsabilidade da atividade e confirmar Idle estável, sem transição corporal pendente. Idle corporal sozinho não libera uma nova atividade: Carinho mantém a camada corporal nessa pose enquanto sua reação continua ativa; a mesma distinção vale para atividades que não precisam de movimento corporal.
+
+Confirmação, sucesso/recompensa e activity_ended são momentos distintos. O intervalo automático só começa após o encerramento efetivo e Idle estável; pausa congela sua contagem. Convite pendente ou atividade ativa bloqueiam novas solicitações por ícones. Pausa, retomada, cancelamento, stop e perda de entrada seguem o contrato comum da sessão; Descanso não substitui a pausa real.
+
 ## Interação e interface
 
-Ajuste vigente solicitado em 08/12/2026: reduzir a permanência de 2,5 para 1,75 s nos ícones e de 4 para 2 s nos halos. Os dois parâmetros continuam independentes e configuráveis.
+Valores vigentes: permanência de 1,75 s nos ícones e de 2 s nos halos. Os dois parâmetros continuam independentes e configuráveis.
 
 Shibi pode iniciar solicitações automaticamente, e a criança pode escolher a próxima atividade disponível pelos cinco ícones do canto inferior esquerdo. Não exigir clique do mouse nem gesto específico dos dedos. A entrada do mouse é apenas simulação da posição do cursor; o futuro rastreamento motor deve poder executar o mesmo fluxo.
 
@@ -46,10 +52,10 @@ O halo de Dar patinha deve ficar mais próximo da pata (mais baixo em relação 
 - Separar sucesso/recompensa (activity_completed, reward_granted) de encerramento efetivo (activity_ended). Descanso pode recompensar quando Shibi se acomoda, Dar patinha quando alcança Hold. O momento deve ser visualmente adequado a cada atividade. Nunca usar o crédito como gatilho do intervalo; aguardar o Idle estável.
 - Sem penalidades, perda de pontos ou pressão. Pontuação recreativa não é medida clínica.
 
-## Critérios de aceitação para implementação futura
+## Critérios de aceitação do MVP
 
 1. Solicitar pelo ícone mantendo cursor 1,75 s sem botão; sair antes cancela. Confirmação no halo usa 2 s independentemente do tempo do ícone. Validar perda de entrada, pausa e rearme.
-2. Validar seleção manual durante os 7 s em Idle e impossibilidade de interromper sono, levantamento ou cumprimento em andamento. Medir intervalo automático desde activity_ended.
+2. Validar encerramento e retorno seguro comuns às cinco atividades, incluindo bloqueio enquanto a atividade estiver ativa mesmo com o corpo em Idle. Conferir seleção manual durante o intervalo de 7 s, quando disponível, e medir o próximo convite automático desde activity_ended.
 3. Cinco primeiras conclusões concedem 5 cada e desbloqueiam nível 1 exatamente ao atingir as condições; repetição concede 1; cancelar sem sucesso não pontua; não duplicar recibos. Conferir cinco ícones visuais de recompensa. Testar também 25 ou mais pontos com atividade obrigatória pendente: barra verde cheia sem contador, nível 0, saldo interno crescente e animações preservadas; concluir a última obrigatória deve liberar o nível uma única vez.
 4. Conferir halo mais baixo e mão contextual em Play Mode, sem alterar o rig, cenário ou animações aprovadas.
 5. Testar regressão do descanso, cumprimento, HUD e bola quando reintegrada; validar foco do cursor, resoluções e logs. Não declarar teste executado sem evidência.
