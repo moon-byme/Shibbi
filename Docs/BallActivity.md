@@ -37,7 +37,7 @@ Durante a prontidão, Shibi permanece em Idle com LookAround ocasional e TailWag
 
 ## Halo de Dar patinha
 
-A revisão vigente usa um círculo visual de 46 px de raio, com deslocamento vertical de 32 px na projeção de `LF_toes_jnt.109`, para contornar a região da pata dianteira esquerda sem desenhá-lo sobre a malha ou sobre as pontas dos dedos. A área real permanece independente da contração visual, com raios de interação de 78 x 62 px, e conserva o halo amarelo aprovado. A referência anexada foi usada somente para posição e formato, sem copiar a marcação vermelha como cor final.
+A revisão vigente usa um anel circular suave de 32 px de raio, com deslocamento de (-6, 24) px na projeção de `LF_toes_jnt.109`, para envolver as duas patas dianteiras e manter o centro ligeiramente à esquerda, sem desenhá-lo sobre a malha ou sobre as pontas dos dedos. A área real permanece independente da contração visual, com raios de interação de 78 x 62 px, e conserva o halo amarelo aprovado. A referência anexada foi usada somente para posição e formato, sem copiar a marcação vermelha como cor final.
 
 Em Play Mode, a solicitação de Dar patinha foi apresentada com o pictograma contextual e o alvo ficou disponível para permanência; a mudança de posição não altera o fluxo comum, o rearme ou o alcance acessível.
 

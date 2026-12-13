@@ -16,10 +16,10 @@ namespace Petble.Activities
         private static readonly int Hold = Animator.StringToHash("Base Layer.GivePaw.Hold");
         private static readonly int Exit = Animator.StringToHash("Base Layer.GivePaw.Exit");
         private static readonly int TailWag = Animator.StringToHash("TailWag");
-        private static readonly Vector2 HaloRadii = new Vector2(46, 46);
+        private static readonly Vector2 HaloVisualRadii = new Vector2(32, 32);
         private static readonly Vector2 InteractionRadii = new Vector2(78, 62);
         private const float HaloCycleSeconds = 2.6f;
-        [SerializeField] private float haloVerticalOffset=32;
+        [SerializeField] private Vector2 haloOffset = new Vector2(-6, 24);
         private string requestOrigin;
 
         private RestActivityController rest;
@@ -33,7 +33,9 @@ namespace Petble.Activities
         private Transform paw;
         private Canvas canvas;
         private Sprite pictogram;
-        private Image halo, hand, cuff;
+        private Image halo, glow, hand, cuff;
+        private Texture2D haloTexture;
+        private Sprite haloSprite;
         private HandCursorVisual handVisual;
         private Phase phase;
         private string attempt;
@@ -68,11 +70,15 @@ namespace Petble.Activities
 
             pictogram = Resources.Load<Sprite>("GivePaw/Pictogram");
             var handSprite = Resources.Load<Sprite>("GivePaw/OpenPalm");
-            if (paw == null || pictogram == null || handSprite == null || ui.ActivityHalo == null) return;
+            if (paw == null || pictogram == null || handSprite == null) return;
 
-            halo = CreateImage("GivePawHalo", ui.ActivityHalo, HaloRadii * 2);
-            halo.transform.SetAsFirstSibling();
-            halo.color = new Color(1, .74f, .29f, 0);
+            haloSprite = CreateRing();
+            glow = CreateImage("GivePawHaloGlow", haloSprite, HaloVisualRadii * 2.45f);
+            halo = CreateImage("GivePawHalo", haloSprite, HaloVisualRadii * 2);
+            glow.transform.SetAsFirstSibling();
+            halo.transform.SetSiblingIndex(glow.transform.GetSiblingIndex() + 1);
+            glow.color = new Color(1, .74f, .29f, 0);
+            halo.color = new Color(1, .77f, .32f, 0);
             handVisual=new HandCursorVisual(canvas,"GivePaw",handSprite);
             hand=handVisual.Hand;cuff=handVisual.Cuff;
             view.GivePaw = this;
@@ -90,6 +96,24 @@ namespace Petble.Activities
             image.raycastTarget = false;
             image.enabled = false;
             return image;
+        }
+
+        private Sprite CreateRing()
+        {
+            const int size=256;
+            haloTexture=new Texture2D(size,size,TextureFormat.RGBA32,false)
+                {name="GivePaw soft ring",hideFlags=HideFlags.HideAndDontSave,filterMode=FilterMode.Bilinear};
+            var pixels=new Color32[size*size];
+            for(int y=0;y<size;y++)for(int x=0;x<size;x++)
+            {
+                float radius=new Vector2((x-127.5f)/128,(y-127.5f)/128).magnitude;
+                float distance=Mathf.Abs(radius-.86f);
+                float alpha=Mathf.Exp(-Mathf.Pow(distance/.035f,2));
+                pixels[y*size+x]=new Color(1,1,1,alpha);
+            }
+            haloTexture.SetPixels32(pixels);
+            haloTexture.Apply(false,true);
+            return Sprite.Create(haloTexture,new Rect(0,0,size,size),Vector2.one*.5f);
         }
 
         public bool TryRequest()=>TryRequest(fromMenu:false,origin:"operator");
@@ -126,7 +150,7 @@ namespace Petble.Activities
                 if (needs.ActiveNeed != PetNeedType.GivePaw) { Cancel(); return; }
                 if (needs.ThoughtBubble.Opacity >= .99f && !selector.IsSelecting)
                 {
-                    halo.enabled = true;
+                    halo.enabled = glow.enabled = true;
                     selector.BeginSelection();
                 }
                 if (halo.enabled) AnimateHalo();
@@ -169,8 +193,12 @@ namespace Petble.Activities
             float scale = 1.10f * Mathf.Lerp(1.12f, 1.02f, pulse);
             halo.rectTransform.localScale = new Vector3(scale, scale, 1);
             var color = halo.color;
-            color.a = Mathf.Lerp(1f, .89f, pulse);
+            color.a = Mathf.Lerp(.95f, .82f, pulse);
             halo.color = color;
+            var glowColor = glow.color;
+            glowColor.a = Mathf.Lerp(.20f, .08f, pulse);
+            glow.color = glowColor;
+            glow.rectTransform.localScale = new Vector3(scale * 1.08f, scale * 1.08f, 1);
             haloTime = Mathf.Repeat(haloTime + Mathf.Min(.1f, Time.unscaledDeltaTime), HaloCycleSeconds);
         }
 
@@ -180,7 +208,7 @@ namespace Petble.Activities
             if (!Available || camera == null) return false;
             Vector3 projected = camera.WorldToScreenPoint(paw.position);
             radii = InteractionRadii * scale;
-            center = (Vector2)projected + new Vector2(0, haloVerticalOffset * scale);
+            center = (Vector2)projected + haloOffset * scale;
             Rect safe = Screen.safeArea;
             center = new Vector2(Mathf.Clamp(center.x, safe.xMin + radii.x, safe.xMax - radii.x),
                 Mathf.Clamp(center.y, safe.yMin + radii.y, safe.yMax - radii.y));
@@ -234,7 +262,7 @@ namespace Petble.Activities
             if (!pose.IsIdle) { Cancel(); return; }
             Record("selection_completed", seconds, sample: sample);
             needs.ClearNeed();
-            halo.enabled = false;
+            halo.enabled = glow.enabled = false;
             selectedAt = Vector2.Scale(sample.Position, new Vector2(Screen.width, Screen.height));
             greetingTime = 0;
             phase = Phase.Greeting;
@@ -278,7 +306,7 @@ namespace Petble.Activities
             if (needs.ActiveNeed == PetNeedType.GivePaw) needs.ClearNeed();
             if (pose.Ready) pose.Animator.ResetTrigger(GivePaw);
             phase = Phase.Idle;
-            halo.enabled = cuff.enabled = hand.enabled = false;
+            halo.enabled = glow.enabled = cuff.enabled = hand.enabled = false;
             selector.SetTarget(restTarget);
             if (atStableIdle && completed) rest.BeginFreeInterval(ActivityId, attempt, requestOrigin);
         }
@@ -297,7 +325,13 @@ namespace Petble.Activities
                 selector.Exited -= OnExited;
                 selector.Selected -= OnSelected;
             }
-            if (halo != null) Destroy(halo.gameObject);
+            if (halo != null)
+            {
+                Destroy(halo.gameObject);
+            }
+            if (glow != null) Destroy(glow.gameObject);
+            if (haloSprite != null) Destroy(haloSprite);
+            if (haloTexture != null) Destroy(haloTexture);
         }
 
         private void Record(string name, float duration = 0, string reason = "", PointerSample? sample = null)
