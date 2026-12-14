@@ -13,7 +13,7 @@ namespace Petble.EditorTools
     {
         private const string Root = "Assets/Interaction/Art/ShibbiBeachBall";
         private const string PrefabPath = "Assets/Interaction/ShibbiBeachBall.prefab";
-        private const string ImportedModelPath = Root + "/Beach+Ball.glb";
+        private const string ImportedModelPath = Root + "/colorful_beach_ball_textured.glb";
         private const int Segments = 32;
         private const int Rings = 59;
         private const float VisualDiameter = 9f;
@@ -31,7 +31,7 @@ namespace Petble.EditorTools
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             bool imported = AssetDatabase.LoadAssetAtPath<Object>(ImportedModelPath) != null && ImportedBallMesh() != null && ImportedBallMaterial() != null;
-            Debug.Log(imported ? "Shibbi playable beach ball built from supplied Blender asset export." : "Shibbi playable beach ball built from procedural fallback.");
+            Debug.Log(imported ? "Shibbi playable beach ball built from supplied GLB." : "Shibbi playable beach ball built from procedural fallback.");
         }
 
         private static Mesh BuildMesh()
@@ -232,48 +232,18 @@ namespace Petble.EditorTools
                 if (mesh == null) continue;
                 if (selected == null || mesh.vertexCount > selected.vertexCount) selected = mesh;
             }
-            var root = AssetDatabase.LoadAssetAtPath<GameObject>(ImportedModelPath);
-            if (root != null)
-            {
-                foreach (var filter in root.GetComponentsInChildren<MeshFilter>(true))
-                {
-                    var mesh = filter.sharedMesh;
-                    if (mesh != null && (selected == null || mesh.vertexCount > selected.vertexCount)) selected = mesh;
-                }
-                foreach (var renderer in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-                {
-                    var mesh = renderer.sharedMesh;
-                    if (mesh != null && (selected == null || mesh.vertexCount > selected.vertexCount)) selected = mesh;
-                }
-            }
             return selected;
         }
 
         private static Material ImportedBallMaterial()
         {
             if (AssetDatabase.LoadAssetAtPath<Object>(ImportedModelPath) == null) return null;
-            Material fallback = null;
             foreach (var candidate in AssetDatabase.LoadAllAssetsAtPath(ImportedModelPath))
             {
                 var material = candidate as Material;
-                if (material == null) continue;
-                if (material.name.ToLowerInvariant().Contains("beach ball")) return material;
-                fallback = fallback ?? material;
+                if (material != null && material.name.ToLowerInvariant().Contains("colorful beach ball")) return material;
             }
-            var root = AssetDatabase.LoadAssetAtPath<GameObject>(ImportedModelPath);
-            if (root != null)
-            {
-                foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
-                {
-                    foreach (var material in renderer.sharedMaterials)
-                    {
-                        if (material == null) continue;
-                        if (material.name.ToLowerInvariant().Contains("beach ball")) return material;
-                        fallback = fallback ?? material;
-                    }
-                }
-            }
-            return fallback;
+            return null;
         }
 
         private static float SourceDiameter(Mesh mesh)
