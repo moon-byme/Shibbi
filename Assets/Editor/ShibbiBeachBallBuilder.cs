@@ -15,6 +15,9 @@ namespace Petble.EditorTools
         private const string PrefabPath = "Assets/Interaction/ShibbiBeachBall.prefab";
         private const int Segments = 32;
         private const int Rings = 59;
+        private const float VisualDiameter = 9f;
+        private const float ColliderRadius = 4.74f;
+        private const float PatternCurveRadians = .24f;
 
         [MenuItem("Shibbi/Build playable beach ball")]
         public static void BuildPlayableBeachBall()
@@ -42,9 +45,9 @@ namespace Petble.EditorTools
             for (int i = 0; i < triangles.Length; i++) triangles[i] = new List<int>();
 
             vertices.Add(Vector3.up * .5f); normals.Add(Vector3.up); uvs.Add(new Vector2(.5f, 1));
-            for (int ring = 1; ring < Rings - 1; ring++)
+            for (int ring = 1; ring < Rings; ring++)
             {
-                float v = ring / (float)(Rings - 1);
+                float v = ring / (float)Rings;
                 float latitude = Mathf.PI * v;
                 float y = Mathf.Cos(latitude) * .5f;
                 float radius = Mathf.Sin(latitude) * .5f;
@@ -59,23 +62,30 @@ namespace Petble.EditorTools
             int bottom = vertices.Count;
             vertices.Add(Vector3.down * .5f); normals.Add(Vector3.down); uvs.Add(new Vector2(.5f, 0));
 
-            int MaterialForSector(int sector) => Mathf.Clamp(sector / 8, 0, 3);
+            int MaterialForFace(int segment, float latitude)
+            {
+                float longitude = (segment + .5f) / Segments * Mathf.PI * 2f;
+                float curvedLongitude = Mathf.Repeat(longitude + PatternCurveRadians * Mathf.Sin(latitude * 2f), Mathf.PI * 2f);
+                return Mathf.Min(3, Mathf.FloorToInt(curvedLongitude / (Mathf.PI * .5f)));
+            }
             for (int segment = 0; segment < Segments; segment++)
             {
                 int next = (segment + 1) % Segments;
-                int material = MaterialForSector(segment);
+                int material = MaterialForFace(segment, Mathf.PI / Rings * .5f);
                 triangles[material].AddRange(new[] { 0, 1 + next, 1 + segment });
-                int lastStart = 1 + (Rings - 3) * Segments;
-                triangles[material].AddRange(new[] { bottom, lastStart + segment, lastStart + next });
+                int lastStart = 1 + (Rings - 2) * Segments;
+                int bottomMaterial = MaterialForFace(segment, Mathf.PI - Mathf.PI / Rings * .5f);
+                triangles[bottomMaterial].AddRange(new[] { bottom, lastStart + segment, lastStart + next });
             }
-            for (int ring = 0; ring < Rings - 3; ring++)
+            for (int ring = 0; ring < Rings - 2; ring++)
             {
                 int row = 1 + ring * Segments;
                 int nextRow = row + Segments;
+                float latitude = Mathf.PI * (ring + 1.5f) / Rings;
                 for (int segment = 0; segment < Segments; segment++)
                 {
                     int next = (segment + 1) % Segments;
-                    int material = MaterialForSector(segment);
+                    int material = MaterialForFace(segment, latitude);
                     triangles[material].AddRange(new[] { row + segment, nextRow + segment, nextRow + next });
                     triangles[material].AddRange(new[] { row + segment, nextRow + next, row + next });
                 }
@@ -94,8 +104,8 @@ namespace Petble.EditorTools
         {
             var colors = new[]
             {
-                new Color(.96f,.96f,.92f), new Color(.08f,.34f,.80f),
-                new Color(1f,.72f,.05f), new Color(.84f,.08f,.07f)
+                new Color(.98f,.98f,.95f), new Color(.025f,.25f,.82f),
+                new Color(1f,.68f,.02f), new Color(.90f,.045f,.035f)
             };
             var names = new[] { "White", "Blue", "Yellow", "Red" };
             var result = new Material[4];
@@ -112,8 +122,8 @@ namespace Petble.EditorTools
                 if (result[i].HasProperty("_BaseColor")) result[i].SetColor("_BaseColor", colors[i]);
                 if (result[i].HasProperty("_Color")) result[i].SetColor("_Color", colors[i]);
                 if (result[i].HasProperty("_Metallic")) result[i].SetFloat("_Metallic", 0);
-                if (result[i].HasProperty("_Smoothness")) result[i].SetFloat("_Smoothness", .34f);
-                if (result[i].HasProperty("_SpecColor")) result[i].SetColor("_SpecColor", new Color(.28f,.28f,.28f,1));
+                if (result[i].HasProperty("_Smoothness")) result[i].SetFloat("_Smoothness", .46f);
+                if (result[i].HasProperty("_SpecColor")) result[i].SetColor("_SpecColor", new Color(.32f,.32f,.32f,1));
                 if (result[i].HasProperty("_SpecularHighlights")) result[i].SetFloat("_SpecularHighlights", 1);
                 EditorUtility.SetDirty(result[i]);
             }
@@ -123,11 +133,34 @@ namespace Petble.EditorTools
         private static GameObject BuildPrefab(Mesh mesh, Material[] materials)
         {
             var existing = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
-            if (existing != null) return existing;
+            if (existing != null)
+            {
+                var contents = PrefabUtility.LoadPrefabContents(PrefabPath);
+                try
+                {
+                    var existingTarget = contents.GetComponent<BallInteractionTarget>();
+                    var existingCollider = contents.GetComponent<SphereCollider>();
+                    var existingVisual = contents.transform.Find("Visual");
+                    var existingFilter = existingVisual != null ? existingVisual.GetComponent<MeshFilter>() : null;
+                    var existingRenderer = existingVisual != null ? existingVisual.GetComponent<MeshRenderer>() : null;
+                    if (existingTarget == null || existingCollider == null || existingVisual == null || existingFilter == null || existingRenderer == null)
+                        throw new System.InvalidOperationException("Playable beach ball prefab is missing its expected components.");
+                    existingFilter.sharedMesh = mesh;
+                    existingRenderer.sharedMaterials = materials;
+                    existingVisual.localScale = Vector3.one * VisualDiameter;
+                    existingTarget.SetVisualDiameter(VisualDiameter);
+                    existingCollider.isTrigger = true;
+                    existingCollider.radius = ColliderRadius;
+                    EditorUtility.SetDirty(contents);
+                    PrefabUtility.SaveAsPrefabAsset(contents, PrefabPath);
+                }
+                finally { PrefabUtility.UnloadPrefabContents(contents); }
+                return AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            }
             var root = new GameObject("PlayableBeachBall");
             var target = root.AddComponent<BallInteractionTarget>();
-            var collider = root.AddComponent<SphereCollider>(); collider.isTrigger = true; collider.radius = 3.68f;
-            var visual = new GameObject("Visual"); visual.transform.SetParent(root.transform, false); visual.transform.localScale = Vector3.one * 7;
+            var collider = root.AddComponent<SphereCollider>(); collider.isTrigger = true; collider.radius = ColliderRadius;
+            var visual = new GameObject("Visual"); visual.transform.SetParent(root.transform, false); visual.transform.localScale = Vector3.one * VisualDiameter;
             var filter = visual.AddComponent<MeshFilter>(); filter.sharedMesh = mesh;
             var renderer = visual.AddComponent<MeshRenderer>(); renderer.sharedMaterials = materials; renderer.enabled = false;
             target.Configure(visual.transform, renderer); target.SetVisible(false);
@@ -156,6 +189,7 @@ namespace Petble.EditorTools
             if (playable != null && old != null)
             {
                 playable.transform.position = old.transform.position;
+                playable.transform.position += Vector3.up * ((VisualDiameter - 7f) * .5f);
                 playable.transform.rotation = Quaternion.identity;
             }
             var target = playable != null ? playable.GetComponent<BallInteractionTarget>() : null;

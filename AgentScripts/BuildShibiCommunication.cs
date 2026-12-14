@@ -60,6 +60,8 @@ public static class BuildShibiCommunication
             serialized.FindProperty("bubbleRect").objectReferenceValue=cloud.rectTransform;
             serialized.FindProperty("pictogram").objectReferenceValue=picture;
             serialized.FindProperty("defaultImage").objectReferenceValue=picture.sprite;
+            serialized.FindProperty("compactPictogram").objectReferenceValue=picture.sprite;
+            serialized.FindProperty("compactPictogramScale").floatValue=.5f;
             var array=serialized.FindProperty("thoughtDots");array.arraySize=3;
             for(int i=0;i<3;i++) array.GetArrayElementAtIndex(i).objectReferenceValue=dots[i];
             serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -121,7 +123,10 @@ public static class BuildShibiCommunication
         var prefab=PrefabUtility.LoadPrefabContents(PrefabPath);
         try {
             var controller=prefab.GetComponent<ThoughtBubbleController>();
-            var so=new SerializedObject(controller);so.FindProperty("pictogramScale").floatValue=.72f;
+            var so=new SerializedObject(controller);
+            so.FindProperty("pictogramScale").floatValue=.72f;
+            so.FindProperty("compactPictogram").objectReferenceValue=AssetDatabase.LoadAssetAtPath<Sprite>(FeatureRoot+"/Art/Ball.png");
+            so.FindProperty("compactPictogramScale").floatValue=.5f;
             so.ApplyModifiedPropertiesWithoutUndo();
             PrefabUtility.SaveAsPrefabAsset(prefab,PrefabPath);
         } finally {PrefabUtility.UnloadPrefabContents(prefab);}

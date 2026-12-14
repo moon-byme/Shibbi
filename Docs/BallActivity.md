@@ -17,9 +17,9 @@ Arquivos principais:
 
 ## Modelo e materiais
 
-A bola foi criada como uma única UV Sphere redonda, com sombreamento suave e setores contínuos atribuídos diretamente às faces. Os quatro materiais PBR/URP são separados: branco, azul, amarelo e vermelho. Não há textura de imagem, bump ou relevo na bola; o acabamento usa rugosidade e especularidade moderadas.
+A bola foi criada como uma única UV Sphere redonda, com 32 segmentos, 59 anéis, normais suaves e setores curvos contínuos atribuídos diretamente às faces. Os quatro materiais PBR/URP são separados: branco, azul, amarelo e vermelho. Não há textura de imagem, bump ou relevo na bola; o acabamento usa rugosidade controlada e especularidade moderada.
 
-O tamanho visual runtime é médio-grande (`visualDiameter` 7 no prefab), e o collider trigger tem raio 3,68, ligeiramente acima do raio visível. A imagem `internal_ground_ao_texture.jpeg` foi usada apenas como referência de chão com sombra no `.blend`; não é material da bola e não está incorporada ao prefab.
+O tamanho visual runtime é médio-grande (`visualDiameter` 9 no prefab), aproximadamente na faixa da largura da cabeça de Shibbi; o collider trigger tem raio 4,74, ligeiramente acima do raio visível. O pictograma da Bola usa escala própria de 0,50 do menor lado interno do balão, independente do tamanho físico. A imagem `internal_ground_ao_texture.jpeg` foi usada apenas como referência de chão com sombra no `.blend`; não é material da bola e não está incorporada ao prefab.
 
 ## Fluxo compartilhado
 

@@ -6,6 +6,7 @@ import os
 SEGMENTS = 32
 RINGS = 59
 BALL_RADIUS = 0.5
+PATTERN_CURVE_RADIANS = 0.24
 OUTPUT_BLEND = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "Assets", "Interaction", "Art", "ShibbiBeachBall", "ShibbiBeachBall.blend")
 )
@@ -27,30 +28,31 @@ def make_ball_material(name, color):
     material.diffuse_color = (*color, 1.0)
     bsdf = material.node_tree.nodes.get("Principled BSDF")
     bsdf.inputs["Base Color"].default_value = (*color, 1.0)
-    bsdf.inputs["Roughness"].default_value = 0.38
+    bsdf.inputs["Roughness"].default_value = 0.46
     bsdf.inputs["Metallic"].default_value = 0.0
     if "IOR" in bsdf.inputs:
         bsdf.inputs["IOR"].default_value = 1.46
     if "Coat Weight" in bsdf.inputs:
-        bsdf.inputs["Coat Weight"].default_value = 0.12
+        bsdf.inputs["Coat Weight"].default_value = 0.08
     return material
 
 
 def assign_sector_materials(obj):
     materials = [
-        make_ball_material("BeachBall_White", (0.96, 0.96, 0.92)),
-        make_ball_material("BeachBall_Blue", (0.04, 0.22, 0.72)),
-        make_ball_material("BeachBall_Yellow", (1.0, 0.64, 0.02)),
-        make_ball_material("BeachBall_Red", (0.78, 0.035, 0.025)),
+        make_ball_material("BeachBall_White", (0.98, 0.98, 0.95)),
+        make_ball_material("BeachBall_Blue", (0.025, 0.25, 0.82)),
+        make_ball_material("BeachBall_Yellow", (1.0, 0.68, 0.02)),
+        make_ball_material("BeachBall_Red", (0.90, 0.045, 0.035)),
     ]
     for material in materials:
         obj.data.materials.append(material)
 
     for polygon in obj.data.polygons:
-        center = polygon.center
-        angle = math.atan2(center.y, center.x) % (2.0 * math.pi)
-        sector = min(3, int((angle / (2.0 * math.pi)) * 4.0))
-        polygon.material_index = sector
+        center = polygon.center.normalized()
+        latitude = math.acos(max(-1.0, min(1.0, center.z)))
+        longitude = math.atan2(center.y, center.x) % (2.0 * math.pi)
+        curved_longitude = (longitude + PATTERN_CURVE_RADIANS * math.sin(latitude * 2.0)) % (2.0 * math.pi)
+        polygon.material_index = min(3, int((curved_longitude / (2.0 * math.pi)) * 4.0))
 
 
 def make_ground_reference():
@@ -87,7 +89,8 @@ def build():
     ball["segments"] = SEGMENTS
     ball["rings"] = RINGS
     ball["single_render_mesh"] = True
-    ball["unity_prefab_collider_radius"] = 3.68
+    ball["visual_diameter"] = 9.0
+    ball["unity_prefab_collider_radius"] = 4.74
     bpy.ops.object.shade_smooth()
     assign_sector_materials(ball)
     make_ground_reference()
