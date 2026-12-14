@@ -17,9 +17,9 @@ Arquivos principais:
 
 ## Modelo e materiais
 
-A bola foi criada como uma única UV Sphere redonda, com 32 segmentos, 59 anéis, normais suaves e setores curvos contínuos atribuídos diretamente às faces. Os quatro materiais PBR/URP são separados: branco, azul, amarelo e vermelho. Não há textura de imagem, bump ou relevo na bola; o acabamento usa rugosidade controlada e especularidade moderada.
+A apresentação ativa usa o modelo fornecido `colorful_beach_ball_textured.glb`, importado pelo glTFast. O arquivo contém a malha colorida da bola e seu material texturizado; os objetos auxiliares do GLB, como cubo, câmera e luz, não são instanciados na cena. A antiga malha procedural permanece no projeto como fallback de autoria, mas não é mais referenciada pelo prefab ativo.
 
-O tamanho visual runtime é médio-grande (`visualDiameter` 9 no prefab), aproximadamente na faixa da largura da cabeça de Shibbi; o collider trigger tem raio 4,74, ligeiramente acima do raio visível. O pictograma da Bola usa escala própria de 0,50 do menor lado interno do balão, independente do tamanho físico. A imagem `internal_ground_ao_texture.jpeg` foi usada apenas como referência de chão com sombra no `.blend`; não é material da bola e não está incorporada ao prefab.
+O tamanho visual runtime continua médio-grande (`visualDiameter` 9 no prefab), normalizado a partir dos bounds da malha importada; o collider trigger tem raio 4,74, ligeiramente acima do raio visível. O pictograma da Bola usa escala própria de 0,50 do menor lado interno do balão, independente do tamanho físico. A imagem `internal_ground_ao_texture.jpeg` continua apenas como referência de chão e não é incorporada ao prefab.
 
 ## Fluxo compartilhado
 

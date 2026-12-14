@@ -13,6 +13,7 @@ namespace Petble.EditorTools
     {
         private const string Root = "Assets/Interaction/Art/ShibbiBeachBall";
         private const string PrefabPath = "Assets/Interaction/ShibbiBeachBall.prefab";
+        private const string ImportedModelPath = Root + "/colorful_beach_ball_textured.glb";
         private const int Segments = 32;
         private const int Rings = 59;
         private const float VisualDiameter = 9f;
@@ -29,11 +30,15 @@ namespace Petble.EditorTools
             WireSampleScene(prefab);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("Shibbi playable beach ball built: one UV sphere, 32 segments, 59 rings, four face materials.");
+            bool imported = AssetDatabase.LoadAssetAtPath<Object>(ImportedModelPath) != null && ImportedBallMesh() != null && ImportedBallMaterial() != null;
+            Debug.Log(imported ? "Shibbi playable beach ball built from supplied GLB." : "Shibbi playable beach ball built from procedural fallback.");
         }
 
         private static Mesh BuildMesh()
         {
+            var imported = ImportedBallMesh();
+            if (imported != null) return imported;
+
             const string path = Root + "/ShibbiBeachBallMesh.asset";
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (mesh != null) AssetDatabase.DeleteAsset(path);
@@ -102,6 +107,9 @@ namespace Petble.EditorTools
 
         private static Material[] BuildMaterials()
         {
+            var imported = ImportedBallMaterial();
+            if (imported != null) return new[] { imported };
+
             var colors = new[]
             {
                 new Color(.98f,.98f,.95f), new Color(.025f,.25f,.82f),
@@ -147,7 +155,7 @@ namespace Petble.EditorTools
                         throw new System.InvalidOperationException("Playable beach ball prefab is missing its expected components.");
                     existingFilter.sharedMesh = mesh;
                     existingRenderer.sharedMaterials = materials;
-                    existingVisual.localScale = Vector3.one * VisualDiameter;
+                    existingTarget.SetVisualSourceDiameter(SourceDiameter(mesh));
                     existingTarget.SetVisualDiameter(VisualDiameter);
                     existingCollider.isTrigger = true;
                     existingCollider.radius = ColliderRadius;
@@ -163,7 +171,7 @@ namespace Petble.EditorTools
             var visual = new GameObject("Visual"); visual.transform.SetParent(root.transform, false); visual.transform.localScale = Vector3.one * VisualDiameter;
             var filter = visual.AddComponent<MeshFilter>(); filter.sharedMesh = mesh;
             var renderer = visual.AddComponent<MeshRenderer>(); renderer.sharedMaterials = materials; renderer.enabled = false;
-            target.Configure(visual.transform, renderer); target.SetVisible(false);
+            target.Configure(visual.transform, renderer); target.SetVisualSourceDiameter(SourceDiameter(mesh)); target.SetVisualDiameter(VisualDiameter); target.SetVisible(false);
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
             return prefab;
@@ -212,6 +220,36 @@ namespace Petble.EditorTools
                 if (!AssetDatabase.IsValidFolder(next)) AssetDatabase.CreateFolder(current, parts[i]);
                 current = next;
             }
+        }
+
+        private static Mesh ImportedBallMesh()
+        {
+            if (AssetDatabase.LoadAssetAtPath<Object>(ImportedModelPath) == null) return null;
+            Mesh selected = null;
+            foreach (var candidate in AssetDatabase.LoadAllAssetsAtPath(ImportedModelPath))
+            {
+                var mesh = candidate as Mesh;
+                if (mesh == null) continue;
+                if (selected == null || mesh.vertexCount > selected.vertexCount) selected = mesh;
+            }
+            return selected;
+        }
+
+        private static Material ImportedBallMaterial()
+        {
+            if (AssetDatabase.LoadAssetAtPath<Object>(ImportedModelPath) == null) return null;
+            foreach (var candidate in AssetDatabase.LoadAllAssetsAtPath(ImportedModelPath))
+            {
+                var material = candidate as Material;
+                if (material != null && material.name.ToLowerInvariant().Contains("colorful beach ball")) return material;
+            }
+            return null;
+        }
+
+        private static float SourceDiameter(Mesh mesh)
+        {
+            var size = mesh != null ? mesh.bounds.size : Vector3.one;
+            return Mathf.Max(size.x, Mathf.Max(size.y, size.z));
         }
     }
 }
