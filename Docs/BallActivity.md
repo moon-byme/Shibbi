@@ -1,6 +1,6 @@
 # Bola — reintegração do MVP
 
-Data da validação: 13/12/2026. Esta documentação descreve o estado técnico do incremento; não é evidência de eficácia clínica nem de integração BCI/EEG.
+Data da validação: 14/12/2026. Esta documentação descreve o estado técnico do incremento; não é evidência de eficácia clínica nem de integração BCI/EEG.
 
 ## Estado
 
@@ -11,13 +11,14 @@ Arquivos principais:
 - `Assets/Activities/BallActivity.cs`: estado da atividade, convite, permanência, pausa, cancelamento, recompensa e encerramento.
 - `Assets/Activities/BallReactionController.cs`: prontidão e reação curta sem deslocamento da raiz.
 - `Assets/Interaction/ShibbiBeachBall.prefab`: alvo, malha visível única e `SphereCollider` trigger levemente maior.
-- `Assets/Interaction/Art/ShibbiBeachBall/ShibbiBeachBall.blend`: fonte autoral Blender.
+- `Beach+Ball.blend`: fonte Blender fornecida pelo usuário; foi usada externamente porque o importador do Unity 6000.6.3f1 reporta erro ao abrir `.blend` diretamente.
+- `Assets/Interaction/Art/ShibbiBeachBall/Beach+Ball.glb`: exportação derivada usada pelo prefab ativo, com a malha e o material da fonte.
 - `Assets/Interaction/Art/ShibbiBeachBall/ShibbiBeachBallMesh.asset`: malha runtime com 32 segmentos, 59 anéis e quatro submalhas de materiais.
 - `Assets/Activities/BallPlayModeValidationHarness.cs` e `Assets/Editor/ShibbiBallValidationMenu.cs`: roteiro técnico temporário acionado pelo menu `Shibbi/Validate Ball in Play Mode`; o objeto do harness não é salvo na cena.
 
 ## Modelo e materiais
 
-A apresentação ativa usa o modelo fornecido `colorful_beach_ball_textured.glb`, importado pelo glTFast. O arquivo contém a malha colorida da bola e seu material texturizado; os objetos auxiliares do GLB, como cubo, câmera e luz, não são instanciados na cena. A antiga malha procedural permanece no projeto como fallback de autoria, mas não é mais referenciada pelo prefab ativo.
+A apresentação ativa usa `Beach+Ball.glb`, exportado do `Beach+Ball.blend` fornecido. A exportação contém somente a esfera e o material derivado do shader procedural da fonte; cubo, câmera e luz da cena Blender não são instanciados no prefab. A antiga malha procedural permanece no projeto como fallback de autoria, mas não é mais referenciada pelo prefab ativo.
 
 O tamanho visual runtime continua médio-grande (`visualDiameter` 9 no prefab), normalizado a partir dos bounds da malha importada; o collider trigger tem raio 4,74, ligeiramente acima do raio visível. O pictograma da Bola usa escala própria de 0,50 do menor lado interno do balão, independente do tamanho físico. A imagem `internal_ground_ao_texture.jpeg` continua apenas como referência de chão e não é incorporada ao prefab.
 

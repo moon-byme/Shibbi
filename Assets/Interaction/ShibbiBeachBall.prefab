@@ -28,7 +28,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 4.587026, y: 4.587026, z: 4.587026}
+  m_LocalScale: {x: 4.5, y: 4.5, z: 4.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5606304801783672005}
@@ -40,7 +40,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 612854155646303418}
-  m_Mesh: {fileID: -413207368293549368, guid: 1c9a93875a9f153428ab8ae48f290f93, type: 3}
+  m_Mesh: {fileID: 8348827622244271410, guid: 2680c3cab96f86d46a303f289c991365, type: 3}
 --- !u!23 &6349012913346353419
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -66,7 +66,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -3978086697354242734, guid: 1c9a93875a9f153428ab8ae48f290f93, type: 3}
+  - {fileID: -4032866353078763604, guid: 2680c3cab96f86d46a303f289c991365, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -139,7 +139,7 @@ MonoBehaviour:
   visual: {fileID: 7904003594867913010}
   visualRenderer: {fileID: 6349012913346353419}
   visualDiameter: 9
-  visualSourceDiameter: 1.9620554
+  visualSourceDiameter: 2
   interactionRadius: 92
   minimumRadiusPixels: 44
 --- !u!135 &1522152793359746116
