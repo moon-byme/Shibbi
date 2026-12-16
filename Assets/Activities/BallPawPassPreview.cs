@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 using Petble.Interaction;
 
 namespace Petble.Activities
@@ -9,6 +10,7 @@ namespace Petble.Activities
     [DisallowMultipleComponent]
     public sealed class BallPawPassPreview : MonoBehaviour
     {
+        private const string PreviewScenePath = "Assets/Scenes/SampleScene.unity";
         private enum Phase { AwaitingGrab, Carrying, Launching, Receiving, Passing, Releasing, Finished }
 
         [SerializeField, Min(.2f)] private float grabDwellSeconds = 1f;
@@ -62,6 +64,19 @@ namespace Petble.Activities
         private static readonly int TailWag = Animator.StringToHash("TailWag");
 
         public bool IsRunning => phase != Phase.Finished;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void AutoStartInSampleScene()
+        {
+            if (!Application.isEditor || SceneManager.GetActiveScene().path != PreviewScenePath) return;
+            if (FindAnyObjectByType<BallPawPassPreview>() != null) return;
+
+            var activity = FindAnyObjectByType<BallActivity>();
+            if (activity != null && activity.IsActive) return;
+
+            Create();
+            Debug.Log("BALL_PAW_PASS_PREVIEW_AUTO_STARTED: SampleScene Play Mode preview is ready for review.");
+        }
 
         public static BallPawPassPreview Create()
         {

@@ -8,10 +8,10 @@ scene, and does not claim that the stand-up interaction is implemented.
 ## Preview
 
 1. Open `Assets/Scenes/SampleScene.unity`.
-2. Enter Play Mode.
-3. Run `Shibbi/Preview Ball Paw-Pass` from the Unity menu.
-4. Focus the Game View and keep the virtual paw over the ball for one second.
-5. Move the virtual paw over Shibi's head and keep it there for the launch dwell.
+2. Enter Play Mode. The ball paw-pass preview starts automatically in this
+   scene; the menu item remains available as a manual fallback.
+3. Focus the Game View and keep the virtual paw over the ball for one second.
+4. Move the virtual paw over Shibi's head and keep it there for the launch dwell.
 
 The approved golden halo surrounds the ball while the pointer remains over it.
 After one second of dwell, the ball follows the shared virtual paw cursor.

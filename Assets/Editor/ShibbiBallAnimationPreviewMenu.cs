@@ -9,6 +9,11 @@ namespace Petble.EditorTools
         [MenuItem("Shibbi/Preview Ball Paw-Pass")]
         public static void PreviewBallPawPass()
         {
+            StartPreviewIfAvailable();
+        }
+
+        private static void StartPreviewIfAvailable()
+        {
             if (!EditorApplication.isPlaying)
             {
                 Debug.LogError("Enter Play Mode before running Shibbi/Preview Ball Paw-Pass.");
@@ -22,11 +27,7 @@ namespace Petble.EditorTools
                 return;
             }
 
-            if (Object.FindAnyObjectByType<BallPawPassPreview>() != null)
-            {
-                Debug.LogWarning("Ball paw-pass preview is already running.");
-                return;
-            }
+            if (Object.FindAnyObjectByType<BallPawPassPreview>() != null) return;
 
             BallPawPassPreview.Create();
         }
