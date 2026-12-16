@@ -1,32 +1,25 @@
-# Ball animation prototype
+# Protótipo básico da bola
 
-This is an experimental, runtime-only preview for reviewing the proposed
-halo, virtual-paw carry, launch and Shibi paw-to-paw choreography. It does not
-replace `BallActivity`, does not change dwell, scoring, telemetry or the saved
-scene, and does not claim that the stand-up interaction is implemented.
+Este é um preview runtime-only para revisar somente o primeiro passo da
+atividade da bola. Ele não substitui `BallActivity`, não altera pontuação,
+telemetria ou a cena salva e não representa ainda a animação final de levantar.
 
-## Preview
+## Revisão
 
-1. Open `Assets/Scenes/SampleScene.unity`.
-2. Enter Play Mode. The ball paw-pass preview starts automatically in this
-   scene; the menu item remains available as a manual fallback.
-3. Focus the Game View and keep the virtual paw over the ball for one second.
-4. Move the virtual paw over Shibi's head and keep it there for the launch dwell.
+1. Abra `Assets/Scenes/SampleScene.unity`.
+2. Entre em Play Mode. O preview inicia automaticamente nessa cena.
+3. A bola permanece visível em uma área segura do tapete, separada da posição
+   dos móveis do quarto. O collider da bola fica desativado durante o preview.
+4. O halo aparece somente quando a patinha virtual permanece sobre a bola.
+5. Após um segundo, a bola fica presa à patinha virtual, a sombra de contato é
+   removida e o parâmetro existente `TailWag` é ativado.
 
-The approved golden halo surrounds the ball while the pointer remains over it.
-After one second of dwell, the ball follows the shared virtual paw cursor.
-The contact shadow is lightened for the preview and hidden as soon as the ball
-is attached to the paw.
-Keeping the cursor over Shibi for the launch dwell sends the ball along a short
-arc. Shibi then receives it with a visible additive body and front-paw pose,
-uses `TailWag`, passes the ball right-to-left and back, and restores the ball
-and animation state. It is intentionally isolated so the choreography can be
-reviewed before authoring the real `BallPlayEnter`, `BallPlayPass` and
-`BallPlayExit` clips.
+Não há lançamento, passe entre as patas, pose procedural ou segunda animação
+nesta etapa. Ao sair do Play Mode, os estados temporários são restaurados.
 
-## Review limits
+## Limites
 
-The preview uses additive joint rotations and the current seated Idle pose;
-the stand-up pose and final authored Animator clips remain separate work. The
-keyboard is not required for the preview. Do not treat this preview as the MVP
-Ball implementation or as validated interaction with children.
+O controlador atual do projeto usa `TailWag` como sobreposição da camada de
+cauda. A pose corporal final em pé deve ser confirmada a partir do clipe
+aprovado antes de substituir o Idle. Este preview não é a implementação final
+da atividade Bola nem uma interação validada com crianças.
