@@ -16,6 +16,7 @@ namespace Petble.Activities
         [SerializeField] private Vector2 initialBallScreenNormalized = new Vector2(.68f, .28f);
 
         private BallInteractionTarget ball;
+        private BallActivity activity;
         private RestInterfaceView view;
         private PointerInputRouter pointer;
         private Animator animator;
@@ -59,6 +60,7 @@ namespace Petble.Activities
         private void StartPreview()
         {
             ball = FindAnyObjectByType<BallInteractionTarget>();
+            activity = FindAnyObjectByType<BallActivity>();
             view = FindAnyObjectByType<RestInterfaceView>();
             pointer = view != null ? view.Pointer : FindAnyObjectByType<PointerInputRouter>();
             var pose = FindAnyObjectByType<RestPoseController>();
@@ -90,15 +92,22 @@ namespace Petble.Activities
             CreateApprovedHalo();
             phase = Phase.AwaitingGrab;
             grabClock = 0;
-            Debug.Log("BALL_PAW_PASS_PREVIEW_STARTED: ball visible, halo hover-only and TailWag waits for grab.");
+            Debug.Log("BALL_PAW_PASS_PREVIEW_STARTED: ball visible; halo and capture wait for BallActivity.");
         }
 
         private void Update()
         {
             if (phase == Phase.Finished) return;
             float dt = Mathf.Min(.1f, Time.unscaledDeltaTime);
+            if (!IsBallActivityActive())
+            {
+                if (phase == Phase.Carrying) ResetAfterActivity();
+                else { grabClock = 0; SetHaloVisible(false); }
+                return;
+            }
+
             if (phase == Phase.AwaitingGrab) UpdateGrab(dt);
-            else if (phase == Phase.Carrying) UpdateCarry();
+            else if (phase == Phase.Carrying && activity.State != BallActivityState.Paused) UpdateCarry();
         }
 
         private void UpdateGrab(float dt)
@@ -127,6 +136,21 @@ namespace Petble.Activities
             if (ReadPointer(out var screen))
                 carryPosition = PointerWorld(ClampToSafeArea(screen));
             ball.transform.position = carryPosition;
+        }
+
+        private bool IsBallActivityActive()
+            => activity != null && activity.IsActive;
+
+        private void ResetAfterActivity()
+        {
+            phase = Phase.AwaitingGrab;
+            grabClock = 0;
+            carryPosition = PointerWorld(initialBallScreenNormalized * new Vector2(Screen.width, Screen.height));
+            ball.transform.position = carryPosition;
+            SetContactShadowVisible(true);
+            SetHaloVisible(false);
+            if (ownsTail && animator != null) animator.SetBool(TailWag, false);
+            ownsTail = false;
         }
 
         private void LateUpdate()
