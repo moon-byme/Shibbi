@@ -139,7 +139,10 @@ namespace Petble.Activities
         }
 
         private bool IsBallActivityActive()
-            => activity != null && activity.IsActive;
+        {
+            if (activity == null) activity = FindAnyObjectByType<BallActivity>();
+            return activity != null && activity.IsActive;
+        }
 
         private void ResetAfterActivity()
         {
