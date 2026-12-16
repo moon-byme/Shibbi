@@ -25,6 +25,7 @@ namespace Petble.Activities
         private InteractionEventLog log;
         private DwellSelector selector;
         private DwellProgressView progress;
+        private Renderer contactShadowRenderer;
         private string attempt, requestOrigin;
         private BallActivityState state = BallActivityState.Idle, beforePause;
         private bool completed, selectionSuspended;
@@ -46,7 +47,7 @@ namespace Petble.Activities
             selector.SetDwellSeconds(dwellSeconds);
             CreateProgressView();
             selector.Entered += OnEntered; selector.Exited += OnExited; selector.Selected += OnSelected;
-            reaction.Completed += OnReactionCompleted; reaction.Configure(view.PoseAnimator); target.SetVisible(false); state = BallActivityState.Idle;
+            reaction.Completed += OnReactionCompleted; reaction.Configure(view.PoseAnimator); ResolveContactShadow(); target.SetVisible(true); state = BallActivityState.Idle;
         }
 
         internal bool TryRequest(bool fromMenu, string origin = null)
@@ -80,6 +81,7 @@ namespace Petble.Activities
             if (state != BallActivityState.Request || completed || !needs.IsBodyIdle) return;
             Record("selection_completed", seconds, sample: sample); needs.ClearNeed(); progress.ShowSuccess(); reaction.SetReadiness(false);
             if (!reaction.Play()) { Fail("reaction_unavailable"); return; }
+            SetContactShadowVisible(false);
             state = BallActivityState.Reacting;
         }
 
@@ -91,7 +93,7 @@ namespace Petble.Activities
                 completed = true;
                 if (progression.Complete(ActivityId, attempt)) { Record("activity_completed"); Record("reward_granted", reason: "recreational"); }
             }
-            state = BallActivityState.Cancelled; target.SetVisible(false); progress.SetPresented(false); rest.BeginFreeInterval(ActivityId, attempt, requestOrigin);
+            state = BallActivityState.Cancelled; SetContactShadowVisible(true); target.SetVisible(true); progress.SetPresented(false); rest.BeginFreeInterval(ActivityId, attempt, requestOrigin);
         }
 
         internal void SetPaused(bool value)
@@ -113,7 +115,7 @@ namespace Petble.Activities
         {
             if (!IsActive) return;
             if (state == BallActivityState.Paused) SetPaused(false);
-            selector.StopSelection("cancelled"); if (state == BallActivityState.Reacting) reaction.Cancel(); reaction.SetReadiness(false); needs.ClearNeed(); target.SetVisible(false); progress.SetPresented(false); Record("cancelled"); state = BallActivityState.Cancelled;
+            selector.StopSelection("cancelled"); if (state == BallActivityState.Reacting) reaction.Cancel(); reaction.SetReadiness(false); needs.ClearNeed(); SetContactShadowVisible(true); target.SetVisible(true); progress.SetPresented(false); Record("cancelled"); state = BallActivityState.Cancelled;
         }
 
         private void Fail(string reason) { Cancel(); state = BallActivityState.Unavailable; Record("unavailable", reason: reason); }
@@ -132,11 +134,25 @@ namespace Petble.Activities
         private void Record(string name, float duration = 0, string reason = "", PointerSample? sample = null)
             => log?.Record(attempt ?? "", name, sample ?? selector.CaptureSample(), duration, reason, ActivityId, requestOrigin);
 
+        private void ResolveContactShadow()
+        {
+            contactShadowRenderer = null;
+            if (target == null) return;
+            foreach (var renderer in target.GetComponentsInChildren<Renderer>(true))
+                if (renderer.transform.name == "ContactShadow") { contactShadowRenderer = renderer; break; }
+        }
+
+        private void SetContactShadowVisible(bool value)
+        {
+            if (contactShadowRenderer != null) contactShadowRenderer.enabled = value;
+        }
+
         private void OnDisable()
         {
             if (selector != null) { selector.Entered -= OnEntered; selector.Exited -= OnExited; selector.Selected -= OnSelected; }
             if (reaction != null) { reaction.Completed -= OnReactionCompleted; reaction.Cancel(); }
-            if (target != null) target.SetVisible(false);
+            SetContactShadowVisible(true);
+            if (target != null) target.SetVisible(true);
         }
     }
 }
