@@ -20,7 +20,6 @@ namespace Petble.Activities
         private BallActivity activity;
         private RestInterfaceView view;
         private PointerInputRouter pointer;
-        private Animator animator;
         private Camera activityCamera;
 
         private Image haloGlow;
@@ -41,14 +40,11 @@ namespace Petble.Activities
         private Vector3 originalBallScale;
         private bool originalBallVisible;
         private bool originalColliderEnabled;
-        private bool ownsTail;
         private bool haloVisible;
         private Vector3 carryPosition;
         private float ballDepth;
         private float grabClock;
         private Phase phase;
-
-        private static readonly int TailWag = Animator.StringToHash("TailWag");
 
         public bool IsRunning => phase != Phase.Finished;
 
@@ -65,14 +61,12 @@ namespace Petble.Activities
             activity = FindAnyObjectByType<BallActivity>();
             view = FindAnyObjectByType<RestInterfaceView>();
             pointer = view != null ? view.Pointer : FindAnyObjectByType<PointerInputRouter>();
-            var pose = FindAnyObjectByType<RestPoseController>();
-            animator = pose != null ? pose.Animator : null;
             activityCamera = view != null ? view.ActivityCamera : Camera.main;
             if (activityCamera == null) activityCamera = Camera.main;
 
-            if (ball == null || animator == null || activityCamera == null || pointer == null)
+            if (ball == null || activityCamera == null || pointer == null)
             {
-                Debug.LogError("BALL_PAW_PASS_PREVIEW_UNAVAILABLE: missing ball, Shibi, camera, pointer or right paw.");
+                Debug.LogError("BALL_PAW_PASS_PREVIEW_UNAVAILABLE: missing ball, camera or pointer.");
                 phase = Phase.Finished;
                 return;
             }
@@ -129,9 +123,7 @@ namespace Petble.Activities
             phase = Phase.Carrying;
             grabClock = 0;
             SetContactShadowVisible(false);
-            ownsTail = !animator.GetBool(TailWag);
-            if (ownsTail) animator.SetBool(TailWag, true);
-            Debug.Log("BALL_PAW_PASS_PREVIEW_GRABBED: ball attached to the virtual paw and TailWag enabled.");
+            Debug.Log("BALL_PAW_PASS_PREVIEW_GRABBED: ball attached to the virtual paw; no Shibi animation was triggered.");
         }
 
         private void UpdateCarry()
@@ -162,8 +154,6 @@ namespace Petble.Activities
             ball.transform.position = carryPosition;
             SetContactShadowVisible(true);
             SetHaloVisible(false);
-            if (ownsTail && animator != null) animator.SetBool(TailWag, false);
-            ownsTail = false;
         }
 
         private void LateUpdate()
@@ -359,7 +349,6 @@ namespace Petble.Activities
             }
             SetContactShadowVisible(originalContactShadowVisible);
             if (contactShadowRenderer != null) contactShadowRenderer.SetPropertyBlock(null);
-            if (ownsTail && animator != null) animator.SetBool(TailWag, false);
             if (haloRoot != null) Destroy(haloRoot.gameObject);
             if (ringTexture != null) Destroy(ringTexture);
             if (glowTexture != null) Destroy(glowTexture);
