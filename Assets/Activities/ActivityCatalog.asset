@@ -18,7 +18,7 @@ MonoBehaviour:
     implemented: 1
   - id: play
     mandatory: 1
-    implemented: 0
+    implemented: 1
   - id: affection
     mandatory: 1
     implemented: 1

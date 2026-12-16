@@ -22,6 +22,8 @@ namespace Petble.Communication
         [SerializeField, Min(0)] private float screenPadding = 24;
         [SerializeField, Min(80)] private float minimumScreenWidth = 220;
         [SerializeField, Range(.35f, .85f)] private float pictogramScale = .72f;
+        [SerializeField] private Sprite compactPictogram;
+        [SerializeField, Range(.45f, .55f)] private float compactPictogramScale = .5f;
         [SerializeField, Min(.01f)] private float positionSmoothTime = .18f;
         [Header("Presentation")]
         [SerializeField, Min(0)] private float displayDuration;
@@ -157,7 +159,8 @@ namespace Petble.Communication
             float fit = Mathf.Min(readabilityScale, Mathf.Min(SafeLocalRect.width / bubbleSize.x, SafeLocalRect.height / bubbleSize.y));
             Vector2 size = bubbleSize * fit;
             if (bubbleRect.sizeDelta != size) bubbleRect.sizeDelta = size;
-            float imageSize = Mathf.Min(size.x, size.y) * pictogramScale;
+            float imageScale = pictogram.sprite == compactPictogram ? compactPictogramScale : pictogramScale;
+            float imageSize = Mathf.Min(size.x, size.y) * imageScale;
             pictogram.rectTransform.sizeDelta = new Vector2(imageSize, imageSize);
             Vector2 half = size * .5f;
             Vector2 desired = Clamp(anchor + screenOffset * fit, min + half, max - half);

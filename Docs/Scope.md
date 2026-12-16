@@ -10,7 +10,7 @@ Este documento complementa [AGENTS.md](../AGENTS.md) e prevalece sobre decisões
 | Dar patinha | Pictograma do Shibi oferecendo a pata a uma mão humana; cursor contextual de palma aberta; permanência no halo próximo à pata dianteira esquerda; cumprimento após a confirmação. |
 | Carinho | Solicitação ou escolha pelo ícone; alvo amplo na cabeça; mão contextual de palma para baixo com gesto vertical automático após confirmar; reação suave de cabeça, orelhas, olhos e cauda, sem exigir destreza fina. |
 | Música | Solicitação ou escolha pelo ícone; interação musical acessível, som suave e ajustável, sem exigir ritmo. |
-| Bola | Manter a atividade existente, o objeto e a mecânica de seleção por permanência e reação do Shibi. Não criar uma nova bola, lançamento ou busca. Integrar o protótipo ao fluxo comum. |
+| Bola | Nova bola de praia acessível, com seleção por permanência e reação curta do Shibi. O protótipo antigo permanece desativado; não há lançamento, busca ou trajetória precisa. |
 
 Não retirar a bola do catálogo obrigatório. Alimentação, banho, amiga humana e demais expansões ficam fora deste MVP.
 
@@ -77,6 +77,10 @@ Carinho e o tempo compartilhado de confirmação de 2 s são tratados em [Affect
 ### Refinamento de Carinho — 09/12/2026
 
 A mão contextual mantém dorso orientado, dedos para baixo e manga à direita. O gesto automático após confirmação é vertical, sem exigir trajetória da criança. A reação usa bases e pontas existentes das orelhas e retorna ao Idle; rig e clipes originais preservados. [Detalhes e evidências](AffectionActivity.md).
+
+### Reintegração da Bola — 13/12/2026
+
+A Bola foi reintegrada ao fluxo comum com uma nova bola de praia, preservando o protótipo antigo desativado. A atividade usa os tempos vigentes de 1,75 s no ícone e 2 s no alvo, bloqueia substituições durante convite/atividade, aceita solicitação manual durante o intervalo quando disponível e inicia o intervalo automático somente após o encerramento efetivo. O catálogo marca `play` como implementado após validação em Play Mode registrada em [BallActivity.md](BallActivity.md).
 
 ### Cena somente com o quarto — 09/12/2026
 

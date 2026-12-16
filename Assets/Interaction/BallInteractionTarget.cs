@@ -7,6 +7,7 @@ namespace Petble.Interaction
         [SerializeField] private Transform visual;
         [SerializeField] private Renderer visualRenderer;
         [SerializeField, Min(.1f)] private float visualDiameter=7;
+        [SerializeField, Min(.01f)] private float visualSourceDiameter=1;
         [SerializeField, Min(16)] private float interactionRadius=92;
         [SerializeField, Min(16)] private float minimumRadiusPixels=44;
         public bool Available => isActiveAndEnabled && visual!=null && visualRenderer!=null && visualRenderer.enabled;
@@ -14,11 +15,18 @@ namespace Petble.Interaction
         { bool valid=Project(camera,scale,out center,out float radius);radii=Vector2.one*radius;return valid; }
         public float VisualDiameter => visualDiameter;
         public Transform Visual => visual;
+        public void SetVisible(bool value)
+        {
+            if (visualRenderer != null) visualRenderer.enabled = value;
+            var collider = GetComponent<Collider>();
+            if (collider != null) collider.enabled = value;
+        }
         public void Configure(Transform mesh, Renderer renderer) { visual=mesh; visualRenderer=renderer; ApplySize(); }
         public void SetVisualDiameter(float diameter) { visualDiameter=Mathf.Max(.1f,diameter);ApplySize(); }
+        public void SetVisualSourceDiameter(float diameter) { visualSourceDiameter=Mathf.Max(.01f,diameter);ApplySize(); }
         private void OnValidate() => ApplySize();
         private void Awake() => ApplySize();
-        private void ApplySize() { if(visual!=null)visual.localScale=Vector3.one*visualDiameter; }
+        private void ApplySize() { if(visual!=null)visual.localScale=Vector3.one*(visualDiameter/Mathf.Max(.01f,visualSourceDiameter)); }
         public bool Project(Camera camera,float canvasScale,out Vector2 center,out float radius)
         {
             center=Vector2.zero;radius=0;

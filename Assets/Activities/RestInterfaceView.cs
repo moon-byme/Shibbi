@@ -61,6 +61,8 @@ namespace Petble.Activities
         public float MenuDwellSeconds { get=>menuDwellSeconds; set=>menuDwellSeconds=Mathf.Max(.2f,value); }
         internal Canvas ActivityCanvas => canvas;
         internal Camera ActivityCamera => worldCamera;
+        internal PointerInputRouter Pointer => pointer;
+        internal Animator PoseAnimator => pose != null ? pose.Animator : null;
         internal Sprite ActivityHalo => cursorHalo != null ? cursorHalo.GetComponent<Image>()?.sprite : null;
         internal GivePawActivity GivePaw { get; set; }
         internal AffectionActivity Affection { get; set; }
@@ -227,6 +229,8 @@ namespace Petble.Activities
             bool follows= pawHand?GivePaw.FollowsPointer:affectionHand&&Affection.FollowsPointer;
             bool cursorVisible=show&&valid&&(!hand||follows);
             cursor.gameObject.SetActive(cursorVisible);
+            if(cursorHalo!=null)
+                cursorHalo.gameObject.SetActive(cursorVisible&&!hand);
             var pawIcon=cursor.Find("Paw");
             if(pawIcon!=null)pawIcon.gameObject.SetActive(!hand);
             Vector2 screen=valid?Vector2.Scale(sample.Position,new Vector2(Screen.width,Screen.height)):Vector2.zero;
@@ -239,7 +243,7 @@ namespace Petble.Activities
             cursor.anchoredPosition=hand?Local(screen):Clamp(Local(screen),48);
             bool hover=(selector!=null&&selector.IsInside)||(hud!=null&&hud.IsInside);
             cursor.localScale=Vector3.Lerp(cursor.localScale,Vector3.one*(hover?1.07f:1),dt*10);
-            if(cursorHalo!=null)cursorHalo.localScale=Vector3.one*(hover?1.08f:1);
+            if(cursorHalo!=null&&cursorHalo.gameObject.activeSelf)cursorHalo.localScale=Vector3.one*(hover?1.08f:1);
         }
         private void OnApplicationFocus(bool focused)
         {
