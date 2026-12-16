@@ -14,6 +14,7 @@ namespace Petble.Activities
         [SerializeField] private Vector2 safeAreaMinNormalized = new Vector2(.18f, .10f);
         [SerializeField] private Vector2 safeAreaMaxNormalized = new Vector2(.82f, .48f);
         [SerializeField] private Vector2 initialBallScreenNormalized = new Vector2(.68f, .28f);
+        [SerializeField, Min(0)] private float ballRotationDegreesPerSecond = 72f;
 
         private BallInteractionTarget ball;
         private BallActivity activity;
@@ -27,6 +28,7 @@ namespace Petble.Activities
         private RectTransform haloRoot;
         private Canvas haloCanvas;
         private Texture2D ringTexture;
+        private Texture2D glowTexture;
         private Sprite ringSprite;
         private Sprite glowSprite;
 
@@ -119,6 +121,7 @@ namespace Petble.Activities
                 return;
             }
 
+            RotateBall(dt);
             SetHaloVisible(true);
             grabClock += dt;
             if (grabClock < grabDwellSeconds) return;
@@ -136,6 +139,13 @@ namespace Petble.Activities
             if (ReadPointer(out var screen))
                 carryPosition = PointerWorld(ClampToSafeArea(screen));
             ball.transform.position = carryPosition;
+            RotateBall(Mathf.Min(.1f, Time.unscaledDeltaTime));
+        }
+
+        private void RotateBall(float dt)
+        {
+            if (ball != null && ballRotationDegreesPerSecond > 0)
+                ball.transform.Rotate(Vector3.up, ballRotationDegreesPerSecond * dt, Space.World);
         }
 
         private bool IsBallActivityActive()
@@ -248,36 +258,50 @@ namespace Petble.Activities
 
         private void CreateApprovedHalo()
         {
-            ringTexture = new Texture2D(256, 256, TextureFormat.RGBA32, false)
-                { name = "Ball preview approved halo", hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear };
-            var pixels = new Color32[256 * 256];
-            for (int y = 0; y < 256; y++)
-            for (int x = 0; x < 256; x++)
-            {
-                float radius = new Vector2((x - 127.5f) / 128f, (y - 127.5f) / 128f).magnitude;
-                float distance = Mathf.Abs(radius - .86f);
-                byte alpha = (byte)(Mathf.Exp(-Mathf.Pow(distance / .035f, 2)) * 255f);
-                pixels[y * 256 + x] = new Color32(255, 255, 255, alpha);
-            }
-            ringTexture.SetPixels32(pixels);
-            ringTexture.Apply(false, true);
-            ringSprite = Sprite.Create(ringTexture, new Rect(0, 0, 256, 256), Vector2.one * .5f, 256);
-
-            var glowTexture = new Texture2D(256, 256, TextureFormat.RGBA32, false)
-                { name = "Ball preview approved halo glow", hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear };
-            var glowPixels = new Color32[256 * 256];
-            for (int y = 0; y < 256; y++)
-            for (int x = 0; x < 256; x++)
-            {
-                float radius = new Vector2((x - 127.5f) / 128f, (y - 127.5f) / 128f).magnitude;
-                byte alpha = (byte)(Mathf.Clamp01(Mathf.Exp(-Mathf.Pow(radius / .72f, 2)) * .36f) * 255f);
-                glowPixels[y * 256 + x] = new Color32(255, 196, 55, alpha);
-            }
-            glowTexture.SetPixels32(glowPixels);
-            glowTexture.Apply(false, true);
-            glowSprite = Sprite.Create(glowTexture, new Rect(0, 0, 256, 256), Vector2.one * .5f, 256);
-
             haloCanvas = view.ActivityCanvas;
+            var cursor = haloCanvas != null ? haloCanvas.transform.Find("PawCursor") : null;
+            var glowSource = cursor != null ? cursor.Find("WarmGlow")?.GetComponent<Image>() : null;
+            var ringSource = cursor != null ? cursor.Find("DwellTrack")?.GetComponent<Image>() : null;
+
+            if (ringSource != null && ringSource.sprite != null)
+                ringSprite = ringSource.sprite;
+            else
+            {
+                ringTexture = new Texture2D(256, 256, TextureFormat.RGBA32, false)
+                    { name = "Ball preview approved halo", hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear };
+                var pixels = new Color32[256 * 256];
+                for (int y = 0; y < 256; y++)
+                for (int x = 0; x < 256; x++)
+                {
+                    float radius = new Vector2((x - 127.5f) / 128f, (y - 127.5f) / 128f).magnitude;
+                    float distance = Mathf.Abs(radius - .86f);
+                    byte alpha = (byte)(Mathf.Exp(-Mathf.Pow(distance / .035f, 2)) * 255f);
+                    pixels[y * 256 + x] = new Color32(255, 255, 255, alpha);
+                }
+                ringTexture.SetPixels32(pixels);
+                ringTexture.Apply(false, true);
+                ringSprite = Sprite.Create(ringTexture, new Rect(0, 0, 256, 256), Vector2.one * .5f, 256);
+            }
+
+            if (glowSource != null && glowSource.sprite != null)
+                glowSprite = glowSource.sprite;
+            else
+            {
+                glowTexture = new Texture2D(256, 256, TextureFormat.RGBA32, false)
+                    { name = "Ball preview approved halo glow", hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear };
+                var glowPixels = new Color32[256 * 256];
+                for (int y = 0; y < 256; y++)
+                for (int x = 0; x < 256; x++)
+                {
+                    float radius = new Vector2((x - 127.5f) / 128f, (y - 127.5f) / 128f).magnitude;
+                    byte alpha = (byte)(Mathf.Clamp01(Mathf.Exp(-Mathf.Pow(radius / .72f, 2)) * .36f) * 255f);
+                    glowPixels[y * 256 + x] = new Color32(255, 196, 55, alpha);
+                }
+                glowTexture.SetPixels32(glowPixels);
+                glowTexture.Apply(false, true);
+                glowSprite = Sprite.Create(glowTexture, new Rect(0, 0, 256, 256), Vector2.one * .5f, 256);
+            }
+
             haloRoot = new GameObject("BallPreviewApprovedHalo", typeof(RectTransform)).GetComponent<RectTransform>();
             haloRoot.SetParent(haloCanvas.transform, false);
             haloRoot.SetAsFirstSibling();
@@ -337,9 +361,10 @@ namespace Petble.Activities
             if (contactShadowRenderer != null) contactShadowRenderer.SetPropertyBlock(null);
             if (ownsTail && animator != null) animator.SetBool(TailWag, false);
             if (haloRoot != null) Destroy(haloRoot.gameObject);
-            if (ringSprite != null) Destroy(ringSprite);
-            if (glowSprite != null) Destroy(glowSprite);
             if (ringTexture != null) Destroy(ringTexture);
+            if (glowTexture != null) Destroy(glowTexture);
+            if (glowSprite != null && glowSprite.texture != null && glowSprite.texture.hideFlags == HideFlags.HideAndDontSave) Destroy(glowSprite);
+            if (ringSprite != null && ringSprite.texture != null && ringSprite.texture.hideFlags == HideFlags.HideAndDontSave) Destroy(ringSprite);
             Debug.Log("BALL_PAW_PASS_PREVIEW_FINISHED: restored ball, halo and TailWag ownership.");
             Destroy(gameObject);
         }
