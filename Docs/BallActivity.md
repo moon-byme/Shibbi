@@ -8,9 +8,11 @@ segurança para uso com crianças.
 ## Estado atual
 
 `BallActivity` voltou a ser instanciada pelo `RestActivityController` e é a
-única dona do ciclo da Bola. A cadeia automática é:
-
-`Descanso → Dar patinha → Carinho → Bola → Descanso`.
+única dona do ciclo da Bola. A cadeia automática anterior foi retirada nesta
+refatoração. Nenhuma atividade é iniciada automaticamente pelo scheduler da
+`main`; a próxima sequência fica pendente da definição da usuária. A Bola
+permanece visível no quarto e pode ser solicitada manualmente pelo quinto
+ícone do HUD.
 
 A criança também pode solicitar Bola por permanência de 1,75 s no quinto ícone
 do HUD. O convite pictográfico bloqueia substituições; a confirmação do alvo
@@ -38,9 +40,9 @@ Estados explícitos:
 - `Assets/Interaction/ShibbiBeachBall.prefab`: alvo, malha runtime e collider
   existentes; o Rigidbody usado no lançamento é criado em runtime para não
   alterar referências serializadas do prefab.
-- `Assets/Activities/RestActivityController.cs` e `PetHud.cs`: reintegração ao
-  scheduler, ao intervalo de 7 s, ao bloqueio de concorrência e aos cinco
-  ícones.
+- `Assets/Activities/RestActivityController.cs` e `PetHud.cs`: bloqueio de
+  concorrência, solicitações manuais, intervalo e cinco ícones; o scheduler
+  automático legado não inicia mais atividades.
 
 ## Captura e posse
 
@@ -70,12 +72,11 @@ do Shibi. A direção e a velocidade são filtros complementares; uma zona de
 permanência assistida também pode concluir a intenção sem exigir precisão. O
 lançamento só fica habilitado depois da pose em pé.
 
-O Rigidbody permanece cinemático durante a posse. No lançamento, torna-se
-dinâmico, usa gravidade, `ContinuousSpeculative` e recebe velocidade com
-`ForceMode.VelocityChange`. O destino é calculado pela câmera com a conversão
-de espaço de tela/mundo e a bola não é ocultada para simular o arco. O período
-de lançamento é limitado e a atividade restaura a bola ao finalizar ou
-cancelar.
+O Rigidbody permanece cinemático durante a posse e durante o arco visual
+determinístico. O destino é calculado pela câmera, em frente ao Shibi, e a
+bola permanece visível durante toda a trajetória; não há nova mecânica de
+busca. O período de lançamento é limitado e a atividade restaura a bola ao
+finalizar ou cancelar.
 
 Referências consultadas para esse contrato técnico:
 
@@ -99,7 +100,7 @@ necessidade e reação. O atalho `B` solicita a atividade apenas para testes do
 operador; o atalho `T` é um fallback técnico para testar o lançamento. A
 interação prevista para a criança não depende desses atalhos.
 
-## Validação
+## Validação histórica (antes da reintegração)
 
 Verificado até o momento:
 
@@ -122,3 +123,38 @@ A última captura disponível mostrou a cena e os cinco ícones, mas a instânci
 Bola estava em `Unavailable` antes da recuperação do alvo serializado. Essa
 captura não é usada como validação do fluxo funcional. Gravação contínua e
 quatro capturas autorais do Play Mode ainda não foram anexadas.
+
+## Validação Play Mode e gravação contínua — 17/12/2026
+
+Esta execução foi feita na Unity 6000.6.3f1, pela Game View, com o Editor em
+Play Mode e o Console limpo antes do início. O comando de operador utilizado
+foi `Shibbi/Run Full Ball Validation`; ele cancela qualquer convite corrente,
+apresenta a Bola, captura e dispara a resposta para tornar a evidência
+reproduzível. Esse comando não representa a interação final da criança nem
+substitui a validação do dwell com rastreamento.
+
+| Etapa observada na Game View | Resultado |
+|---|---|
+| Estado inicial | Bola visível no lado direito do tapete; nenhum convite pendente |
+| Solicitação | Convite pictográfico e halo da Bola apresentados; nenhuma atividade automática foi iniciada |
+| Captura e posse | Halo removido e bola mantida como objeto 3D da cena |
+| Arremesso | Arco visual contínuo até a região frontal de Shibi, sem desaparecer no caminho |
+| Reação | Reação curta do Shibi executada após a chegada |
+| Encerramento | Bola restaurada à posição original, estados temporários liberados e Shibi em Idle estável |
+| Pós-teste | Após mais de 9 s de observação, nenhum convite automático ou nova atividade apareceu |
+
+Gravação contínua da execução completa, iniciada antes do comando e encerrada
+somente após a observação pós-teste:
+
+`C:/Users/camar/Videos/2026-12-17 19-20-24.mp4`
+
+O arquivo foi salvo pelo OBS Studio e verificado no disco após o encerramento.
+O Console não apresentou erro da atividade durante a execução; os avisos
+`CS0414` observados na recompilação referem-se a campos serializados legados
+do controlador de Descanso e não interromperam o Play Mode.
+
+Limites desta evidência: a sequência foi disparada pelo menu técnico para
+validar o ciclo visual e o retorno seguro. A validação completa do caminho de
+produção — permanência de 1,75 s no ícone, permanência de 2 s no alvo, perda
+de entrada, pausa, cancelamento, repetição e rastreamento — permanece uma
+etapa separada.

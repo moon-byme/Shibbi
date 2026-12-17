@@ -80,9 +80,9 @@ A mão contextual mantém dorso orientado, dedos para baixo e manga à direita. 
 
 ### Reintegração da Bola — 17/12/2026
 
-A Bola foi reintegrada em código ao fluxo comum, preservando o prefab, a aparência e os recursos do protótipo. O preview não inicia sozinho nem opera em paralelo: `BallActivity` compõe `BallPawPassPreview`, `BallStandPoseController` e `BallReactionController` e usa o mesmo `DwellSelector`, HUD, convite pictográfico, pausa, cancelamento e progressão das demais atividades. A cadeia automática volta a ser Descanso → Dar patinha → Carinho → Bola, com retorno ao ciclo após o encerramento seguro.
+A Bola foi reintegrada em código ao fluxo comum, preservando o prefab, a aparência e os recursos do protótipo. O preview não inicia sozinho nem opera em paralelo: `BallActivity` compõe `BallPawPassPreview`, `BallStandPoseController` e `BallReactionController` e usa o mesmo `DwellSelector`, HUD, convite pictográfico, pausa, cancelamento e progressão das demais atividades. A cadeia automática anterior foi retirada nesta refatoração: nenhuma atividade é iniciada automaticamente pelo scheduler da `main`, e a próxima sequência fica pendente da definição da usuária. A Bola permanece visível no quarto e solicitável pelo quinto ícone do HUD, mesmo quando `BallActivity` ainda não foi iniciada.
 
-O catálogo ainda mantém `play` como não implementado até a validação Play Mode do fluxo completo. A última execução disponível confirmou compilação sem erros e a presença dos cinco ícones, mas encontrou a atividade em `Unavailable` antes da recuperação do alvo serializado; não tratar essa observação como validação funcional. Os critérios e evidências pendentes estão em [BallActivity.md](BallActivity.md).
+O catálogo ainda mantém `play` como não implementado para o fluxo de produção até a validação do dwell e do rastreamento. A validação visual completa pela Game View, com gravação contínua e retorno a Idle, está registrada em [BallActivity.md](BallActivity.md), incluindo suas limitações.
 
 ### Cena somente com o quarto — 09/12/2026
 

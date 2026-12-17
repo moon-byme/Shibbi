@@ -32,6 +32,7 @@ namespace Petble.Activities
         private float ballDepth;
         private float throwClock;
         private Vector3 throwDestination;
+        private Vector3 throwStartVisualPosition;
         private Action throwCompleted;
         private Phase phase;
         private bool paused;
@@ -68,25 +69,20 @@ namespace Petble.Activities
             originalColliderEnabled = ballCollider != null && ballCollider.enabled;
             ballDepth = Mathf.Max(.1f, Vector3.Dot(originalPosition - activityCamera.transform.position, activityCamera.transform.forward));
             CacheContactShadow();
-            rigidbody = ball.GetComponent<Rigidbody>();
-            if (rigidbody == null) rigidbody = ball.gameObject.AddComponent<Rigidbody>();
-            rigidbody.isKinematic = true;
-            rigidbody.useGravity = false;
-            rigidbody.detectCollisions = false;
-            rigidbody.interpolation = RigidbodyInterpolation.Interpolate;
+            EnsureRigidbody();
             phase = Phase.Inactive;
         }
 
         internal void BeginRequest()
         {
-            if (!IsConfigured) return;
+            if (!IsConfigured || !EnsureRigidbody()) return;
             ball.SetVisible(true);
             rigidbody.isKinematic = true;
             rigidbody.useGravity = false;
             rigidbody.detectCollisions = false;
             if (ballCollider != null) ballCollider.enabled = false;
             carryPosition = PointerWorld(initialBallScreenNormalized * new Vector2(Screen.width, Screen.height));
-            ball.transform.position = carryPosition;
+            SetVisualPosition(carryPosition);
             CreateApprovedHalo();
             phase = Phase.AwaitingGrab;
             paused = false;
@@ -102,6 +98,18 @@ namespace Petble.Activities
         {
             if (phase != Phase.AwaitingGrab) return;
             if (ReadPointer(out var screen)) carryPosition = PointerWorld(ClampToSafeArea(screen));
+            CompleteCapturePresentation();
+        }
+
+        internal void CaptureForValidation()
+        {
+            if (phase != Phase.AwaitingGrab) return;
+            CompleteCapturePresentation();
+        }
+
+        private void CompleteCapturePresentation()
+        {
+            SetVisualPosition(carryPosition);
             phase = Phase.Carrying;
             SetContactShadowVisible(false);
             if (rigidbody != null) rigidbody.isKinematic = true;
@@ -132,24 +140,23 @@ namespace Petble.Activities
 
         internal void BeginThrow(Vector3 destination, Action completed)
         {
-            if (phase != Phase.Carrying || rigidbody == null) return;
+            if (phase != Phase.Carrying || rigidbody == null)
+                return;
             throwDestination = destination;
+            throwStartVisualPosition = ball.Visual != null ? ball.Visual.position : ball.transform.position;
             throwCompleted = completed;
             throwClock = 0;
             phase = Phase.Throwing;
             SetHalo(false);
             SetContactShadowVisible(false);
             ball.SetVisible(true);
-            if (ballCollider != null) ballCollider.enabled = true;
-            rigidbody.isKinematic = false;
-            rigidbody.useGravity = true;
-            rigidbody.detectCollisions = true;
-            rigidbody.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
-            Vector3 displacement = throwDestination - ball.transform.position;
-            float time = Mathf.Max(.1f, throwSeconds);
-            Vector3 velocity = displacement / time + Vector3.up * (throwArcHeight / time);
-            rigidbody.AddForce(velocity, ForceMode.VelocityChange);
-            rigidbody.AddTorque(Vector3.up * 8f, ForceMode.VelocityChange);
+            // Keep the existing prefab and target, but animate the response
+            // directly so the activity is deterministic across editor and
+            // runtime physics configurations.
+            rigidbody.isKinematic = true;
+            rigidbody.useGravity = false;
+            rigidbody.detectCollisions = false;
+            if (ballCollider != null) ballCollider.enabled = false;
         }
 
         internal void SetPaused(bool value)
@@ -164,17 +171,22 @@ namespace Petble.Activities
         {
             if (rigidbody != null)
             {
+                // Unity ignores velocity writes on kinematic bodies and logs a warning.
+                // Clear the dynamic state before switching back to the held/reset state.
+                rigidbody.isKinematic = false;
+                rigidbody.linearVelocity = Vector3.zero;
+                rigidbody.angularVelocity = Vector3.zero;
                 rigidbody.isKinematic = true;
                 rigidbody.useGravity = false;
                 rigidbody.detectCollisions = false;
-                rigidbody.linearVelocity = Vector3.zero;
-                rigidbody.angularVelocity = Vector3.zero;
             }
             if (ball != null)
             {
                 ball.transform.position = originalPosition;
                 ball.transform.rotation = originalRotation;
-                ball.SetVisible(originalVisible);
+                // The ball is part of the approved bedroom presentation and
+                // must remain available after the activity returns to Idle.
+                ball.SetVisible(true);
                 if (ballCollider != null) ballCollider.enabled = originalColliderEnabled;
             }
             SetContactShadowVisible(originalShadowEnabled);
@@ -186,22 +198,30 @@ namespace Petble.Activities
 
         private void Update()
         {
-            if (paused || phase == Phase.Inactive) return;
+            if (paused || phase == Phase.Inactive || rigidbody == null) return;
             float dt = Mathf.Min(.1f, Time.unscaledDeltaTime);
             if (phase == Phase.Carrying && ReadPointer(out var screen))
                 carryPosition = PointerWorld(ClampToSafeArea(screen));
             if (phase == Phase.Carrying)
             {
-                ball.transform.position = carryPosition;
+                SetVisualPosition(carryPosition);
                 RotateBall(dt);
             }
             else if (phase == Phase.AwaitingGrab) RotateBall(dt);
             else if (phase == Phase.Throwing)
             {
                 throwClock += dt;
-                if (throwClock >= throwSeconds)
+                float t = Mathf.Clamp01(throwClock / Mathf.Max(.1f, throwSeconds));
+                float eased = Mathf.SmoothStep(0, 1, t);
+                Vector3 position = Vector3.Lerp(throwStartVisualPosition, throwDestination, eased);
+                position += Vector3.up * (Mathf.Sin(t * Mathf.PI) * throwArcHeight);
+                SetVisualPosition(position);
+                RotateBall(dt);
+                if (t >= 1)
                 {
-                    phase = Phase.Carrying;
+                    // Keep the visual at the destination while BallActivity
+                    // plays the reaction and completes the shared lifecycle.
+                    phase = Phase.Inactive;
                     throwCompleted?.Invoke();
                     throwCompleted = null;
                 }
@@ -222,6 +242,26 @@ namespace Petble.Activities
         }
 
         private Vector3 PointerWorld(Vector2 screen) => activityCamera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, ballDepth));
+
+        private bool EnsureRigidbody()
+        {
+            if (ball == null) return false;
+            if (rigidbody == null) rigidbody = ball.GetComponent<Rigidbody>();
+            if (rigidbody == null) rigidbody = ball.gameObject.AddComponent<Rigidbody>();
+            rigidbody.isKinematic = true;
+            rigidbody.useGravity = false;
+            rigidbody.detectCollisions = false;
+            rigidbody.interpolation = RigidbodyInterpolation.Interpolate;
+            return rigidbody != null;
+        }
+
+        private void SetVisualPosition(Vector3 desiredVisualPosition)
+        {
+            if (ball == null) return;
+            Transform visual = ball.Visual;
+            if (visual == null) { ball.transform.position = desiredVisualPosition; return; }
+            ball.transform.position += desiredVisualPosition - visual.position;
+        }
 
         private void CacheContactShadow()
         {
@@ -282,7 +322,7 @@ namespace Petble.Activities
         private void UpdateHalo()
         {
             if (haloRoot == null || haloCanvas == null || ball == null) return;
-            Vector3 screen = activityCamera.WorldToScreenPoint(ball.transform.position);
+            Vector3 screen = activityCamera.WorldToScreenPoint(ball.Visual != null ? ball.Visual.position : ball.transform.position);
             Camera canvasCamera = haloCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : haloCanvas.worldCamera;
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(haloCanvas.transform as RectTransform, screen, canvasCamera, out var local))
                 haloRoot.anchoredPosition = local;

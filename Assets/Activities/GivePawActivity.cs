@@ -50,7 +50,7 @@ namespace Petble.Activities
 
         public bool IsActive => phase != Phase.Idle;
         internal bool IsPaused => paused;
-        internal bool IsReady => isActiveAndEnabled && hand != null;
+        internal bool IsReady => isActiveAndEnabled && handVisual != null && hand != null && cuff != null;
         internal bool UsesHand => phase == Phase.Request || phase == Phase.Greeting;
         internal bool FollowsPointer => phase == Phase.Request;
         public bool Available => phase == Phase.Request && groundHaloRenderer != null && groundHaloRenderer.enabled;
@@ -270,7 +270,7 @@ namespace Petble.Activities
 
         internal bool DrawPointer(bool valid, Vector2 screen, bool show)
         {
-            if (hand == null) return false;
+            if (handVisual == null || hand == null || cuff == null) return false;
 
             cuff.enabled = hand.enabled = show && UsesHand && (!FollowsPointer || valid);
             if (!hand.enabled) return false;
@@ -303,6 +303,7 @@ namespace Petble.Activities
 
         private void PlaceHand(Vector2 screen, float alpha)
         {
+            if (handVisual == null || hand == null || cuff == null) return;
             handVisual.Place(screen,alpha);
         }
 

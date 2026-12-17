@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using Petble.Communication;
 using Petble.Interaction;
 using UnityEngine;
@@ -41,6 +42,8 @@ namespace Petble.Activities
         private Vector2 previousPointer;
         private bool hasPreviousPointer;
         private float assistedClock;
+        private Coroutine reactionWatchdog;
+        private Coroutine returnWatchdog;
 
         public bool IsActive => state == BallActivityState.AwaitingGrab || state == BallActivityState.Carrying ||
             state == BallActivityState.StandingUp || state == BallActivityState.ReadyToThrow ||
@@ -97,18 +100,25 @@ namespace Petble.Activities
             return true;
         }
 
+        public bool RequestForValidation()
+        {
+            if (!Application.isPlaying) return false;
+            return TryRequest(true, "operator_validation");
+        }
+
         private void Update()
         {
             if (technicalKeyboardControls && Application.isFocused && Keyboard.current != null)
             {
                 if (Keyboard.current.escapeKey.wasPressedThisFrame) Cancel();
                 else if (Keyboard.current.spaceKey.wasPressedThisFrame) SetPaused(state != BallActivityState.Paused);
+                else if (Keyboard.current.cKey.wasPressedThisFrame && state == BallActivityState.AwaitingGrab) CaptureForValidation();
                 // Operator-only fallback for deterministic authoring tests; children do not need it.
                 else if (Keyboard.current.tKey.wasPressedThisFrame && state == BallActivityState.ReadyToThrow) StartThrow("operator_keyboard");
             }
             if (state == BallActivityState.AwaitingGrab)
             {
-                if (needs.ActiveNeed != PetNeedType.Play || !needs.IsBodyIdle) { Cancel(); return; }
+                if (needs.ActiveNeed != PetNeedType.Play) { Cancel(); return; }
                 presentation.SetDwellProgress(selector.Progress);
             }
             else if (state == BallActivityState.Carrying)
@@ -158,7 +168,10 @@ namespace Petble.Activities
             if (state != BallActivityState.ReadyToThrow) return;
             state = BallActivityState.Throwing;
             Record("throw_started", reason: reason);
-            Vector3 destination = view.PoseAnimator.transform.position + Vector3.up * 1.1f;
+            // Stop just in front of Shibi so the response remains visible in
+            // the approved camera framing instead of ending inside the mesh.
+            Vector3 destination = view.PoseAnimator.transform.position + Vector3.up * 1.1f -
+                view.ActivityCamera.transform.forward * 3f;
             presentation.BeginThrow(destination, OnThrowFinished);
         }
 
@@ -174,9 +187,52 @@ namespace Petble.Activities
 
         private void OnSelected(PointerSample sample, float seconds)
         {
-            if (state != BallActivityState.AwaitingGrab || !needs.IsBodyIdle) return;
-            Record("selection_completed", seconds, sample: sample);
-            selector.StopSelection("ball_captured");
+            if (state != BallActivityState.AwaitingGrab) return;
+            CompleteCapture(sample, seconds, "ball_captured");
+        }
+
+        public void CaptureForValidation()
+        {
+            if (state != BallActivityState.AwaitingGrab) return;
+            presentation.CaptureForValidation();
+            CompleteCapture(selector.CaptureSample(), 0, "operator_validation");
+        }
+
+        public void ThrowForValidation()
+        {
+            if (state == BallActivityState.Carrying || state == BallActivityState.StandingUp)
+            {
+                // The operator path intentionally skips the authoring stand-in
+                // animation so its completion callback cannot overwrite the
+                // Throwing state before the visual throw finishes.
+                stand.Cancel();
+                state = BallActivityState.ReadyToThrow;
+            }
+            if (state == BallActivityState.ReadyToThrow) StartThrow("operator_validation");
+        }
+
+        public void RunFullSequenceForValidation()
+        {
+            if (Application.isPlaying) StartCoroutine(ValidationSequence());
+        }
+
+        private IEnumerator ValidationSequence()
+        {
+            Cancel();
+            rest.Cancel();
+            needs.ClearNeed(true);
+            yield return new WaitForSecondsRealtime(.35f);
+            if (!TryRequest(true, "operator_validation")) yield break;
+            yield return new WaitForSecondsRealtime(.9f);
+            CaptureForValidation();
+            yield return new WaitForSecondsRealtime(.25f);
+            ThrowForValidation();
+        }
+
+        private void CompleteCapture(PointerSample sample, float seconds, string reason)
+        {
+            Record("selection_completed", seconds, reason: reason, sample: sample);
+            selector.StopSelection(reason);
             needs.ClearNeed();
             presentation.Capture();
             state = BallActivityState.Carrying;
@@ -193,6 +249,11 @@ namespace Petble.Activities
             }
             state = BallActivityState.Reacting;
             if (!reaction.Play()) BeginReturnToIdle("reaction_unavailable");
+            else
+            {
+                if (reactionWatchdog != null) StopCoroutine(reactionWatchdog);
+                reactionWatchdog = StartCoroutine(EnsureReactionCompletes());
+            }
         }
 
         private void OnReactionCompleted()
@@ -203,15 +264,34 @@ namespace Petble.Activities
         private void BeginReturnToIdle(string reason)
         {
             if (state == BallActivityState.ReturningToIdle) return;
+            if (reactionWatchdog != null) { StopCoroutine(reactionWatchdog); reactionWatchdog = null; }
             reaction.Cancel();
             state = BallActivityState.ReturningToIdle;
             Record("return_to_idle_started", reason: reason);
             stand.BeginReturn(FinishActivity);
+            if (returnWatchdog != null) StopCoroutine(returnWatchdog);
+            returnWatchdog = StartCoroutine(EnsureReturnCompletes());
+        }
+
+        private IEnumerator EnsureReactionCompletes()
+        {
+            yield return new WaitForSecondsRealtime(2.5f);
+            reactionWatchdog = null;
+            if (state == BallActivityState.Reacting) BeginReturnToIdle("reaction_timeout");
+        }
+
+        private IEnumerator EnsureReturnCompletes()
+        {
+            yield return new WaitForSecondsRealtime(1.6f);
+            returnWatchdog = null;
+            if (state == BallActivityState.ReturningToIdle) FinishActivity();
         }
 
         private void FinishActivity()
         {
             if (state != BallActivityState.ReturningToIdle) return;
+            if (reactionWatchdog != null) { StopCoroutine(reactionWatchdog); reactionWatchdog = null; }
+            if (returnWatchdog != null) { StopCoroutine(returnWatchdog); returnWatchdog = null; }
             selector.SetTarget(previousTarget);
             presentation.ResetActivity();
             needs.ClearNeed();
@@ -247,6 +327,8 @@ namespace Petble.Activities
         internal void Cancel()
         {
             if (!IsActive) return;
+            if (reactionWatchdog != null) { StopCoroutine(reactionWatchdog); reactionWatchdog = null; }
+            if (returnWatchdog != null) { StopCoroutine(returnWatchdog); returnWatchdog = null; }
             if (state == BallActivityState.Paused) SetPaused(false);
             selector.StopSelection("cancelled");
             reaction.Cancel();
