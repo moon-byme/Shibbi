@@ -11,21 +11,23 @@ Arquivos principais:
 - `Assets/Activities/BallActivity.cs`: estado da atividade, convite, permanência, pausa, cancelamento, recompensa e encerramento.
 - `Assets/Activities/BallReactionController.cs`: prontidão e reação curta sem deslocamento da raiz.
 - `Assets/Interaction/ShibbiBeachBall.prefab`: alvo, malha visível única e `SphereCollider` trigger levemente maior.
-- `Assets/Interaction/Art/ShibbiBeachBall/ShibbiBeachBall.blend`: fonte autoral Blender.
+- O prefab inclui uma sombra de contato oval e suave, derivada de `Assets/Activities/Art/Glow.png`, para ancorar a bola no tapete; a instância visual `Beach+Ball` da `SampleScene` também possui `BeachBallContactShadow_EditorPreview` salvo fora do Play Mode.
+- `Assets/Interaction/Art/ShibbiBeachBall/beach_ball.blend`: fonte Blender fornecida para a nova bola.
+- `Assets/Interaction/Art/ShibbiBeachBall/beach_ball.glb`: exportação runtime do `.blend`, com a cor procedural convertida para textura compatível com o Unity.
 - `Assets/Interaction/Art/ShibbiBeachBall/ShibbiBeachBallMesh.asset`: malha runtime com 32 segmentos, 59 anéis e quatro submalhas de materiais.
 - `Assets/Activities/BallPlayModeValidationHarness.cs` e `Assets/Editor/ShibbiBallValidationMenu.cs`: roteiro técnico temporário acionado pelo menu `Shibbi/Validate Ball in Play Mode`; o objeto do harness não é salvo na cena.
 
 ## Modelo e materiais
 
-A apresentação ativa usa o modelo fornecido `colorful_beach_ball_textured.glb`, importado pelo glTFast. O arquivo contém a malha colorida da bola e seu material texturizado; os objetos auxiliares do GLB, como cubo, câmera e luz, não são instanciados na cena. A antiga malha procedural permanece no projeto como fallback de autoria, mas não é mais referenciada pelo prefab ativo.
+A apresentação ativa usa `beach_ball.glb`, exportado do `.blend` fornecido e importado pelo glTFast. A textura `beach_ball_base_color.png` preserva o padrão colorido procedural em um material runtime compatível; os objetos auxiliares do `.blend`, como câmera e luz, não são instanciados na cena. Os materiais da bola visível também recebem uma configuração opaca, sem transmissão/metalicidade e com rugosidade moderada, para evitar gradientes escuros excessivos sem remover as faixas coloridas. A sombra de contato é um quad transparente separado: no prefab, é desativado junto com a bola durante o runtime quando a atividade não está disponível; na instância decorativa da `SampleScene`, fica salvo como prévia de edição. A antiga malha procedural permanece no projeto como fallback de autoria, mas não é mais referenciada pelo prefab ativo.
 
 O tamanho visual runtime continua médio-grande (`visualDiameter` 9 no prefab), normalizado a partir dos bounds da malha importada; o collider trigger tem raio 4,74, ligeiramente acima do raio visível. O pictograma da Bola usa escala própria de 0,50 do menor lado interno do balão, independente do tamanho físico. A imagem `internal_ground_ao_texture.jpeg` continua apenas como referência de chão e não é incorporada ao prefab.
 
 ## Fluxo compartilhado
 
-O ícone `Activity-play` usa o mesmo `DwellSelector`, entrada e rearme do HUD. O convite automático usa o pictograma de bola de `PetNeedsController`; a solicitação infantil exige 1,75 s sobre o ícone. O alvo visível usa halo/progresso e exige 2 s de permanência. Clique, arraste, lançamento, ritmo e trajetória precisa não são necessários.
+O ícone `Activity-play` usa o mesmo `DwellSelector`, entrada e rearme do HUD. A solicitação infantil exige 1,75 s sobre o ícone. O alvo visível usa halo/progresso e exige 2 s de permanência. Clique, arraste, lançamento, ritmo e trajetória precisa não são necessários. A Bola não participa temporariamente da cadeia automática de atividades; a próxima sequência será definida em uma etapa posterior.
 
-Enquanto o convite ou a atividade estão ativos, as demais atividades ficam bloqueadas. O corpo em Idle não libera a atividade por si só: `BallActivity` aguarda seu próprio estado de encerramento. Após a reação, o alvo é ocultado, a tentativa termina e `RestActivityController` inicia o intervalo mínimo de 7 s. A solicitação manual continua permitida durante esse intervalo quando Shibi está disponível, e a atividade seguinte reinicia o intervalo.
+Enquanto o convite ou a atividade estão ativos, as demais atividades ficam bloqueadas. O preview visual da bola é independente de `BallActivity` e continua mesmo quando a atividade não foi iniciada. Quando `BallActivity` for solicitada manualmente, o corpo em Idle e os contratos compartilhados continuam válidos; após a reação, o alvo é ocultado, a tentativa termina e `RestActivityController` inicia o intervalo mínimo de 7 s. A solicitação manual continua permitida durante esse intervalo quando Shibi está disponível.
 
 Pausa congela a atividade; retomada exige rearme. Cancelamento, parada e perda de entrada limpam alvo, progresso, necessidade e reação. Uma perda de validade não conclui nem penaliza a tentativa. Cada tentativa tem um recibo único.
 
@@ -45,7 +47,7 @@ Em Play Mode, a solicitação de Dar patinha foi apresentada com o pictograma co
 
 O Console registrou `BALL_PLAYMODE_VALIDATION_PASS` no roteiro executado em 13/12/2026. O roteiro cobriu:
 
-- solicitação automática e solicitação infantil pelo alvo de ícone `Activity-play`;
+- solicitação infantil pelo alvo de ícone `Activity-play`;
 - alvo acessível, permanência de 2 s, confirmação única e reação;
 - cancelamento, pausa, retomada, perda de entrada, rearme e parada segura;
 - primeira recompensa (+5), repetição (+1), saldo crescente e encerramento real;

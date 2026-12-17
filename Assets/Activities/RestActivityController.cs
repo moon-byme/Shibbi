@@ -130,8 +130,7 @@ namespace Petble.Activities
 
             if(automaticPending && cooldown<=0 && CanRequestFromMenu && State!=RestActivityState.AwaitingSelection)
             {
-                bool requested=nextAutomatic==3 ? ball.TryRequest(false,"automatic") :
-                    nextAutomatic==2 ? affection.TryRequest(false,"automatic") :
+                bool requested=nextAutomatic==2 ? affection.TryRequest(false,"automatic") :
                     nextAutomatic==1 ? givePaw.TryRequest(false,"automatic") : TryRequestRest(false,"automatic");
                 if(requested)automaticPending=false;
             }
@@ -139,7 +138,9 @@ namespace Petble.Activities
         internal void BeginFreeInterval(string activity,string attempt,string origin=null)
         {
             automaticPending=true;
-            nextAutomatic=activity=="rest"?1:activity=="give-paw"?2:activity=="affection"?3:0;
+            // Keep the current main-session chain stable while the Ball flow is being refactored.
+            // The ball preview is independent and must not be started by this scheduler.
+            nextAutomatic=activity=="rest"?1:activity=="give-paw"?2:0;
             cooldown=Mathf.Max(7,freeIntervalSeconds);
             cooldownStartedFrame=Time.frameCount;
             cooldownActivity=activity;

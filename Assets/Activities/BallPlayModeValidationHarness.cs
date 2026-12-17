@@ -54,7 +54,8 @@ namespace Petble.Activities
             PrepareRuntimeCatalog();
             rest.Cancel();
             yield return new WaitForSecondsRealtime(.75f);
-            if (!rest.TryRequestBall()) { Fail("operator request"); yield break; }
+            yield return RequestBallForValidation("operator request");
+            if (failed) yield break;
             yield return null;
             if (!target.ProjectArea(activityCamera, canvas.scaleFactor, out targetCenter, out targetRadii))
             { Fail("target projection"); yield break; }
@@ -62,7 +63,8 @@ namespace Petble.Activities
             yield return CancelAttempt();
             if (failed) yield break;
 
-            if (!rest.TryRequestBall()) { Fail("pause request"); yield break; }
+            yield return RequestBallForValidation("pause request");
+            if (failed) yield break;
             yield return new WaitForSecondsRealtime(.35f);
             pointer.Position = ToNormalized(targetCenter);
             yield return new WaitForSecondsRealtime(.35f);
@@ -87,12 +89,8 @@ namespace Petble.Activities
             if (failed) yield break;
             if (progression.Model.Total != 6) { Fail("repeat reward"); yield break; }
 
-            rest.BeginFreeInterval("affection", "validation-automatic", "automatic");
-            pointer.Position = Vector2.zero;
-            yield return new WaitForSecondsRealtime(7.35f);
-            if (ball.State != BallActivityState.Request) { Fail("automatic request"); yield break; }
             rest.Cancel();
-            Debug.Log("BALL_PLAYMODE_VALIDATION_PASS: request, dwell, cancel, pause, input loss, repeat, reward and automatic request");
+            Debug.Log("BALL_PLAYMODE_VALIDATION_PASS: request, dwell, cancel, pause, input loss and repeat reward");
             Destroy(gameObject);
         }
 
@@ -101,6 +99,21 @@ namespace Petble.Activities
             rest.Cancel();
             yield return new WaitForSecondsRealtime(.25f);
             if (ball.IsActive) Fail("cancel");
+        }
+
+        private IEnumerator RequestBallForValidation(string failureReason)
+        {
+            // Descanso may have just started its common free interval. The validator
+            // must wait for a stable Idle state instead of reporting that expected
+            // cooldown as an application error.
+            const int maxAttempts = 80;
+            for (int attempt = 0; attempt < maxAttempts; attempt++)
+            {
+                if (ball != null && ball.TryRequest(true, "validation")) yield break;
+                yield return new WaitForSecondsRealtime(.1f);
+            }
+
+            Fail(failureReason);
         }
 
         private IEnumerator LoseInputThenRearm()

@@ -1,13 +1,17 @@
 # Protótipo básico da bola
 
 Este é um preview runtime-only para revisar somente o primeiro passo da
-atividade da bola. Ele não substitui `BallActivity`, não altera pontuação,
-telemetria ou a cena salva e não representa ainda a animação final de levantar.
+interação da bola. Ele é independente de `BallActivity`: a bola pode ser
+capturada e continuar acompanhando a patinha mesmo quando a atividade ainda
+não foi iniciada. O preview não substitui `BallActivity`, não altera
+pontuação, telemetria ou a cena salva e não representa ainda a animação final
+de levantar.
 
 ## Revisão
 
 1. Abra `Assets/Scenes/SampleScene.unity`.
-2. Entre em Play Mode. O preview inicia automaticamente nessa cena.
+2. Entre em Play Mode. O preview inicia automaticamente nessa cena, sem
+   aguardar uma solicitação ou estado ativo da atividade Bola.
 3. A bola permanece visível em uma área segura do tapete, separada da posição
    dos móveis do quarto. O collider da bola fica desativado durante o preview.
 4. O halo dourado aprovado reutiliza `WarmGlow` e `DwellTrack` do cursor e

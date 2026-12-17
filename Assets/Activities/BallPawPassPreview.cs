@@ -17,7 +17,6 @@ namespace Petble.Activities
         [SerializeField, Min(0)] private float ballRotationDegreesPerSecond = 72f;
 
         private BallInteractionTarget ball;
-        private BallActivity activity;
         private RestInterfaceView view;
         private PointerInputRouter pointer;
         private Camera activityCamera;
@@ -58,7 +57,6 @@ namespace Petble.Activities
         private void StartPreview()
         {
             ball = FindAnyObjectByType<BallInteractionTarget>();
-            activity = FindAnyObjectByType<BallActivity>();
             view = FindAnyObjectByType<RestInterfaceView>();
             pointer = view != null ? view.Pointer : FindAnyObjectByType<PointerInputRouter>();
             activityCamera = view != null ? view.ActivityCamera : Camera.main;
@@ -88,22 +86,15 @@ namespace Petble.Activities
             CreateApprovedHalo();
             phase = Phase.AwaitingGrab;
             grabClock = 0;
-            Debug.Log("BALL_PAW_PASS_PREVIEW_STARTED: ball visible; halo and capture wait for BallActivity.");
+            Debug.Log("BALL_PAW_PASS_PREVIEW_STARTED: ball visible; independent paw-pass preview is ready.");
         }
 
         private void Update()
         {
             if (phase == Phase.Finished) return;
             float dt = Mathf.Min(.1f, Time.unscaledDeltaTime);
-            if (!IsBallActivityActive())
-            {
-                if (phase == Phase.Carrying) ResetAfterActivity();
-                else { grabClock = 0; SetHaloVisible(false); }
-                return;
-            }
-
             if (phase == Phase.AwaitingGrab) UpdateGrab(dt);
-            else if (phase == Phase.Carrying && activity.State != BallActivityState.Paused) UpdateCarry();
+            else if (phase == Phase.Carrying) UpdateCarry();
         }
 
         private void UpdateGrab(float dt)
@@ -138,22 +129,6 @@ namespace Petble.Activities
         {
             if (ball != null && ballRotationDegreesPerSecond > 0)
                 ball.transform.Rotate(Vector3.up, ballRotationDegreesPerSecond * dt, Space.World);
-        }
-
-        private bool IsBallActivityActive()
-        {
-            if (activity == null) activity = FindAnyObjectByType<BallActivity>();
-            return activity != null && activity.IsActive;
-        }
-
-        private void ResetAfterActivity()
-        {
-            phase = Phase.AwaitingGrab;
-            grabClock = 0;
-            carryPosition = PointerWorld(initialBallScreenNormalized * new Vector2(Screen.width, Screen.height));
-            ball.transform.position = carryPosition;
-            SetContactShadowVisible(true);
-            SetHaloVisible(false);
         }
 
         private void LateUpdate()

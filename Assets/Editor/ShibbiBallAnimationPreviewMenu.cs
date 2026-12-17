@@ -32,9 +32,6 @@ namespace Petble.EditorTools
                 return;
             }
 
-            var activity = Object.FindAnyObjectByType<BallActivity>();
-            if (activity != null && activity.IsActive) return;
-
             BallPawPassPreview.Create();
             EditorApplication.update -= AutoStartOnEditorUpdate;
             Debug.Log("BALL_PAW_PASS_PREVIEW_AUTO_STARTED: basic ball interaction is ready for review.");
@@ -51,13 +48,6 @@ namespace Petble.EditorTools
             if (!EditorApplication.isPlaying)
             {
                 Debug.LogError("Enter Play Mode before running Shibbi/Preview Ball Paw-Pass.");
-                return;
-            }
-
-            var activity = Object.FindAnyObjectByType<BallActivity>();
-            if (activity != null && activity.IsActive)
-            {
-                Debug.LogWarning("Stop the current Ball activity before previewing the paw-to-paw choreography.");
                 return;
             }
 
