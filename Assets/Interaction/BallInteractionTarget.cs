@@ -6,6 +6,7 @@ namespace Petble.Interaction
     {
         [SerializeField] private Transform visual;
         [SerializeField] private Renderer visualRenderer;
+        [SerializeField] private Renderer contactShadowRenderer;
         [SerializeField, Min(.1f)] private float visualDiameter=7;
         [SerializeField, Min(.01f)] private float visualSourceDiameter=1;
         [SerializeField, Min(16)] private float interactionRadius=92;
@@ -18,10 +19,12 @@ namespace Petble.Interaction
         public void SetVisible(bool value)
         {
             if (visualRenderer != null) visualRenderer.enabled = value;
+            if (contactShadowRenderer != null) contactShadowRenderer.enabled = value;
             var collider = GetComponent<Collider>();
             if (collider != null) collider.enabled = value;
         }
         public void Configure(Transform mesh, Renderer renderer) { visual=mesh; visualRenderer=renderer; ApplySize(); }
+        public void SetContactShadowRenderer(Renderer renderer) { contactShadowRenderer=renderer; }
         public void SetVisualDiameter(float diameter) { visualDiameter=Mathf.Max(.1f,diameter);ApplySize(); }
         public void SetVisualSourceDiameter(float diameter) { visualSourceDiameter=Mathf.Max(.01f,diameter);ApplySize(); }
         private void OnValidate() => ApplySize();

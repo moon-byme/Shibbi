@@ -78,9 +78,11 @@ Carinho e o tempo compartilhado de confirmação de 2 s são tratados em [Affect
 
 A mão contextual mantém dorso orientado, dedos para baixo e manga à direita. O gesto automático após confirmação é vertical, sem exigir trajetória da criança. A reação usa bases e pontas existentes das orelhas e retorna ao Idle; rig e clipes originais preservados. [Detalhes e evidências](AffectionActivity.md).
 
-### Reintegração da Bola — 13/12/2026
+### Reintegração da Bola — 17/12/2026
 
-A Bola foi reintegrada ao fluxo comum com uma nova bola de praia, preservando o protótipo antigo desativado. A atividade usa os tempos vigentes de 1,75 s no ícone e 2 s no alvo, bloqueia substituições durante convite/atividade, aceita solicitação manual durante o intervalo quando disponível e inicia o intervalo automático somente após o encerramento efetivo. O catálogo marca `play` como implementado após validação em Play Mode registrada em [BallActivity.md](BallActivity.md).
+A Bola foi reintegrada em código ao fluxo comum, preservando o prefab, a aparência e os recursos do protótipo. O preview não inicia sozinho nem opera em paralelo: `BallActivity` compõe `BallPawPassPreview`, `BallStandPoseController` e `BallReactionController` e usa o mesmo `DwellSelector`, HUD, convite pictográfico, pausa, cancelamento e progressão das demais atividades. A cadeia automática anterior foi retirada nesta refatoração: nenhuma atividade é iniciada automaticamente pelo scheduler da `main`, e a próxima sequência fica pendente da definição da usuária. A Bola permanece visível no quarto e solicitável pelo quinto ícone do HUD, mesmo quando `BallActivity` ainda não foi iniciada.
+
+O catálogo ainda mantém `play` como não implementado para o fluxo de produção até a validação do dwell e do rastreamento. A validação visual completa pela Game View, com gravação contínua e retorno a Idle, está registrada em [BallActivity.md](BallActivity.md), incluindo suas limitações.
 
 ### Cena somente com o quarto — 09/12/2026
 

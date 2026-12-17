@@ -16,7 +16,7 @@ namespace Petble.Activities
         private Rect safeArea;
         private Vector2 canvasSize;
         private readonly DwellSelector[] selectors=new DwellSelector[4];
-        public float Progress => Mathf.Max(selectors[0].Progress,Mathf.Max(selectors[1].Progress,Mathf.Max(selectors[2].Progress,selectors[3].Progress)));
+        public float Progress => Mathf.Max(Mathf.Max(selectors[0].Progress,selectors[1].Progress),Mathf.Max(selectors[2].Progress,selectors[3].Progress));
         public bool IsInside => selectors[0].IsInside||selectors[1].IsInside||selectors[2].IsInside||selectors[3].IsInside;
         public void UpdateInteraction(bool available,float seconds,bool prepareWhileBusy=false)
         {
@@ -60,8 +60,7 @@ namespace Petble.Activities
                 item.gameObject.SetActive(true);
             }
 
-            var ballItem=items[4];
-            var enabledItems=new[]{restItem,pawItem,affection,ballItem};
+            var enabledItems=new[]{restItem,pawItem,affection,items[4]};
             var needs=new[]{PetNeedType.Rest,PetNeedType.GivePaw,PetNeedType.Affection,PetNeedType.Play};
             for(int i=0;i<enabledItems.Length;i++)
             {
