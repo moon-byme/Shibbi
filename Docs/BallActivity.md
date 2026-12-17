@@ -4,7 +4,12 @@ Data da validação: 13/12/2026. Esta documentação descreve o estado técnico 
 
 ## Estado
 
-Bola está implementada no catálogo do MVP. A cena contém uma nova instância `PlayableBeachBall` e mantém a instância histórica `Ball` desativada. Música não foi implementada nesta etapa.
+A sequência da atividade Bola foi removida temporariamente do runtime enquanto
+o novo fluxo é definido. `RestActivityController` não instancia mais
+`BallActivity`, o catálogo marca `play` como não implementado e o alvo do HUD
+não inicia convites, permanências ou recompensas. A cena contém uma instância
+`PlayableBeachBall` para o preview visual independente; a instância histórica
+`Ball` permanece desativada. Música não foi implementada nesta etapa.
 
 Arquivos principais:
 
@@ -15,7 +20,7 @@ Arquivos principais:
 - `Assets/Interaction/Art/ShibbiBeachBall/beach_ball.blend`: fonte Blender fornecida para a nova bola.
 - `Assets/Interaction/Art/ShibbiBeachBall/beach_ball.glb`: exportação runtime do `.blend`, com a cor procedural convertida para textura compatível com o Unity.
 - `Assets/Interaction/Art/ShibbiBeachBall/ShibbiBeachBallMesh.asset`: malha runtime com 32 segmentos, 59 anéis e quatro submalhas de materiais.
-- `Assets/Activities/BallPlayModeValidationHarness.cs` e `Assets/Editor/ShibbiBallValidationMenu.cs`: roteiro técnico temporário acionado pelo menu `Shibbi/Validate Ball in Play Mode`; o objeto do harness não é salvo na cena.
+- `Assets/Editor/ShibbiBallValidationMenu.cs`: menu de validação mantido desativado enquanto a sequência permanece removida.
 
 ## Modelo e materiais
 
@@ -25,9 +30,14 @@ O tamanho visual runtime continua médio-grande (`visualDiameter` 9 no prefab), 
 
 ## Fluxo compartilhado
 
-O ícone `Activity-play` usa o mesmo `DwellSelector`, entrada e rearme do HUD. A solicitação infantil exige 1,75 s sobre o ícone. O alvo visível usa halo/progresso e exige 2 s de permanência. Clique, arraste, lançamento, ritmo e trajetória precisa não são necessários. A Bola não participa temporariamente da cadeia automática de atividades; a próxima sequência será definida em uma etapa posterior.
+O preview visual da Bola não depende do HUD, de `PetNeedsController` ou de
+`BallActivity`. Ele mantém a bola disponível para revisão sem convite, dwell,
+clique, arraste, lançamento, ritmo ou trajetória precisa. A sequência de
+interação será definida em uma etapa posterior.
 
-Enquanto o convite ou a atividade estão ativos, as demais atividades ficam bloqueadas. O preview visual da bola é independente de `BallActivity` e continua mesmo quando a atividade não foi iniciada. Quando `BallActivity` for solicitada manualmente, o corpo em Idle e os contratos compartilhados continuam válidos; após a reação, o alvo é ocultado, a tentativa termina e `RestActivityController` inicia o intervalo mínimo de 7 s. A solicitação manual continua permitida durante esse intervalo quando Shibi está disponível.
+Não há convite, atividade, pontuação ou recompensa da Bola no runtime neste
+incremento. O preview pode continuar mesmo quando nenhuma atividade da Bola
+está iniciada.
 
 Pausa congela a atividade; retomada exige rearme. Cancelamento, parada e perda de entrada limpam alvo, progresso, necessidade e reação. Uma perda de validade não conclui nem penaliza a tentativa. Cada tentativa tem um recibo único.
 
@@ -45,13 +55,10 @@ Em Play Mode, a solicitação de Dar patinha foi apresentada com o pictograma co
 
 ## Validação Play Mode
 
-O Console registrou `BALL_PLAYMODE_VALIDATION_PASS` no roteiro executado em 13/12/2026. O roteiro cobriu:
+O roteiro anterior de validação da atividade não é executado enquanto a
+sequência estiver removida.
 
-- solicitação infantil pelo alvo de ícone `Activity-play`;
-- alvo acessível, permanência de 2 s, confirmação única e reação;
-- cancelamento, pausa, retomada, perda de entrada, rearme e parada segura;
-- primeira recompensa (+5), repetição (+1), saldo crescente e encerramento real;
-- solicitação manual durante o intervalo e intervalo automático mínimo de 7 s;
-- bloqueio de atividade concorrente e retorno ao estado disponível.
-
-Também foi observado o fluxo visual no Game View com as cinco atividades no HUD. O roteiro não constitui validação clínica, não testa webcam/TrackingBridge/EEG e não substitui regressão clínica ou revisão ética. Os avisos históricos `NoSubscription` exibidos pelo ambiente não produziram falha do roteiro da Bola; não foram introduzidas alterações no quarto, câmera, Shibbi, rig ou materiais compartilhados.
+As observações históricas do Game View e do roteiro anterior não constituem
+validação desta sequência removida, validação clínica, integração
+webcam/TrackingBridge/EEG ou revisão ética. O quarto, a câmera, Shibi, o rig e
+os materiais compartilhados permanecem fora do escopo desta retirada.
