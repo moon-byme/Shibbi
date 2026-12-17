@@ -1,178 +1,114 @@
+using System;
+using Petble.Interaction;
 using UnityEngine;
 using UnityEngine.UI;
-using Petble.Interaction;
 
 namespace Petble.Activities
 {
-    // Runtime-only visual prototype for the first ball interaction step.
+    // Presentation owned by BallActivity. It is intentionally not self-starting.
     [DisallowMultipleComponent]
     public sealed class BallPawPassPreview : MonoBehaviour
     {
-        private enum Phase { AwaitingGrab, Carrying, Finished }
+        private enum Phase { Inactive, AwaitingGrab, Carrying, Throwing }
 
-        [SerializeField, Min(.2f)] private float grabDwellSeconds = 1f;
         [SerializeField] private Vector2 safeAreaMinNormalized = new Vector2(.18f, .10f);
         [SerializeField] private Vector2 safeAreaMaxNormalized = new Vector2(.82f, .48f);
         [SerializeField] private Vector2 initialBallScreenNormalized = new Vector2(.68f, .28f);
         [SerializeField, Min(0)] private float ballRotationDegreesPerSecond = 72f;
+        [SerializeField, Min(.1f)] private float throwSeconds = .9f;
+        [SerializeField, Min(.1f)] private float throwArcHeight = 2.3f;
 
         private BallInteractionTarget ball;
         private RestInterfaceView view;
         private PointerInputRouter pointer;
         private Camera activityCamera;
+        private Rigidbody rigidbody;
+        private Collider ballCollider;
+        private Renderer contactShadowRenderer;
+        private bool originalVisible, originalColliderEnabled, originalShadowEnabled;
+        private Vector3 originalPosition;
+        private Quaternion originalRotation;
+        private Vector3 carryPosition;
+        private float ballDepth;
+        private float throwClock;
+        private Vector3 throwDestination;
+        private Action throwCompleted;
+        private Phase phase;
+        private bool paused;
 
         private Image haloGlow;
         private Image haloRing;
+        private Image haloProgress;
         private RectTransform haloRoot;
         private Canvas haloCanvas;
-        private Texture2D ringTexture;
-        private Texture2D glowTexture;
+        private CanvasGroup haloGroup;
         private Sprite ringSprite;
         private Sprite glowSprite;
+        private Texture2D ringTexture;
+        private Texture2D glowTexture;
+        private float haloProgressValue;
+        private float haloOpacity;
 
-        private Renderer contactShadowRenderer;
-        private MaterialPropertyBlock contactShadowPropertyBlock;
-        private string contactShadowColorProperty;
-        private bool originalContactShadowVisible;
-        private Vector3 originalBallPosition;
-        private Quaternion originalBallRotation;
-        private Vector3 originalBallScale;
-        private bool originalBallVisible;
-        private bool originalColliderEnabled;
-        private bool haloVisible;
-        private Vector3 carryPosition;
-        private float ballDepth;
-        private float grabClock;
-        private Phase phase;
+        public bool IsConfigured => ball != null && view != null && pointer != null && activityCamera != null;
+        public bool IsCarrying => phase == Phase.Carrying;
+        public bool IsThrowing => phase == Phase.Throwing;
 
-        public bool IsRunning => phase != Phase.Finished;
-
-        public static BallPawPassPreview Create()
+        internal void Configure(BallInteractionTarget target, RestInterfaceView presentation)
         {
-            var preview = new GameObject("BallPawPassPreview").AddComponent<BallPawPassPreview>();
-            preview.StartPreview();
-            return preview;
+            ball = target;
+            view = presentation;
+            pointer = view != null ? view.Pointer : null;
+            activityCamera = view != null ? view.ActivityCamera : Camera.main;
+            if (activityCamera == null || ball == null || pointer == null) return;
+
+            originalPosition = ball.transform.position;
+            originalRotation = ball.transform.rotation;
+            originalVisible = ball.Available;
+            ballCollider = ball.GetComponent<Collider>();
+            originalColliderEnabled = ballCollider != null && ballCollider.enabled;
+            ballDepth = Mathf.Max(.1f, Vector3.Dot(originalPosition - activityCamera.transform.position, activityCamera.transform.forward));
+            CacheContactShadow();
+            rigidbody = ball.GetComponent<Rigidbody>();
+            if (rigidbody == null) rigidbody = ball.gameObject.AddComponent<Rigidbody>();
+            rigidbody.isKinematic = true;
+            rigidbody.useGravity = false;
+            rigidbody.detectCollisions = false;
+            rigidbody.interpolation = RigidbodyInterpolation.Interpolate;
+            phase = Phase.Inactive;
         }
 
-        private void StartPreview()
+        internal void BeginRequest()
         {
-            ball = FindAnyObjectByType<BallInteractionTarget>();
-            view = FindAnyObjectByType<RestInterfaceView>();
-            pointer = view != null ? view.Pointer : FindAnyObjectByType<PointerInputRouter>();
-            activityCamera = view != null ? view.ActivityCamera : Camera.main;
-            if (activityCamera == null) activityCamera = Camera.main;
-
-            if (ball == null || activityCamera == null || pointer == null)
-            {
-                Debug.LogError("BALL_PAW_PASS_PREVIEW_UNAVAILABLE: missing ball, camera or pointer.");
-                phase = Phase.Finished;
-                return;
-            }
-
-            originalBallPosition = ball.transform.position;
-            originalBallRotation = ball.transform.rotation;
-            originalBallScale = ball.transform.localScale;
-            originalBallVisible = ball.Available;
-            var collider = ball.GetComponent<Collider>();
-            originalColliderEnabled = collider != null && collider.enabled;
-            ballDepth = Mathf.Max(.1f, Vector3.Dot(originalBallPosition - activityCamera.transform.position,
-                activityCamera.transform.forward));
-            CacheAndLightenContactShadow();
-
+            if (!IsConfigured) return;
             ball.SetVisible(true);
-            DisableBallCollider();
+            rigidbody.isKinematic = true;
+            rigidbody.useGravity = false;
+            rigidbody.detectCollisions = false;
+            if (ballCollider != null) ballCollider.enabled = false;
             carryPosition = PointerWorld(initialBallScreenNormalized * new Vector2(Screen.width, Screen.height));
             ball.transform.position = carryPosition;
             CreateApprovedHalo();
             phase = Phase.AwaitingGrab;
-            grabClock = 0;
-            Debug.Log("BALL_PAW_PASS_PREVIEW_STARTED: ball visible; independent paw-pass preview is ready.");
+            paused = false;
+            throwClock = 0;
+            SetContactShadowVisible(true);
+            SetHalo(true);
+            SetDwellProgress(0);
         }
 
-        private void Update()
+        internal void SetDwellProgress(float value) => haloProgressValue = Mathf.Clamp01(value);
+
+        internal void Capture()
         {
-            if (phase == Phase.Finished) return;
-            float dt = Mathf.Min(.1f, Time.unscaledDeltaTime);
-            if (phase == Phase.AwaitingGrab) UpdateGrab(dt);
-            else if (phase == Phase.Carrying) UpdateCarry();
-        }
-
-        private void UpdateGrab(float dt)
-        {
-            if (!ReadPointer(out var screen) || !IsInsideBall(screen))
-            {
-                grabClock = 0;
-                SetHaloVisible(false);
-                return;
-            }
-
-            RotateBall(dt);
-            SetHaloVisible(true);
-            grabClock += dt;
-            if (grabClock < grabDwellSeconds) return;
-
+            if (phase != Phase.AwaitingGrab) return;
+            if (ReadPointer(out var screen)) carryPosition = PointerWorld(ClampToSafeArea(screen));
             phase = Phase.Carrying;
-            grabClock = 0;
             SetContactShadowVisible(false);
-            Debug.Log("BALL_PAW_PASS_PREVIEW_GRABBED: ball attached to the virtual paw; no Shibi animation was triggered.");
+            if (rigidbody != null) rigidbody.isKinematic = true;
+            SetHalo(false);
         }
 
-        private void UpdateCarry()
-        {
-            if (ReadPointer(out var screen))
-                carryPosition = PointerWorld(ClampToSafeArea(screen));
-            ball.transform.position = carryPosition;
-            RotateBall(Mathf.Min(.1f, Time.unscaledDeltaTime));
-        }
-
-        private void RotateBall(float dt)
-        {
-            if (ball != null && ballRotationDegreesPerSecond > 0)
-                ball.transform.Rotate(Vector3.up, ballRotationDegreesPerSecond * dt, Space.World);
-        }
-
-        private void LateUpdate()
-        {
-            if (phase == Phase.Finished || ball == null) return;
-            EnsureBallVisible();
-            UpdateHalo();
-        }
-
-        private void EnsureBallVisible()
-        {
-            if (ball.Available) return;
-            ball.SetVisible(true);
-            DisableBallCollider();
-            if (phase == Phase.Carrying) SetContactShadowVisible(false);
-        }
-
-        private void DisableBallCollider()
-        {
-            var collider = ball != null ? ball.GetComponent<Collider>() : null;
-            if (collider != null) collider.enabled = false;
-        }
-
-        private Vector3 PointerWorld(Vector2 screen)
-        {
-            return activityCamera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, ballDepth));
-        }
-
-        private Vector2 ClampToSafeArea(Vector2 screen)
-        {
-            Rect safe = Screen.safeArea;
-            Vector2 min = new Vector2(
-                Mathf.Lerp(safe.xMin, safe.xMax, Mathf.Clamp01(safeAreaMinNormalized.x)),
-                Mathf.Lerp(safe.yMin, safe.yMax, Mathf.Clamp01(safeAreaMinNormalized.y)));
-            Vector2 max = new Vector2(
-                Mathf.Lerp(safe.xMin, safe.xMax, Mathf.Clamp01(safeAreaMaxNormalized.x)),
-                Mathf.Lerp(safe.yMin, safe.yMax, Mathf.Clamp01(safeAreaMaxNormalized.y)));
-            float margin = Mathf.Max(90, ball.VisualDiameter * 10f);
-            min += Vector2.one * margin;
-            max -= Vector2.one * margin;
-            return new Vector2(Mathf.Clamp(screen.x, min.x, max.x), Mathf.Clamp(screen.y, min.y, max.y));
-        }
-
-        private bool ReadPointer(out Vector2 screen)
+        internal bool ReadPointer(out Vector2 screen)
         {
             screen = Vector2.zero;
             PointerSample sample = pointer != null ? pointer.ReadSample() : default;
@@ -181,39 +117,117 @@ namespace Petble.Activities
             return true;
         }
 
-        private bool IsInsideBall(Vector2 screen)
+        internal Vector2 ClampToSafeArea(Vector2 screen)
         {
-            if (view == null || !ball.ProjectArea(activityCamera, view.ActivityCanvas.scaleFactor, out var center, out var radii)) return false;
-            Vector2 delta = screen - center;
-            return delta.x * delta.x / (radii.x * radii.x) + delta.y * delta.y / (radii.y * radii.y) <= 1;
+            Rect safe = Screen.safeArea;
+            Vector2 min = new Vector2(Mathf.Lerp(safe.xMin, safe.xMax, safeAreaMinNormalized.x),
+                Mathf.Lerp(safe.yMin, safe.yMax, safeAreaMinNormalized.y));
+            Vector2 max = new Vector2(Mathf.Lerp(safe.xMin, safe.xMax, safeAreaMaxNormalized.x),
+                Mathf.Lerp(safe.yMin, safe.yMax, safeAreaMaxNormalized.y));
+            float margin = Mathf.Max(90, ball.VisualDiameter * 10f);
+            min += Vector2.one * margin;
+            max -= Vector2.one * margin;
+            return new Vector2(Mathf.Clamp(screen.x, min.x, max.x), Mathf.Clamp(screen.y, min.y, max.y));
         }
 
-        private void CacheAndLightenContactShadow()
+        internal void BeginThrow(Vector3 destination, Action completed)
         {
-            foreach (var candidate in ball.GetComponentsInChildren<Renderer>(true))
+            if (phase != Phase.Carrying || rigidbody == null) return;
+            throwDestination = destination;
+            throwCompleted = completed;
+            throwClock = 0;
+            phase = Phase.Throwing;
+            SetHalo(false);
+            SetContactShadowVisible(false);
+            ball.SetVisible(true);
+            if (ballCollider != null) ballCollider.enabled = true;
+            rigidbody.isKinematic = false;
+            rigidbody.useGravity = true;
+            rigidbody.detectCollisions = true;
+            rigidbody.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+            Vector3 displacement = throwDestination - ball.transform.position;
+            float time = Mathf.Max(.1f, throwSeconds);
+            Vector3 velocity = displacement / time + Vector3.up * (throwArcHeight / time);
+            rigidbody.AddForce(velocity, ForceMode.VelocityChange);
+            rigidbody.AddTorque(Vector3.up * 8f, ForceMode.VelocityChange);
+        }
+
+        internal void SetPaused(bool value)
+        {
+            paused = value;
+            if (rigidbody == null || phase != Phase.Throwing) return;
+            if (value) rigidbody.isKinematic = true;
+            else { rigidbody.isKinematic = false; rigidbody.useGravity = true; }
+        }
+
+        internal void ResetActivity()
+        {
+            if (rigidbody != null)
             {
-                if (candidate.transform.name == "ContactShadow")
+                rigidbody.isKinematic = true;
+                rigidbody.useGravity = false;
+                rigidbody.detectCollisions = false;
+                rigidbody.linearVelocity = Vector3.zero;
+                rigidbody.angularVelocity = Vector3.zero;
+            }
+            if (ball != null)
+            {
+                ball.transform.position = originalPosition;
+                ball.transform.rotation = originalRotation;
+                ball.SetVisible(originalVisible);
+                if (ballCollider != null) ballCollider.enabled = originalColliderEnabled;
+            }
+            SetContactShadowVisible(originalShadowEnabled);
+            DestroyHalo();
+            phase = Phase.Inactive;
+            paused = false;
+            throwCompleted = null;
+        }
+
+        private void Update()
+        {
+            if (paused || phase == Phase.Inactive) return;
+            float dt = Mathf.Min(.1f, Time.unscaledDeltaTime);
+            if (phase == Phase.Carrying && ReadPointer(out var screen))
+                carryPosition = PointerWorld(ClampToSafeArea(screen));
+            if (phase == Phase.Carrying)
+            {
+                ball.transform.position = carryPosition;
+                RotateBall(dt);
+            }
+            else if (phase == Phase.AwaitingGrab) RotateBall(dt);
+            else if (phase == Phase.Throwing)
+            {
+                throwClock += dt;
+                if (throwClock >= throwSeconds)
                 {
-                    contactShadowRenderer = candidate;
-                    break;
+                    phase = Phase.Carrying;
+                    throwCompleted?.Invoke();
+                    throwCompleted = null;
                 }
             }
+        }
 
-            if (contactShadowRenderer == null) return;
-            originalContactShadowVisible = contactShadowRenderer.enabled;
-            var material = contactShadowRenderer.sharedMaterial;
-            if (material == null) return;
-            if (material.HasProperty("_Color")) contactShadowColorProperty = "_Color";
-            else if (material.HasProperty("_BaseColor")) contactShadowColorProperty = "_BaseColor";
-            if (contactShadowColorProperty == null) return;
+        private void LateUpdate()
+        {
+            if (phase == Phase.Inactive || ball == null) return;
+            if (phase != Phase.Throwing) ball.SetVisible(true);
+            UpdateHalo();
+        }
 
-            contactShadowPropertyBlock = new MaterialPropertyBlock();
-            contactShadowRenderer.GetPropertyBlock(contactShadowPropertyBlock);
-            Color color = material.GetColor(contactShadowColorProperty);
-            Color lighter = Color.Lerp(color, Color.white, .28f);
-            lighter.a = color.a;
-            contactShadowPropertyBlock.SetColor(contactShadowColorProperty, lighter);
-            contactShadowRenderer.SetPropertyBlock(contactShadowPropertyBlock);
+        private void RotateBall(float dt)
+        {
+            if (ball != null && ballRotationDegreesPerSecond > 0)
+                ball.transform.Rotate(Vector3.up, ballRotationDegreesPerSecond * dt, Space.World);
+        }
+
+        private Vector3 PointerWorld(Vector2 screen) => activityCamera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, ballDepth));
+
+        private void CacheContactShadow()
+        {
+            foreach (var candidate in ball.GetComponentsInChildren<Renderer>(true))
+                if (candidate.transform.name == "ContactShadow") { contactShadowRenderer = candidate; break; }
+            originalShadowEnabled = contactShadowRenderer != null && contactShadowRenderer.enabled;
         }
 
         private void SetContactShadowVisible(bool value)
@@ -223,123 +237,104 @@ namespace Petble.Activities
 
         private void CreateApprovedHalo()
         {
+            if (haloRoot != null) return;
             haloCanvas = view.ActivityCanvas;
             var cursor = haloCanvas != null ? haloCanvas.transform.Find("PawCursor") : null;
             var glowSource = cursor != null ? cursor.Find("WarmGlow")?.GetComponent<Image>() : null;
             var ringSource = cursor != null ? cursor.Find("DwellTrack")?.GetComponent<Image>() : null;
+            ringSprite = ringSource != null ? ringSource.sprite : CreateRingSprite();
+            glowSprite = glowSource != null ? glowSource.sprite : CreateGlowSprite();
 
-            if (ringSource != null && ringSource.sprite != null)
-                ringSprite = ringSource.sprite;
-            else
-            {
-                ringTexture = new Texture2D(256, 256, TextureFormat.RGBA32, false)
-                    { name = "Ball preview approved halo", hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear };
-                var pixels = new Color32[256 * 256];
-                for (int y = 0; y < 256; y++)
-                for (int x = 0; x < 256; x++)
-                {
-                    float radius = new Vector2((x - 127.5f) / 128f, (y - 127.5f) / 128f).magnitude;
-                    float distance = Mathf.Abs(radius - .86f);
-                    byte alpha = (byte)(Mathf.Exp(-Mathf.Pow(distance / .035f, 2)) * 255f);
-                    pixels[y * 256 + x] = new Color32(255, 255, 255, alpha);
-                }
-                ringTexture.SetPixels32(pixels);
-                ringTexture.Apply(false, true);
-                ringSprite = Sprite.Create(ringTexture, new Rect(0, 0, 256, 256), Vector2.one * .5f, 256);
-            }
-
-            if (glowSource != null && glowSource.sprite != null)
-                glowSprite = glowSource.sprite;
-            else
-            {
-                glowTexture = new Texture2D(256, 256, TextureFormat.RGBA32, false)
-                    { name = "Ball preview approved halo glow", hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear };
-                var glowPixels = new Color32[256 * 256];
-                for (int y = 0; y < 256; y++)
-                for (int x = 0; x < 256; x++)
-                {
-                    float radius = new Vector2((x - 127.5f) / 128f, (y - 127.5f) / 128f).magnitude;
-                    byte alpha = (byte)(Mathf.Clamp01(Mathf.Exp(-Mathf.Pow(radius / .72f, 2)) * .36f) * 255f);
-                    glowPixels[y * 256 + x] = new Color32(255, 196, 55, alpha);
-                }
-                glowTexture.SetPixels32(glowPixels);
-                glowTexture.Apply(false, true);
-                glowSprite = Sprite.Create(glowTexture, new Rect(0, 0, 256, 256), Vector2.one * .5f, 256);
-            }
-
-            haloRoot = new GameObject("BallPreviewApprovedHalo", typeof(RectTransform)).GetComponent<RectTransform>();
+            haloRoot = new GameObject("BallActivityHalo", typeof(RectTransform)).GetComponent<RectTransform>();
             haloRoot.SetParent(haloCanvas.transform, false);
             haloRoot.SetAsFirstSibling();
-            haloGlow = CreateHaloImage("Glow", glowSprite, new Vector3(1, .75f, .28f));
-            haloGlow.rectTransform.sizeDelta = Vector2.one * 120;
-            haloRing = CreateHaloImage("Ring", ringSprite, new Vector3(1, .86f, .42f));
-            haloRing.rectTransform.sizeDelta = Vector2.one * 100;
-            SetHaloVisible(false);
+            haloGroup = haloRoot.gameObject.AddComponent<CanvasGroup>();
+            haloGroup.blocksRaycasts = false;
+            haloGlow = CreateHaloImage("Glow", glowSprite, new Color(1, .75f, .28f, .38f));
+            haloRing = CreateHaloImage("Ring", ringSprite, new Color(1, .86f, .42f, .9f));
+            haloProgress = CreateHaloImage("Progress", ringSprite, new Color(1, .98f, .75f, 1));
+            haloProgress.type = Image.Type.Filled;
+            haloProgress.fillMethod = Image.FillMethod.Radial360;
+            haloProgress.fillOrigin = (int)Image.Origin360.Top;
+            haloProgress.fillClockwise = true;
+            haloProgress.fillAmount = 0;
+            haloOpacity = 0;
         }
 
-        private Image CreateHaloImage(string name, Sprite sprite, Vector3 color)
+        private Image CreateHaloImage(string name, Sprite sprite, Color color)
         {
             var image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             image.transform.SetParent(haloRoot, false);
             image.rectTransform.anchorMin = image.rectTransform.anchorMax = new Vector2(.5f, .5f);
             image.sprite = sprite;
+            image.color = color;
             image.raycastTarget = false;
-            image.color = new Color(color.x, color.y, color.z, .5f);
+            image.preserveAspect = true;
             return image;
         }
 
-        private void SetHaloVisible(bool value)
+        private void SetHalo(bool value)
         {
-            haloVisible = value;
-            if (haloRing != null) haloRing.enabled = value;
-            if (haloGlow != null) haloGlow.enabled = value;
+            if (value) CreateApprovedHalo();
+            haloOpacity = value ? 1 : 0;
         }
 
         private void UpdateHalo()
         {
-            if (!haloVisible || haloRing == null || haloGlow == null) return;
+            if (haloRoot == null || haloCanvas == null || ball == null) return;
             Vector3 screen = activityCamera.WorldToScreenPoint(ball.transform.position);
             Camera canvasCamera = haloCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : haloCanvas.worldCamera;
-            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(haloCanvas.transform as RectTransform, screen, canvasCamera, out var local)) return;
-            haloRoot.anchoredPosition = local;
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(haloCanvas.transform as RectTransform, screen, canvasCamera, out var local))
+                haloRoot.anchoredPosition = local;
             float radius = 92;
-            if (view != null && ball.ProjectArea(activityCamera, haloCanvas.scaleFactor, out _, out var radii)) radius = Mathf.Max(58, radii.x);
-            float progress = phase == Phase.AwaitingGrab ? Mathf.Clamp01(grabClock / Mathf.Max(.01f, grabDwellSeconds)) : 1f;
+            if (ball.ProjectArea(activityCamera, haloCanvas.scaleFactor, out _, out var radii)) radius = Mathf.Max(58, radii.x);
             haloGlow.rectTransform.sizeDelta = Vector2.one * radius * 2.34f;
             haloRing.rectTransform.sizeDelta = Vector2.one * radius * 2.0f;
-            haloRing.color = new Color(1, .86f, .42f, Mathf.Lerp(.62f, .98f, progress));
-            haloGlow.color = new Color(1, .75f, .28f, Mathf.Lerp(.18f, .56f, progress));
+            haloProgress.rectTransform.sizeDelta = Vector2.one * radius * 1.94f;
+            haloProgress.fillAmount = haloProgressValue;
+            haloGroup.alpha = Mathf.MoveTowards(haloGroup.alpha, haloOpacity, Time.unscaledDeltaTime / .16f);
         }
 
-        private void RestorePreview()
+        private Sprite CreateRingSprite()
         {
-            if (ball != null)
+            ringTexture = new Texture2D(256, 256, TextureFormat.RGBA32, false) { name = "Ball activity halo ring", hideFlags = HideFlags.HideAndDontSave };
+            var pixels = new Color32[256 * 256];
+            for (int y = 0; y < 256; y++) for (int x = 0; x < 256; x++)
             {
-                ball.transform.position = originalBallPosition;
-                ball.transform.rotation = originalBallRotation;
-                ball.transform.localScale = originalBallScale;
-                ball.SetVisible(originalBallVisible);
-                var collider = ball.GetComponent<Collider>();
-                if (collider != null) collider.enabled = originalColliderEnabled;
+                float radius = new Vector2((x - 127.5f) / 128f, (y - 127.5f) / 128f).magnitude;
+                float distance = Mathf.Abs(radius - .86f);
+                pixels[y * 256 + x] = new Color32(255, 255, 255, (byte)(Mathf.Exp(-Mathf.Pow(distance / .035f, 2)) * 255f));
             }
-            SetContactShadowVisible(originalContactShadowVisible);
-            if (contactShadowRenderer != null) contactShadowRenderer.SetPropertyBlock(null);
+            ringTexture.SetPixels32(pixels); ringTexture.Apply(false, true);
+            return Sprite.Create(ringTexture, new Rect(0, 0, 256, 256), Vector2.one * .5f, 256);
+        }
+
+        private Sprite CreateGlowSprite()
+        {
+            glowTexture = new Texture2D(256, 256, TextureFormat.RGBA32, false) { name = "Ball activity halo glow", hideFlags = HideFlags.HideAndDontSave };
+            var pixels = new Color32[256 * 256];
+            for (int y = 0; y < 256; y++) for (int x = 0; x < 256; x++)
+            {
+                float radius = new Vector2((x - 127.5f) / 128f, (y - 127.5f) / 128f).magnitude;
+                pixels[y * 256 + x] = new Color32(255, 196, 55, (byte)(Mathf.Clamp01(Mathf.Exp(-Mathf.Pow(radius / .72f, 2)) * .36f) * 255f));
+            }
+            glowTexture.SetPixels32(pixels); glowTexture.Apply(false, true);
+            return Sprite.Create(glowTexture, new Rect(0, 0, 256, 256), Vector2.one * .5f, 256);
+        }
+
+        private void DestroyHalo()
+        {
             if (haloRoot != null) Destroy(haloRoot.gameObject);
+            haloRoot = null; haloGroup = null; haloGlow = null; haloRing = null; haloProgress = null;
             if (ringTexture != null) Destroy(ringTexture);
             if (glowTexture != null) Destroy(glowTexture);
-            if (glowSprite != null && glowSprite.texture != null && glowSprite.texture.hideFlags == HideFlags.HideAndDontSave) Destroy(glowSprite);
-            if (ringSprite != null && ringSprite.texture != null && ringSprite.texture.hideFlags == HideFlags.HideAndDontSave) Destroy(ringSprite);
-            Debug.Log("BALL_PAW_PASS_PREVIEW_FINISHED: restored ball, halo and TailWag ownership.");
-            Destroy(gameObject);
+            ringTexture = null; glowTexture = null; ringSprite = null; glowSprite = null;
         }
 
         private void OnDisable()
         {
-            if (phase != Phase.Finished)
-            {
-                phase = Phase.Finished;
-                RestorePreview();
-            }
+            ResetActivity();
+            if (rigidbody != null) Destroy(rigidbody);
         }
     }
 }

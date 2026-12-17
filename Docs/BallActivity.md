@@ -1,64 +1,124 @@
-# Bola — reintegração do MVP
+# Bola — integração do fluxo comum
 
-Data da validação: 13/12/2026. Esta documentação descreve o estado técnico do incremento; não é evidência de eficácia clínica nem de integração BCI/EEG.
+Atualização: 17/12/2026. Este documento descreve a implementação em código e
+separa o que foi verificado em Play Mode do que ainda depende de validação
+visual. Não é evidência de eficácia clínica, de integração BCI/EEG ou de
+segurança para uso com crianças.
 
-## Estado
+## Estado atual
 
-A sequência da atividade Bola foi removida temporariamente do runtime enquanto
-o novo fluxo é definido. `RestActivityController` não instancia mais
-`BallActivity`, o catálogo marca `play` como não implementado e o alvo do HUD
-não inicia convites, permanências ou recompensas. A cena contém uma instância
-`PlayableBeachBall` para o preview visual independente; a instância histórica
-`Ball` permanece desativada. Música não foi implementada nesta etapa.
+`BallActivity` voltou a ser instanciada pelo `RestActivityController` e é a
+única dona do ciclo da Bola. A cadeia automática é:
 
-Arquivos principais:
+`Descanso → Dar patinha → Carinho → Bola → Descanso`.
 
-- `Assets/Activities/BallActivity.cs`: estado da atividade, convite, permanência, pausa, cancelamento, recompensa e encerramento.
-- `Assets/Activities/BallReactionController.cs`: prontidão e reação curta sem deslocamento da raiz.
-- `Assets/Interaction/ShibbiBeachBall.prefab`: alvo, malha visível única e `SphereCollider` trigger levemente maior.
-- O prefab inclui uma sombra de contato oval e suave, derivada de `Assets/Activities/Art/Glow.png`, para ancorar a bola no tapete; a instância visual `Beach+Ball` da `SampleScene` também possui `BeachBallContactShadow_EditorPreview` salvo fora do Play Mode.
-- `Assets/Interaction/Art/ShibbiBeachBall/beach_ball.blend`: fonte Blender fornecida para a nova bola.
-- `Assets/Interaction/Art/ShibbiBeachBall/beach_ball.glb`: exportação runtime do `.blend`, com a cor procedural convertida para textura compatível com o Unity.
-- `Assets/Interaction/Art/ShibbiBeachBall/ShibbiBeachBallMesh.asset`: malha runtime com 32 segmentos, 59 anéis e quatro submalhas de materiais.
-- `Assets/Editor/ShibbiBallValidationMenu.cs`: menu de validação mantido desativado enquanto a sequência permanece removida.
+A criança também pode solicitar Bola por permanência de 1,75 s no quinto ícone
+do HUD. O convite pictográfico bloqueia substituições; a confirmação do alvo
+usa 2 s, sem clique. O catálogo mantém `play` como não implementado até a
+validação completa, para não apresentar uma atividade como pronta antes da
+evidência correspondente.
 
-## Modelo e materiais
+Estados explícitos:
 
-A apresentação ativa usa `beach_ball.glb`, exportado do `.blend` fornecido e importado pelo glTFast. A textura `beach_ball_base_color.png` preserva o padrão colorido procedural em um material runtime compatível; os objetos auxiliares do `.blend`, como câmera e luz, não são instanciados na cena. Os materiais da bola visível também recebem uma configuração opaca, sem transmissão/metalicidade e com rugosidade moderada, para evitar gradientes escuros excessivos sem remover as faixas coloridas. A sombra de contato é um quad transparente separado: no prefab, é desativado junto com a bola durante o runtime quando a atividade não está disponível; na instância decorativa da `SampleScene`, fica salvo como prévia de edição. A antiga malha procedural permanece no projeto como fallback de autoria, mas não é mais referenciada pelo prefab ativo.
+`Idle`, `AwaitingGrab`, `Carrying`, `StandingUp`, `ReadyToThrow`, `Throwing`,
+`Reacting`, `ReturningToIdle`, `Finished`, `Paused` e `Unavailable`.
 
-O tamanho visual runtime continua médio-grande (`visualDiameter` 9 no prefab), normalizado a partir dos bounds da malha importada; o collider trigger tem raio 4,74, ligeiramente acima do raio visível. O pictograma da Bola usa escala própria de 0,50 do menor lado interno do balão, independente do tamanho físico. A imagem `internal_ground_ao_texture.jpeg` continua apenas como referência de chão e não é incorporada ao prefab.
+## Componentes e responsabilidades
 
-## Fluxo compartilhado
+- `Assets/Activities/BallActivity.cs`: autorização, convite, dwell, posse,
+  detecção de deslocamento intencional, recompensa única, pausa, cancelamento,
+  perda de entrada e encerramento.
+- `Assets/Activities/BallPawPassPreview.cs`: apresentação pertencente à
+  atividade; preserva o prefab, a malha, a rotação, o halo dourado e a sombra de
+  contato. Não inicia sozinho.
+- `Assets/Activities/BallStandPoseController.cs`: camada procedural reversível
+  com quatro momentos autorais, sem deslocar ou escalar a raiz do Shibi.
+- `Assets/Activities/BallReactionController.cs`: TailWag e reação curta
+  aditiva, sem reescrever o Animator ou seus clipes existentes.
+- `Assets/Interaction/ShibbiBeachBall.prefab`: alvo, malha runtime e collider
+  existentes; o Rigidbody usado no lançamento é criado em runtime para não
+  alterar referências serializadas do prefab.
+- `Assets/Activities/RestActivityController.cs` e `PetHud.cs`: reintegração ao
+  scheduler, ao intervalo de 7 s, ao bloqueio de concorrência e aos cinco
+  ícones.
 
-O preview visual da Bola não depende do HUD, de `PetNeedsController` ou de
-`BallActivity`. Ele mantém a bola disponível para revisão sem convite, dwell,
-clique, arraste, lançamento, ritmo ou trajetória precisa. A sequência de
-interação será definida em uma etapa posterior.
+## Captura e posse
 
-Não há convite, atividade, pontuação ou recompensa da Bola no runtime neste
-incremento. O preview pode continuar mesmo quando nenhuma atividade da Bola
-está iniciada.
+Durante `AwaitingGrab`, o alvo é apresentado em uma área segura do tapete. O
+halo acompanha a projeção 3D do centro e do raio visual da bola, aparece antes
+da entrada da patinha e preenche com o mesmo `DwellSelector` de 2 s. Ao
+confirmar:
 
-Pausa congela a atividade; retomada exige rearme. Cancelamento, parada e perda de entrada limpam alvo, progresso, necessidade e reação. Uma perda de validade não conclui nem penaliza a tentativa. Cada tentativa tem um recibo único.
+1. a sombra de contato é ocultada;
+2. o collider fica desativado durante a posse;
+3. a bola continua 3D, gira e acompanha a posição válida da entrada;
+4. a pose de levantar começa e termina antes de liberar `ReadyToThrow`.
 
-## Recompensas e reação
+Perda de validade da entrada não conclui a atividade, não atribui fracasso e
+exige uma nova amostra válida. O movimento não exige clique, arraste ou gesto
+fino.
 
-A primeira conclusão concede 5 patinhas; repetições concedem 1. O crédito ocorre uma única vez ao fim da resposta da Bola e é separado de `activity_ended`. A animação das patinhas continua sendo enviada ao indicador depois de 25, sem aumentar a barra além de 100%.
+## Levantar e lançar
 
-Durante a prontidão, Shibi permanece em Idle com LookAround ocasional e TailWag discreto. A resposta usa pequenas rotações aditivas do peito, cabeça, ombros e cotovelos existentes, com retorno suave ao Idle. Não usa Roll, salto completo nem deslocamento da raiz.
+`BallStandPoseController` mantém o Animator em Idle e aplica rotações locais
+temporárias em pelve, peito, quadris, joelhos e tornozelos. A curva temporal
+separa sentado, inclinação, quadril elevado e em pé. O retorno restaura as
+rotações originais antes de liberar o próximo convite.
 
-## Halo de Dar patinha
+Em `ReadyToThrow`, a atividade aceita deslocamento amplo na direção projetada
+do Shibi. A direção e a velocidade são filtros complementares; uma zona de
+permanência assistida também pode concluir a intenção sem exigir precisão. O
+lançamento só fica habilitado depois da pose em pé.
 
-A revisão vigente usa um anel circular dourado no plano horizontal do chão, com raio visual de 0,28 unidade Unity, centrado na projeção de contato de `LF_toes_jnt.109`. A perspectiva pode achatá-lo levemente, mas ele não flutua nem atravessa a malha das patas. A área real permanece independente da contração visual, com margem de interação equivalente a 78 x 62 px e raio de mundo de 0,40 unidade; a referência anexada foi usada somente para posição e formato, sem copiar a marcação vermelha como cor final.
+O Rigidbody permanece cinemático durante a posse. No lançamento, torna-se
+dinâmico, usa gravidade, `ContinuousSpeculative` e recebe velocidade com
+`ForceMode.VelocityChange`. O destino é calculado pela câmera com a conversão
+de espaço de tela/mundo e a bola não é ocultada para simular o arco. O período
+de lançamento é limitado e a atividade restaura a bola ao finalizar ou
+cancelar.
 
-Em Play Mode, a solicitação de Dar patinha foi apresentada com o pictograma contextual e o alvo ficou disponível para permanência; a mudança de posição não altera o fluxo comum, o rearme ou o alcance acessível.
+Referências consultadas para esse contrato técnico:
 
-## Validação Play Mode
+- [Rigidbody.isKinematic — Unity 6](https://docs.unity3d.com/ja/current/ScriptReference/Rigidbody-isKinematic.html)
+- [Rigidbody.AddForce — Unity 6](https://docs.unity3d.com/jp/current/ScriptReference/Rigidbody.AddForce.html)
+- [ForceMode — Unity 6](https://docs.unity3d.com/cn/6000.0/ScriptReference/ForceMode.html)
+- [Camera.ScreenToWorldPoint e WorldToScreenPoint — Unity 6](https://docs.unity3d.com/kr/6000.0/ScriptReference/Camera.html)
+- [Modos de detecção contínua de colisão — Unity 6](https://docs.unity3d.com/ja/6000.0/Manual/physics-optimization-cpu-rigidbody-collision-modes.html)
 
-O roteiro anterior de validação da atividade não é executado enquanto a
-sequência estiver removida.
+## Recompensa e encerramento
 
-As observações históricas do Game View e do roteiro anterior não constituem
-validação desta sequência removida, validação clínica, integração
-webcam/TrackingBridge/EEG ou revisão ética. O quarto, a câmera, Shibi, o rig e
-os materiais compartilhados permanecem fora do escopo desta retirada.
+A recompensa só é creditada depois de `throw_completed`, uma vez por tentativa:
+5 patinhas na primeira conclusão e 1 nas repetições. `activity_completed`,
+`reward_granted` e `activity_ended` permanecem eventos separados. O retorno ao
+Idle é concluído antes de `BeginFreeInterval`; nenhuma nova atividade substitui
+o lançamento ou a reação em curso.
+
+Pausa congela a seleção e o lançamento; retomada exige rearme do dwell. Stop,
+cancelamento e desativação restauram cursor, alvo, sombra, Rigidbody, pose,
+necessidade e reação. O atalho `B` solicita a atividade apenas para testes do
+operador; o atalho `T` é um fallback técnico para testar o lançamento. A
+interação prevista para a criança não depende desses atalhos.
+
+## Validação
+
+Verificado até o momento:
+
+- compilação do Unity Editor sem erro de compilação;
+- cena carregada em Play Mode sem erro de execução observado;
+- HUD exibindo os cinco ícones, inclusive Bola;
+- convite automático inicial de Descanso visível.
+
+Ainda pendente, antes de mudar `ActivityCatalog.play` para implementado:
+
+- convite automático Carinho → Bola e solicitação manual por dwell;
+- halo 3D antes da patinha, progresso de 2 s e captura única;
+- bola acompanhando a posse e quatro momentos da pose em pé;
+- deslocamento intencional sem clique, rejeição de ruído e perda de entrada;
+- arco, rotação, colisão/limite espacial, reação e retorno sentado;
+- primeira recompensa, repetição, pausa, cancelamento, stop e regressão de
+  Descanso, Dar patinha, Carinho e HUD.
+
+A última captura disponível mostrou a cena e os cinco ícones, mas a instância da
+Bola estava em `Unavailable` antes da recuperação do alvo serializado. Essa
+captura não é usada como validação do fluxo funcional. Gravação contínua e
+quatro capturas autorais do Play Mode ainda não foram anexadas.
