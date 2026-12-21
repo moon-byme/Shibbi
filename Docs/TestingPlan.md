@@ -1,5 +1,25 @@
 # Plano de testes e evidências — Shibbi
 
+## Execução e cobertura por atividade
+
+Execute `pwsh -File AgentScripts/TestProgression.ps1` na raiz. O script compila o modelo C# de produção em memória e percorre 120 ordens de conclusão com catálogos sintéticos. Cada ordem testa recibos duplicados, repetições, saldo acima de 25 e bloqueio com uma atividade indisponível.
+
+No Test Runner, salve as cenas e execute EditMode. Os cinco casos de CatalogTests leem o catálogo real. ActivityFlowTests entra em Play Mode, carrega SampleScene e usa entrada sintética para simular ausência de resposta, perda, rearme, pausa, cancelamento e nova tentativa. Inspecione os PNGs e events.json de cada execução em `Artifacts/Flows/<atividade>/<execução>`. Exija ordem de eventos, crédito único, Idle e revisão visual antes de aprovar. Uma captura próxima de 100% não prova que o último quadro apareceu.
+
+| Atividade | Evidência a revisar | Limite |
+|---|---|---|
+| Descanso | Balão, tapete, acomodação lateral, oito Z, despertar | Conferir também ValidateRestFlowEvidence |
+| Dar patinha | Halo, mão, contato e Hold antes do crédito | Conferir alinhamento quadro a quadro |
+| Carinho | Mão dorsal, movimento vertical, cabeça, olhos e cauda | Idle corporal pode coexistir com a reação |
+| Bola | Catálogo e bloqueio de pontos | O fluxo novo de posse e contato depende da versão da atividade ausente nesta PR |
+| Música | Catálogo e bloqueio de pontos | Faltam alvos, som e testes de volume e silêncio |
+
+Para cada atividade, repetir por ícone e convite espontâneo em 800×600, 1280×720, 1920×1080 e 720×1280. Registrar tamanho real, sobreposição, alcance, animação e patinhas. Interromper separadamente no convite, progresso, reação e retorno com pausa, stop, cancelamento e desconexão. Verificar restauração, ausência de crédito adicional e intervalo mínimo de sete segundos. Estes casos adicionais exigem execução própria.
+
+A entrada por câmera depende do adaptador real. Verificar lateralidade, calibração independente, latência, oclusão e reconexão sem salvar vídeo. Manter avaliação clínica separada e supervisionada, sujeita à aprovação ética.
+
+O workflow ainda depende de autorização para publicação no GitHub. Um job ignorado não conta como execução.
+
 Este plano transforma a validação do MVP em uma combinação de regras automatizadas,
 integração Unity, observação visual e preflight de artefatos. Nenhuma camada substitui
 as outras: um teste verde não prova a aparência, e uma captura bonita não prova a ordem
