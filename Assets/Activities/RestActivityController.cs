@@ -83,7 +83,7 @@ namespace Petble.Activities
             else if(State==RestActivityState.AwaitingSelection)
             {
                 if(needs.ActiveNeed!=PetNeedType.Rest){Cancel();return;}
-                if(!selector.IsSelecting&&needs.ThoughtBubble.Opacity>=.99f)selector.BeginSelection();
+                if(!selector.IsSelecting&&(requestOrigin=="child_initiated"||needs.ThoughtBubble.Opacity>=.99f))selector.BeginSelection();
             }
             else if(State==RestActivityState.EnteringRest)
             {
@@ -163,7 +163,7 @@ namespace Petble.Activities
         {
             if((affection!=null&&affection.IsActive)||(givePaw!=null&&givePaw.IsActive)||(!fromMenu&&cooldown>0)||(State!=RestActivityState.Preparing&&State!=RestActivityState.Resting&&State!=RestActivityState.Cancelled&&State!=RestActivityState.Awake))return false;
             if(!pose.Ready||(!pose.IsIdle&&!pose.IsResting)||!selector.HasConfiguration||State==RestActivityState.Resting)return false;
-            if(!needs.TryRequest(PetNeedType.Rest))return false;
+            if(!needs.TryRequest(PetNeedType.Rest,null,!fromMenu))return false;
             requestOrigin=fromMenu?"child_initiated":origin??"automatic";
             AttemptId=Guid.NewGuid().ToString("N");completed=false;settled=0;
             target.SetVisible(true);State=RestActivityState.AwaitingSelection;Log("request_presented");return true;

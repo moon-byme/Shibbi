@@ -39,7 +39,8 @@ namespace Petble.Tests.EditMode
         {
             public Vector2 Point = Outside;
             public bool Valid = true;
-            public PointerSample ReadSample() => new PointerSample(Point, Time.realtimeSinceStartupAsDouble,
+            public double Age;
+            public PointerSample ReadSample() => new PointerSample(Point, Time.realtimeSinceStartupAsDouble - Age,
                 Valid, PointerDataKind.SyntheticTest, "flow-test");
         }
 
@@ -76,6 +77,75 @@ namespace Petble.Tests.EditMode
         [UnityTest] public IEnumerator Rest() => Exercise("rest");
         [UnityTest] public IEnumerator GivePaw() => Exercise("give-paw");
         [UnityTest] public IEnumerator Affection() => Exercise("affection");
+
+        [UnityTest] public IEnumerator RestIcon() => ExerciseIcon("rest");
+        [UnityTest] public IEnumerator GivePawIcon() => ExerciseIcon("give-paw");
+        [UnityTest] public IEnumerator AffectionIcon() => ExerciseIcon("affection");
+        [UnityTest] public IEnumerator BallIcon() => ExerciseIcon("play");
+
+        [UnityTest] public IEnumerator DisableDuringRest() => ExerciseIcon("rest", true);
+        [UnityTest] public IEnumerator DisableDuringGivePaw() => ExerciseIcon("give-paw", true);
+        [UnityTest] public IEnumerator DisableDuringAffection() => ExerciseIcon("affection", true);
+        [UnityTest] public IEnumerator DisableDuringBall() => ExerciseIcon("play", true);
+
+        static IEnumerator ExerciseIcon(string id, bool disable = false)
+        {
+            var session = Find<RestActivityController>();
+            var needs = Find<PetNeedsController>();
+            var input = new InputSource();
+            Find<PointerInputRouter>().SetSource(input);
+            session.Cancel();
+            var icon = (RectTransform)Find<RestInterfaceView>().transform.Find("ShibiPanel/Activity-" + id);
+            Assert.IsNotNull(icon, id);
+            var menu = icon.GetComponent<DwellSelector>();
+            if (id == "play" && session.GetComponent("BallActivity") == null)
+            {
+                Assert.IsNull(menu, "Ball icon must be inert without an activity");
+                Assert.Ignore("BallActivity unavailable in this build");
+            }
+            Assert.IsNotNull(menu, id);
+            Assert.AreEqual(1.75f, menu.DwellSeconds, .001f);
+            yield return Until(() => menu.IsArmed, "icon ready " + id);
+            Vector2 center = RectTransformUtility.WorldToScreenPoint(null, icon.TransformPoint(icon.rect.center));
+            var point = new Vector2(center.x / Screen.width, center.y / Screen.height);
+            input.Point = point;
+            yield return Until(() => menu.Progress > .2f, "partial icon");
+            input.Age = 1;
+            yield return Until(() => !menu.IsArmed && menu.Progress == 0, "discard stale sample");
+            input.Age = 0;
+            yield return new WaitForSecondsRealtime(2);
+            Assert.IsNull(needs.ActiveNeed);
+            Assert.AreEqual(0, menu.Progress);
+            input.Point = Outside;
+            yield return Until(() => menu.IsArmed, "leave after stale sample");
+            input.Point = point;
+            yield return Until(() => needs.ActiveNeed.HasValue, "icon request " + id);
+            var request = session.EventLog.Records.Last(e => e.eventName == "request_presented");
+            Assert.AreEqual(id, request.activityId);
+            Assert.AreEqual("child_initiated", request.requestOrigin);
+            bool bubble = needs.ThoughtBubble.IsRequested || needs.ThoughtBubble.IsVisible;
+            input.Point = Outside;
+            yield return Until(() => session.Selector.IsArmed, "target ready");
+            Assert.AreEqual(2f, session.Selector.DwellSeconds, .001f);
+            var paw = Find<GivePawActivity>();
+            var affection = Find<AffectionActivity>();
+            if (disable)
+            {
+                session.enabled = false;
+                yield return new WaitForSecondsRealtime(2.2f);
+                Assert.IsFalse(paw.IsActive || affection.IsActive, "Activity still active after session disable");
+                Assert.IsFalse(needs.ThoughtBubble.IsVisible);
+                Assert.IsFalse(menu.IsSelecting, "Menu still accepts input");
+            }
+            else if (paw.IsActive) paw.Cancel();
+            else if (affection.IsActive) affection.Cancel();
+            else session.Cancel();
+            yield return Until(() => !needs.ActiveNeed.HasValue && !session.Selector.IsSelecting, "cancel");
+            Assert.IsFalse(session.EventLog.Records.Any(e => e.attemptId == request.attemptId &&
+                (e.eventName == "selection_completed" || e.eventName == "reward_granted")));
+            Assert.AreEqual(0, Find<ProgressionController>().Model.Total);
+            Assert.IsFalse(bubble, "A manual request should only show the halo");
+        }
 
         static IEnumerator Exercise(string id)
         {
@@ -130,6 +200,8 @@ namespace Petble.Tests.EditMode
                     {
                         input.Valid = false;
                         yield return Until(() => !selector.IsArmed && selector.Progress == 0, "loss");
+                        yield return new WaitForSecondsRealtime(2.2f);
+                        Assert.AreEqual(0, Count("selection_completed"));
                         input.Valid = true;
                         yield return new WaitForSecondsRealtime(.3f);
                         Assert.AreEqual(0, selector.Progress);
@@ -141,6 +213,8 @@ namespace Petble.Tests.EditMode
                         yield return new WaitForSecondsRealtime(2.2f);
                         Assert.AreEqual(0, Count("selection_completed"));
                         pause(false);
+                        yield return new WaitForSecondsRealtime(2.2f);
+                        Assert.AreEqual(0, Count("selection_completed"), "Resume must require exit");
                         cancel();
                         yield return null;
                         Assert.AreEqual(0, Count("reward_granted"));
