@@ -2,6 +2,14 @@
 
 ## Execução e cobertura por atividade
 
+### Registro de 23/12/2026
+
+Na cópia local de desenvolvimento, com alterações de Bola ainda ausentes da base desta PR, o Unity 6000.6.3f1 passou em 24 de 25 testes. AffectionIcon excedeu o tempo e passou isoladamente. O resultado permanece intermitente. Os testes de enquadramento de Dar patinha e Carinho passaram em 1920×1080, 1280×720, 800×600 e 720×1280.
+
+Execute `pwsh -File AgentScripts/TestDwell.ps1` em processo separado. Foram aprovados 336 casos com relógio, tela, alvo e entrada simulados, usando DwellSelector de produção. Não há renderização nem webcam nessa execução.
+
+O roteiro externo `ValidateBallContact.WithTestCatalog` exige a versão de desenvolvimento com BallActivity, BallPawPassPreview e Play_Bow, fora desta PR. Executar somente em Play Mode com sessão nova. Ele habilita play numa cópia temporária do catálogo e restaura o original ao final. As 21 verificações do fluxo passaram, mas a captura na pose final mostrou Shibi sentado. O novo teste adicional reprovou. Deslocamento máximo de 0,132 unidade em 121 ossos para altura de 27,182 unidades. O limite técnico exploratório de 5% detecta movimento insuficiente e não aprova a pose por si só. Revisar início, meio e fim antes de liberar Bola. Os arquivos locais ficam em `Artifacts/BallInteraction`.
+
 Execute `pwsh -File AgentScripts/TestProgression.ps1` na raiz. O script compila o modelo C# de produção em memória e percorre 120 ordens de conclusão com catálogos sintéticos. Cada ordem testa recibos duplicados, repetições, saldo acima de 25 e bloqueio com uma atividade indisponível.
 
 No Test Runner, salve as cenas e execute EditMode. Os cinco casos de CatalogTests leem o catálogo real. ActivityFlowTests entra em Play Mode, carrega SampleScene e usa entrada sintética para simular ausência de resposta, perda, rearme, pausa, cancelamento e nova tentativa. Inspecione os PNGs e events.json de cada execução em `Artifacts/Flows/<atividade>/<execução>`. Exija ordem de eventos, crédito único, Idle e revisão visual antes de aprovar. Uma captura próxima de 100% não prova que o último quadro apareceu.
