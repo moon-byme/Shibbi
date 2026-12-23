@@ -178,7 +178,11 @@ namespace Petble.Tests.EditMode
             session.Cancel();
             var folder = Path.Combine("Artifacts", "Flows", id, Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
-            void Capture(string name) => ScreenCapture.CaptureScreenshot(Path.Combine(folder, name + ".png"));
+            void Capture(string name)
+            {
+                File.WriteAllText(Path.Combine(folder, name + ".json"), session.EventLog.ToJson());
+                ScreenCapture.CaptureScreenshot(Path.Combine(folder, name + ".png"));
+            }
             try
             {
                 for (int round = 0; round < 2; round++)
