@@ -64,7 +64,10 @@ namespace Petble.Tests.EditMode
                 if (UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).isDirty)
                     Assert.Ignore("Save open scenes before running this suite.");
             yield return new EnterPlayMode();
-            yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("SampleScene");
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "SampleScene")
+                yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("SampleScene");
+            yield return Until(() => Find<RestInterfaceView>() != null &&
+                Find<RestInterfaceView>().transform.Find("ShibiPanel/Activity-rest") != null, "HUD initialization", 30);
             yield return null;
         }
 
@@ -226,9 +229,19 @@ namespace Petble.Tests.EditMode
                         continue;
                     }
                     Capture("partial");
-                    yield return Until(() => selector.Progress > .8f, "near confirmation");
+                    // PNG encoding can stall the editor beyond the selector's frame limit.
+                    // Re-enter through the real input path after such a reset.
+                    yield return Until(() =>
+                    {
+                        input.Point = selector.IsArmed ? point : Outside;
+                        return selector.Progress > .8f;
+                    }, "near confirmation", 30);
                     Capture("near-full");
-                    yield return Until(() => Count("selection_completed") > 0, "confirmation");
+                    yield return Until(() =>
+                    {
+                        input.Point = selector.IsArmed ? point : Outside;
+                        return Count("selection_completed") > 0;
+                    }, "confirmation", 30);
                     Capture("confirmed");
                     yield return Until(() => Count("reward_granted") > 0, "reward");
                     Capture("reward");
