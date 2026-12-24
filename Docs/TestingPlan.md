@@ -8,7 +8,7 @@ Na versão local com BallFetch, o catálogo real habilita Bola. Em Play Mode, ex
 
 Passaram 33 verificações no fluxo de repetição (6 → 7), inclusive a postura Play_Bow, o retorno e a ordem dos eventos. Seis interrupções cobriram os quatro destinos e cinco fases sem alterar os sete pontos. O teste sintético TestDwell.ps1 cobre 504 casos comuns e acrescenta 24 casos com objeto transportado quando a interface existe. O teste de primeira recompensa da nova Bola ainda requer sessão zerada.
 
-ValidateFetchLayout.Rest passou em 1920×1080, 1280×720, 800×600 e 720×1280. ValidateFetchLayout.Ball falhou no último tamanho ao redimensionar durante o convite. O alvo ficou fora da tela. Conferir Artifacts/BallInteraction/layout.json e Layout-720x1280.png. Não aprovar o modo retrato até nova validação.
+ValidateFetchLayout.Rest passou em 1920×1080, 1280×720, 800×600 e 720×1280. Em ValidateFetchLayout.Ball, o alvo saía da tela ao mudar para retrato durante o convite. Após a correção na cópia local de desenvolvimento, ainda fora desta PR, o alvo e o halo ficaram visíveis nos quatro tamanhos. Ao retornar a 1920×1080, a bola recuperou a posição inicial. Conferir Artifacts/BallInteraction/layout.json e Layout-720x1280.png. O teste cobre o convite. Lançamento e retorno em retrato exigem validação própria.
 
 ### Registro histórico de 23/12/2026
 

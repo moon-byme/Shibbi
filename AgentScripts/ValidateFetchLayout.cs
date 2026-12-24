@@ -47,7 +47,8 @@ public static class ValidateFetchLayout
    if(rest.State==RestActivityState.AwaitingSelection)rest.Cancel();
    if (!(ball ? UnityEngine.Object.FindAnyObjectByType<BallActivity>().RequestForValidation() : rest.TryRequestRest())) throw new Exception("Invitation unavailable");
    await Until(()=>target.Available);
-   foreach(var dimensions in new[]{new Vector2Int(1920,1080),new Vector2Int(1280,720),new Vector2Int(800,600),new Vector2Int(720,1280)})
+   Vector3? baseline = null;
+   foreach(var dimensions in new[]{new Vector2Int(1920,1080),new Vector2Int(1280,720),new Vector2Int(800,600),new Vector2Int(720,1280),new Vector2Int(1920,1080)})
    {
     var sizeType=typeof(Editor).Assembly.GetType("UnityEditor.GameViewSize");var kind=typeof(Editor).Assembly.GetType("UnityEditor.GameViewSizeType");
     var ctor=sizeType.GetConstructor(Flags,null,new[]{kind,typeof(int),typeof(int),typeof(string)},null);
@@ -60,7 +61,13 @@ public static class ValidateFetchLayout
     bool original=Enumerable.Range(0,row.childCount).All(i=>row.GetChild(i).GetComponent<Outline>()==null);
     bool projected=target.ProjectArea(Camera.main,canvas.scaleFactor,out var center,out var radii);
     bool haloSafe=projected&&Screen.safeArea.Contains(center-radii)&&Screen.safeArea.Contains(center+radii);
-    results.Add(new{width=Screen.width,height=Screen.height,safe,original,haloSafe});
+    if (ball && dimensions.x == 1920)
+    {
+     Vector3 current = ((BallInteractionTarget)target).transform.position;
+     if (baseline.HasValue && Vector3.Distance(current,baseline.Value) > .001f) failures.Add("position drift");
+     baseline = current;
+    }
+    results.Add(new{width=Screen.width,height=Screen.height,safe,original,haloSafe,x=center.x,y=center.y,radius=radii.x});
     File.WriteAllText(Folder+"/layout.json",JsonConvert.SerializeObject(results,Formatting.Indented));
     ScreenCapture.CaptureScreenshot(Folder+"/Layout-"+dimensions.x+"x"+dimensions.y+".png");await Task.Delay(400);
     if (!safe || !original || !haloSafe) failures.Add(dimensions.ToString());
