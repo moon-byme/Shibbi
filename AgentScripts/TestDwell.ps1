@@ -2,6 +2,7 @@ $ErrorActionPreference = 'Stop'
 $source = foreach ($file in 'Interaction/PointerInput','Activities/IDwellTarget','Interaction/DwellSelector') {
     (Get-Content "$PSScriptRoot/../Assets/$file.cs" -Raw) -replace '(?m)^using [^;]+;', ''
 }
+$carry = if ($source -match 'interface ICarriedDwellTarget') { ', ICarriedDwellTarget' } else { '' }
 # Minimal engine boundary for deterministic input tests. No scene or rendering.
 Add-Type -TypeDefinition @"
 using System;
@@ -29,7 +30,9 @@ namespace UnityEngine {
     }
 }
 $($source -join "`n")
-public class Probe : MonoBehaviour, IDwellTarget, IInteractionPointerSource {
+public class Probe : MonoBehaviour, IDwellTarget, IInteractionPointerSource $carry {
+    public bool ballInside=true;
+    public Vector2 CarriedScreenPosition => ballInside ? new Vector2(Screen.width/2f, Screen.height/2f) : new Vector2(0,0);
     public bool Available {get;set;}=true;
     public bool inside=true, valid=true;
     public double age;
@@ -69,6 +72,14 @@ public class Probe : MonoBehaviour, IDwellTarget, IInteractionPointerSource {
             case "pause": selector.StopSelection("paused");Tick(3*fps);selector.BeginSelection();break;
             case "cancel": selector.StopSelection("cancelled");Tick(3*fps);Require(!selector.IsSelecting,"stop");selector.BeginSelection();break;
             case "stall": Tick(1,.3f);break;
+            case "blocked":
+                ballInside=false;Tick(3*fps);
+                Require(count==0 && selector.Progress==0,"cursor alone");
+                inside=false;ballInside=true;Tick(3*fps);
+                Require(count==0 && selector.Progress==0,"ball alone");
+                inside=true;Tick(5*fps);
+                Require(count==1 && confirmed>=duration,"both inside");
+                return;
         }
         Tick(1); valid=true;age=0;Available=true;Tick(3*fps);
         Require(count==0 && selector.Progress==0 && !selector.IsArmed,"held after interruption");
@@ -80,8 +91,10 @@ public class Probe : MonoBehaviour, IDwellTarget, IInteractionPointerSource {
 $count = 0
 foreach ($size in @(@(800,600),@(1280,720),@(1920,1080),@(720,1280),@(2560,1440),@(3840,2160))) {
     foreach ($fps in 15,30,60,120) {
-        foreach ($duration in 1.75,2) {
-            foreach ($reason in 'loss','stale','future','missing','pause','cancel','stall') {
+        foreach ($duration in 1.5,1.75,2) {
+            $reasons = @('loss','stale','future','missing','pause','cancel','stall')
+            if ($carry -and $duration -eq 1.5) { $reasons += 'blocked' }
+            foreach ($reason in $reasons) {
                 [Probe]::new().Run($size[0],$size[1],$fps,$duration,$reason)
                 $count++
             }

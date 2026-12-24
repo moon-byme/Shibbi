@@ -2,7 +2,15 @@
 
 ## Execução e cobertura por atividade
 
-### Registro de 23/12/2026
+### Bola com busca em 24/12/2026
+
+Na versão local com BallFetch, o catálogo real habilita Bola. Em Play Mode, executar ValidateBallContact.Run e ValidateBallContact.Interruptions em sessão técnica livre. O primeiro roteiro usa entrada sintética e pontua de verdade. O segundo usa atalhos de captura e lançamento para isolar as interrupções. Esses scripts externos dependem da implementação de busca, ausente da base da PR de testes. O registro anterior de contato direto foi superado.
+
+Passaram 33 verificações no fluxo de repetição (6 → 7), inclusive a postura Play_Bow, o retorno e a ordem dos eventos. Seis interrupções cobriram os quatro destinos e cinco fases sem alterar os sete pontos. O teste sintético TestDwell.ps1 cobre 504 casos comuns e acrescenta 24 casos com objeto transportado quando a interface existe. O teste de primeira recompensa da nova Bola ainda requer sessão zerada.
+
+ValidateFetchLayout.Rest passou em 1920×1080, 1280×720, 800×600 e 720×1280. ValidateFetchLayout.Ball falhou no último tamanho ao redimensionar durante o convite. O alvo ficou fora da tela. Conferir Artifacts/BallInteraction/layout.json e Layout-720x1280.png. Não aprovar o modo retrato até nova validação.
+
+### Registro histórico de 23/12/2026
 
 Na cópia local de desenvolvimento, com alterações de Bola ainda ausentes da base desta PR, o Unity 6000.6.3f1 passou em 24 de 25 testes. AffectionIcon excedeu o tempo e passou isoladamente. O resultado permanece intermitente. Os testes de enquadramento de Dar patinha e Carinho passaram em 1920×1080, 1280×720, 800×600 e 720×1280.
 
