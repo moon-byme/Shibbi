@@ -88,7 +88,7 @@ public static class ValidateAffectionActivity
                     "Affection balloon locks icon "+id+" without a new attempt");
             }
             input.position=Outside;await Until(()=>affection.Available&&rest.Selector.IsArmed,"halo armed");
-            Check(needs.ThoughtBubble.CurrentImage.name=="Pictogram","Affection thought bubble uses pictogram");
+            Check(!needs.ThoughtBubble.IsRequested&&!needs.ThoughtBubble.IsVisible,"Manual Affection skips the bubble");
             await Capture("Invitation");
             affection.ProjectArea(Camera.main,canvas.scaleFactor,out var center,out var radii);
             var head=pose.Animator.GetComponentsInChildren<Transform>().Single(t=>t.name=="head_jnt.40");

@@ -65,7 +65,9 @@ namespace Petble.Communication
         }
         public bool TryRequest(PetNeedType need) => TryRequest(need, null);
 
-        public bool TryRequest(PetNeedType need, Sprite activityPictogram)
+        public bool TryRequest(PetNeedType need, Sprite activityPictogram) => TryRequest(need, activityPictogram, true);
+
+        public bool TryRequest(PetNeedType need, Sprite activityPictogram, bool showBubble)
         {
             // Other enum values are architecture only. No simultaneous needs or pending queue.
             if ((need != PetNeedType.Play && need != PetNeedType.Rest && need != PetNeedType.GivePaw && need != PetNeedType.Affection) || !isActiveAndEnabled || paused || active) return false;
@@ -73,8 +75,9 @@ namespace Petble.Communication
             Sprite icon=(need==PetNeedType.GivePaw||need==PetNeedType.Affection)?activityPictogram:need==PetNeedType.Rest?restPictogram:playPictogram;
             bool stableRest=need==PetNeedType.Rest&&animator!=null&&animator.isInitialized&&!animator.IsInTransition(0)&&
                 (animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.RestBelly.Rest")||animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.RestSide.Rest"));
-            if (thoughtBubble == null || icon == null || (!IsBodyIdle&&!stableRest) ||
-                !thoughtBubble.Show(icon, playRequestDuration)) return false;
+            if (icon == null || (!IsBodyIdle&&!stableRest)) return false;
+            if (showBubble && (thoughtBubble == null || !thoughtBubble.Show(icon, playRequestDuration))) return false;
+            if (!showBubble && thoughtBubble != null) thoughtBubble.Hide(true);
             currentNeed=need; active = true;
             if (need==PetNeedType.Play && reinforcePlayWithTail && animator != null && hasTailParameter && !animator.GetBool(TailWag))
             { ownsTail = true; animator.SetBool(TailWag, true); }

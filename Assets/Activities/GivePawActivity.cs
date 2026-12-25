@@ -142,7 +142,7 @@ namespace Petble.Activities
         internal bool TryRequest(bool fromMenu,string origin=null)
         {
             if (!IsReady || IsActive || !rest.CanRequestGivePaw(fromMenu) ||
-                !selector.HasConfiguration || !needs.TryRequest(PetNeedType.GivePaw, pictogram)) return false;
+                !selector.HasConfiguration || !needs.TryRequest(PetNeedType.GivePaw, pictogram, !fromMenu)) return false;
 
             requestOrigin=fromMenu?"child_initiated":origin??"automatic";
             phase = Phase.Request;
@@ -177,7 +177,7 @@ namespace Petble.Activities
             if (phase == Phase.Request)
             {
                 if (needs.ActiveNeed != PetNeedType.GivePaw) { Cancel(); return; }
-                if (needs.ThoughtBubble.Opacity >= .99f && !selector.IsSelecting)
+                if ((requestOrigin == "child_initiated" || needs.ThoughtBubble.Opacity >= .99f) && !selector.IsSelecting)
                 {
                     if(groundHaloRenderer!=null)groundHaloRenderer.enabled=true;
                     selector.BeginSelection();

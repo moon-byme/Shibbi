@@ -114,7 +114,7 @@ namespace Petble.Activities
         internal bool TryRequest(bool fromMenu,string origin=null)
         {
             if(!IsReady||IsActive||!rest.CanRequestGivePaw(fromMenu)||!selector.HasConfiguration||
-                !needs.TryRequest(PetNeedType.Affection,pictogram))return false;
+                !needs.TryRequest(PetNeedType.Affection,pictogram,!fromMenu))return false;
             cancelled=false;phase=Phase.Request;completed=false;clock=haloClock=expressionWeight=0;stableFrames=0;
             attempt=Guid.NewGuid().ToString("N");requestOrigin=fromMenu?"child_initiated":origin??"automatic";
             selector.SetTarget(this);Record("request_presented");return true;
@@ -135,7 +135,7 @@ namespace Petble.Activities
             if(phase==Phase.Request)
             {
                 if(needs.ActiveNeed!=PetNeedType.Affection){Cancel();return;}
-                if(needs.ThoughtBubble.Opacity>=.99f)
+                if(requestOrigin=="child_initiated" || needs.ThoughtBubble.Opacity>=.99f)
                 {halo.enabled=glow.enabled=progress.enabled=true;if(!selector.IsSelecting)selector.BeginSelection();}
                 haloClock+=dt;return;
             }
