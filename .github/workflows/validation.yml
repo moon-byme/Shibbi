@@ -1,0 +1,26 @@
+name: Shibbi validation
+on: [pull_request, push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [TestProgression, TestDwell]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run deterministic checks
+        shell: pwsh
+        run: |
+          ./AgentScripts/${{ matrix.suite }}.ps1 | Tee-Object -FilePath results.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.suite }}
+          path: results.txt
+          retention-days: 7
